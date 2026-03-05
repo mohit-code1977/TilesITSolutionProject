@@ -1,0 +1,1952 @@
+{
+  "Living Room": {
+    "name": "Living Room",
+    "timestamp": 1771865755955,
+    "roomDimensions": {
+      "roomLength": 5,
+      "roomWidth": 5,
+      "roomHeight": 3
+    },
+    "surfaceColors": {
+      "front": "#f0eae3",
+      "back": "#f0eae3",
+      "left": "#f0eae3",
+      "right": "#f0eae3",
+      "ceiling": "#faf7f3",
+      "floor": "#e6ddd3"
+    },
+    "tileSettings": {
+      "tileSize": 35,
+      "groutWidth": 0,
+      "groutColor": "#cccccc",
+      "activeSurfaces": {
+        "floor": true,
+        "wall-front": false,
+        "wall-back": true,
+        "wall-left": true,
+        "wall-right": true
+      },
+      "tileRotations": {
+        "floor": 0,
+        "wall-front": 0,
+        "wall-back": 0,
+        "wall-left": 0,
+        "wall-right": 0
+      },
+      "currentFloorTileType": "o-1ic2u54q41tg16meg9k1cj71e82a",
+      "currentWallFrontTileType": null,
+      "currentWallBackTileType": "closeup-marble-textured-background",
+      "currentWallLeftTileType": "pexels-hngstrm-1939485",
+      "currentWallRightTileType": "pexels-hngstrm-1939485"
+    },
+    "lightSettings": {
+      "brightness": 1.45,
+      "sunlight": 0.6,
+      "pointLightColor": "#fff5e0"
+    },
+    "furniture": [
+      {
+        "type": "gltf",
+        "furnitureName": "🗄️ Dressertwo",
+        "customSource": "models/dressertwo.glb",
+        "glbPath": "models/dressertwo.glb",
+        "imageShape": null,
+        "imageDataUrl": null,
+        "isCustom": true,
+        "position": {
+          "x": 2.2499999999999996,
+          "y": 0,
+          "z": 0.75
+        },
+        "rotation": {
+          "x": 0,
+          "y": 4.625122517784973,
+          "z": 0
+        },
+        "scale": {
+          "x": 0.8435936694186673,
+          "y": 0.8435936694186673,
+          "z": 0.8435936694186673
+        },
+        "normScale": 2.108984173546668,
+        "userScale": 0.4,
+        "colorData": [
+          {
+            "uuid": "5CFF5533-CB53-4CC7-B060-72EBDC4F805C",
+            "index": 0,
+            "color": 16777215
+          },
+          {
+            "uuid": "417F4212-0596-4DA6-BB56-5AD26DBFA665",
+            "index": 1,
+            "color": 16777215
+          },
+          {
+            "uuid": "AA80D124-087B-4D04-B9F1-027D646558C5",
+            "index": 2,
+            "color": 16777215
+          },
+          {
+            "uuid": "61549B1B-413D-4DF3-A8DC-276AD97B1AA4",
+            "index": 3,
+            "color": 16777215
+          },
+          {
+            "uuid": "006E010C-06FE-4A40-8226-79939070232B",
+            "index": 4,
+            "color": 16777215
+          },
+          {
+            "uuid": "D7A11A0E-722B-4F90-AF97-899B3BFCFE23",
+            "index": 5,
+            "color": 16777215
+          },
+          {
+            "uuid": "E9578B7B-1665-4DC3-9C36-EFB8E25A9C81",
+            "index": 6,
+            "color": 16777215
+          },
+          {
+            "uuid": "01E476C8-642A-4A18-B7DE-E883E05B2C7B",
+            "index": 7,
+            "color": 16777215
+          },
+          {
+            "uuid": "0839EA6B-2414-4FD5-B582-02C766769843",
+            "index": 8,
+            "color": 16777215
+          },
+          {
+            "uuid": "FD8D909E-5B0F-4DA1-8968-D6613D20BE65",
+            "index": 9,
+            "color": 16777215
+          },
+          {
+            "uuid": "67235C51-030C-4310-B5E2-E6A1C6BFDEEC",
+            "index": 10,
+            "color": 16777215
+          },
+          {
+            "uuid": "90381D84-CCBD-4DBF-8E0D-521408DF4FC9",
+            "index": 11,
+            "color": 16777215
+          },
+          {
+            "uuid": "DB242B2B-E71A-4EDD-B6DB-2910CD7DDC4D",
+            "index": 12,
+            "color": 16777215
+          },
+          {
+            "uuid": "38BD10C9-BCAD-4350-A8DC-21B4153F8BF0",
+            "index": 13,
+            "color": 16777215
+          },
+          {
+            "uuid": "E75BC24E-2495-434B-B853-95A8C2747BBA",
+            "index": 14,
+            "color": 16777215
+          },
+          {
+            "uuid": "5E7DAF6D-65D4-4D2F-B41A-0208841C5785",
+            "index": 15,
+            "color": 16777215
+          },
+          {
+            "uuid": "8A97DBB2-FB4D-4D2F-A8F2-92882DB966EF",
+            "index": 16,
+            "color": 16777215
+          },
+          {
+            "uuid": "BDF48325-396D-4063-AD22-E9063123AAFB",
+            "index": 17,
+            "color": 16777215
+          },
+          {
+            "uuid": "8FDC10AD-733C-45EB-BDF5-D15CD7083606",
+            "index": 18,
+            "color": 16777215
+          },
+          {
+            "uuid": "D7F8443B-C669-401F-8890-2EFFF6200965",
+            "index": 19,
+            "color": 16777215
+          },
+          {
+            "uuid": "93734933-2630-4C85-A262-8F02F68E2C09",
+            "index": 20,
+            "color": 16777215
+          },
+          {
+            "uuid": "E8231C7E-8FD2-47B4-AA33-2829B9BC8852",
+            "index": 21,
+            "color": 16777215
+          },
+          {
+            "uuid": "DDEDED15-7EF4-4883-9D8A-C53E686AA0FF",
+            "index": 22,
+            "color": 16777215
+          },
+          {
+            "uuid": "243C6DAE-98DB-4285-8A85-18394269E614",
+            "index": 23,
+            "color": 16777215
+          },
+          {
+            "uuid": "0EEA68F6-F5A2-4C6C-B2D8-75F3B8100AEA",
+            "index": 24,
+            "color": 16777215
+          },
+          {
+            "uuid": "AD4ADE4F-2336-4C77-A291-5479E2DC2673",
+            "index": 25,
+            "color": 16777215
+          },
+          {
+            "uuid": "6972CFBE-799A-4D90-9C75-10C4B746B9CF",
+            "index": 26,
+            "color": 16777215
+          }
+        ],
+        "baseColor": 16777215
+      },
+      {
+        "type": "gltf",
+        "furnitureName": "📦 Carpet1",
+        "customSource": "models/carpet1.glb",
+        "glbPath": "models/carpet1.glb",
+        "imageShape": null,
+        "imageDataUrl": null,
+        "isCustom": true,
+        "position": {
+          "x": 0.06600385967450803,
+          "y": 0.002479151146277443,
+          "z": -1.5486595365173794
+        },
+        "rotation": {
+          "x": 0,
+          "y": 1.5707963267948966,
+          "z": 0
+        },
+        "scale": {
+          "x": 0.0007528852369156731,
+          "y": 0.0004581062651504966,
+          "z": 0.0012847292609864875
+        },
+        "normScale": 0.0006662861066494585,
+        "userScale": 1.7,
+        "colorData": [
+          {
+            "uuid": "D44B956B-3468-4ED5-80FB-FFE9C28E51B3",
+            "index": 0,
+            "color": 16777215
+          }
+        ],
+        "baseColor": 16777215
+      },
+      {
+        "type": "gltf",
+        "furnitureName": "❄️ Ac1",
+        "customSource": "models/ac1.glb",
+        "glbPath": "models/ac1.glb",
+        "imageShape": null,
+        "imageDataUrl": null,
+        "isCustom": true,
+        "position": {
+          "x": -2.3999999999999995,
+          "y": 2.400000000000001,
+          "z": 1.6499999999999997
+        },
+        "rotation": {
+          "x": 0,
+          "y": 1.5707963267948966,
+          "z": 0
+        },
+        "scale": {
+          "x": 0.049999999999999996,
+          "y": 0.049999999999999996,
+          "z": 0.049999999999999996
+        },
+        "normScale": 0.14285714285714285,
+        "userScale": 0.35,
+        "colorData": [
+          {
+            "uuid": "D4E1E7F4-BD60-442C-8632-4D1C23F28505",
+            "index": 0,
+            "color": 16777215
+          }
+        ],
+        "baseColor": 16777215
+      },
+      {
+        "type": "gltf",
+        "furnitureName": "📦 Clock2",
+        "customSource": "models/clock2.glb",
+        "glbPath": "models/clock2.glb",
+        "imageShape": null,
+        "imageDataUrl": null,
+        "isCustom": true,
+        "position": {
+          "x": -2.3999999999999995,
+          "y": 2.600000000000001,
+          "z": 0.45000000000000007
+        },
+        "rotation": {
+          "x": 0,
+          "y": 1.5707963267948966,
+          "z": 0
+        },
+        "scale": {
+          "x": 0.9245078869394002,
+          "y": 0.9245078869394002,
+          "z": 0.9245078869394002
+        },
+        "normScale": 4.622539434697001,
+        "userScale": 0.2,
+        "colorData": [
+          {
+            "uuid": "060A4462-0D74-4A9E-B5E4-E17528D523EC",
+            "index": 0,
+            "color": 16777215
+          },
+          {
+            "uuid": "95BFE02E-9107-43C1-8A4E-286DC80FBD0F",
+            "index": 1,
+            "color": 16777215
+          },
+          {
+            "uuid": "360CBC86-61DE-4847-B5FE-86063119EE18",
+            "index": 2,
+            "color": 16777215
+          },
+          {
+            "uuid": "5E03C5E2-DCDC-4838-9E3D-E6C568391D52",
+            "index": 3,
+            "color": 16777215
+          },
+          {
+            "uuid": "BA980A2F-958A-49B3-8133-DBC3FEEABB8F",
+            "index": 4,
+            "color": 16777215
+          },
+          {
+            "uuid": "210B065B-31F4-4A6C-A396-28C77C18939E",
+            "index": 5,
+            "color": 16777215
+          }
+        ],
+        "baseColor": 16777215
+      },
+      {
+        "type": "gltf",
+        "furnitureName": "🛋️ Couchfour",
+        "customSource": "models/couchfour.glb",
+        "glbPath": "models/couchfour.glb",
+        "imageShape": null,
+        "imageDataUrl": null,
+        "isCustom": true,
+        "position": {
+          "x": 0,
+          "y": 0.0009082390325318157,
+          "z": -2.0999999999999996
+        },
+        "rotation": {
+          "x": 0,
+          "y": 3.141592653589793,
+          "z": 0
+        },
+        "scale": {
+          "x": 0.01698914910019826,
+          "y": 0.01698914910019826,
+          "z": 0.01698914910019826
+        },
+        "normScale": 0.011326099400132173,
+        "userScale": 1.5,
+        "colorData": [
+          {
+            "uuid": "4204B5E7-6184-4E0C-826E-03EBFD0C415E",
+            "index": 0,
+            "color": 0
+          },
+          {
+            "uuid": "4F6252CB-42E1-494E-9719-11F720F21B99",
+            "index": 1,
+            "color": 0
+          },
+          {
+            "uuid": "9C71A794-77C6-43B8-AA3D-1941B272C930",
+            "index": 2,
+            "color": 0
+          },
+          {
+            "uuid": "F3632BC7-F9D3-4B77-9B22-348271631554",
+            "index": 3,
+            "color": 16777215
+          },
+          {
+            "uuid": "DFC7EB1F-9CC1-4621-9C22-3FAF6F452376",
+            "index": 4,
+            "color": 0
+          },
+          {
+            "uuid": "ECD5A9BA-55A1-4837-9DDE-1770F141661F",
+            "index": 5,
+            "color": 16777215
+          },
+          {
+            "uuid": "8BB8C5E9-F8FF-4CC9-87A4-560BEED69DB9",
+            "index": 6,
+            "color": 16777215
+          }
+        ],
+        "baseColor": 0
+      },
+      {
+        "type": "gltf",
+        "furnitureName": "📦 Walldecorone",
+        "customSource": "models/walldecorone.glb",
+        "glbPath": "models/walldecorone.glb",
+        "imageShape": null,
+        "imageDataUrl": null,
+        "isCustom": true,
+        "position": {
+          "x": 2.3999999999999995,
+          "y": 2.211693569129775,
+          "z": -1.6499999999999997
+        },
+        "rotation": {
+          "x": 0,
+          "y": 4.71238898038469,
+          "z": 0
+        },
+        "scale": {
+          "x": 0.4321427748758644,
+          "y": 0.4321427748758644,
+          "z": 0.4321427748758644
+        },
+        "normScale": 1.2346936425024697,
+        "userScale": 0.35,
+        "colorData": [
+          {
+            "uuid": "97B21079-08B1-41B5-B16E-ECBDFE009288",
+            "index": 0,
+            "color": 16777215
+          }
+        ],
+        "baseColor": 16777215
+      },
+      {
+        "type": "gltf",
+        "furnitureName": "📦 Photoframe7",
+        "customSource": "models/photoframe7.glb",
+        "glbPath": "models/photoframe7.glb",
+        "imageShape": null,
+        "imageDataUrl": null,
+        "isCustom": true,
+        "position": {
+          "x": 1.4999999999999998,
+          "y": 0.8999999999999999,
+          "z": -2.3999999999999995
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 2,
+          "y": 2,
+          "z": 2
+        },
+        "normScale": 5,
+        "userScale": 0.4,
+        "colorData": [
+          {
+            "uuid": "98149489-CBA7-4343-A65F-E1DED44D99B2",
+            "index": 0,
+            "color": 65793
+          },
+          {
+            "uuid": "0DD885E8-8353-4BF4-B860-7B28F769B007",
+            "index": 1,
+            "color": 65793
+          },
+          {
+            "uuid": "5EBDDE2F-4854-4823-B966-596FE597173A",
+            "index": 2,
+            "color": 65793
+          },
+          {
+            "uuid": "72888B15-3ADD-41F5-AE9A-61989E26E7F2",
+            "index": 3,
+            "color": 65793
+          },
+          {
+            "uuid": "8359AA80-B9A7-4435-8EBA-BAFC4638DF9A",
+            "index": 4,
+            "color": 16777215
+          },
+          {
+            "uuid": "67B772BA-0029-479E-AB2E-68DA2F56DE5A",
+            "index": 5,
+            "color": 16777215
+          },
+          {
+            "uuid": "D7991CEC-1572-4EC6-BD5D-77DA3F185398",
+            "index": 6,
+            "color": 16777215
+          },
+          {
+            "uuid": "23196369-12B7-4A5D-AE56-79A7644B91FC",
+            "index": 7,
+            "color": 16777215
+          },
+          {
+            "uuid": "F8C208BF-1831-48CA-88F8-59A2B3380732",
+            "index": 8,
+            "color": 16777215
+          },
+          {
+            "uuid": "886C3B7A-5F6D-4F48-912D-E575E1755C1C",
+            "index": 9,
+            "color": 16777215
+          },
+          {
+            "uuid": "8B944220-9D89-4CB8-9922-D98AAD1D68A9",
+            "index": 10,
+            "color": 16777215
+          },
+          {
+            "uuid": "FE9E3ED6-D606-404C-9AFA-7B7082B90F66",
+            "index": 11,
+            "color": 16777215
+          },
+          {
+            "uuid": "CB6B5F46-1509-42E3-8363-C23A3082E16F",
+            "index": 12,
+            "color": 3296383
+          }
+        ],
+        "baseColor": 65793
+      },
+      {
+        "type": "gltf",
+        "furnitureName": "📦 Flowerpot4",
+        "customSource": "models/flowerpot4.glb",
+        "glbPath": "models/flowerpot4.glb",
+        "imageShape": null,
+        "imageDataUrl": null,
+        "isCustom": true,
+        "position": {
+          "x": -2.0999999999999996,
+          "y": 0,
+          "z": -2.2499999999999996
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 0.5607287778826563,
+          "y": 0.5607287778826563,
+          "z": 0.5607287778826563
+        },
+        "normScale": 0.9345479631377605,
+        "userScale": 0.6,
+        "colorData": [
+          {
+            "uuid": "A1A41F77-FAA7-40AB-8A60-FE95E2F51DDD",
+            "index": 0,
+            "color": 16777215
+          },
+          {
+            "uuid": "BE5EC470-CF71-488B-A085-41515B6D9573",
+            "index": 1,
+            "color": 16777215
+          },
+          {
+            "uuid": "D0CE0EF5-4DF0-4D75-9922-DA4D0C7CD3CE",
+            "index": 2,
+            "color": 16777215
+          }
+        ],
+        "baseColor": 16777215
+      },
+      {
+        "type": "gltf",
+        "furnitureName": "📦 Flowerpot4",
+        "customSource": "models/flowerpot4.glb",
+        "glbPath": "models/flowerpot4.glb",
+        "imageShape": null,
+        "imageDataUrl": null,
+        "isCustom": true,
+        "position": {
+          "x": 2.15,
+          "y": 0,
+          "z": -2.349999999999999
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 0.5607287778826563,
+          "y": 0.5607287778826563,
+          "z": 0.5607287778826563
+        },
+        "normScale": 0.9345479631377605,
+        "userScale": 0.6,
+        "colorData": [
+          {
+            "uuid": "0007B242-C9BB-462B-B87F-CEA3FCC80B03",
+            "index": 0,
+            "color": 16777215
+          },
+          {
+            "uuid": "1A2B83D7-268C-4B0D-8689-062B9F982D2D",
+            "index": 1,
+            "color": 16777215
+          },
+          {
+            "uuid": "4785C885-04B1-4DD3-91AC-E864456C45B4",
+            "index": 2,
+            "color": 16777215
+          }
+        ],
+        "baseColor": 16777215
+      },
+      {
+        "type": "gltf",
+        "furnitureName": "📦 Walldecortwo",
+        "customSource": "models/walldecortwo.glb",
+        "glbPath": "models/walldecortwo.glb",
+        "imageShape": null,
+        "imageDataUrl": null,
+        "isCustom": true,
+        "position": {
+          "x": 2.3999999999999995,
+          "y": 1.9757449354804795,
+          "z": -0.15000000000000005
+        },
+        "rotation": {
+          "x": 0,
+          "y": 1.5707963267948966,
+          "z": 0
+        },
+        "scale": {
+          "x": 0.12413065677411404,
+          "y": 0.12413065677411404,
+          "z": 0.12413065677411404
+        },
+        "normScale": 0.27584590394247566,
+        "userScale": 0.45,
+        "colorData": [
+          {
+            "uuid": "090DD8CC-4EAB-43C7-8ADA-2C664509C7CA",
+            "index": 0,
+            "color": 131586
+          },
+          {
+            "uuid": "8509BF27-FBE8-40DF-90C5-344F2AD27B38",
+            "index": 1,
+            "color": 131586
+          },
+          {
+            "uuid": "EA84B17E-E1A2-40D3-AB59-984EFFBE63FA",
+            "index": 2,
+            "color": 131586
+          },
+          {
+            "uuid": "727C8C85-E2D5-419D-B21E-AC9184A7BA35",
+            "index": 3,
+            "color": 16777215
+          },
+          {
+            "uuid": "589C6190-C013-463A-A93E-397DDEE839D3",
+            "index": 4,
+            "color": 16777215
+          },
+          {
+            "uuid": "FF652656-2955-4495-8B21-7C053ECC8A8F",
+            "index": 5,
+            "color": 16777215
+          },
+          {
+            "uuid": "09AD7804-AA28-4521-81B7-323CB29830C0",
+            "index": 6,
+            "color": 9131349
+          },
+          {
+            "uuid": "051DC600-70DE-4905-9942-D373A8CD8581",
+            "index": 7,
+            "color": 13421772
+          },
+          {
+            "uuid": "948B26D8-740E-4D0B-81AF-46729471EA24",
+            "index": 8,
+            "color": 6583406
+          },
+          {
+            "uuid": "D53A488D-82AF-4BAA-B957-98DF1F0109FE",
+            "index": 9,
+            "color": 13421772
+          },
+          {
+            "uuid": "B7EFBA5C-2F3A-4487-851B-EA54F1FEBE46",
+            "index": 10,
+            "color": 16777215
+          },
+          {
+            "uuid": "0B55867C-2262-4E24-9C7E-2BF263A9AB3F",
+            "index": 11,
+            "color": 16777215
+          },
+          {
+            "uuid": "C79EB4E8-95AF-426C-A45F-D338F0461445",
+            "index": 12,
+            "color": 16777215
+          },
+          {
+            "uuid": "5C1BF0D5-A31A-4D83-996B-E799B7C15DEA",
+            "index": 13,
+            "color": 16777215
+          },
+          {
+            "uuid": "EDF32948-9509-4EB2-BA21-57C833D601EB",
+            "index": 14,
+            "color": 16777215
+          },
+          {
+            "uuid": "A37E84F2-DC99-4E15-942B-D368D63C37B8",
+            "index": 15,
+            "color": 13598262
+          },
+          {
+            "uuid": "2C930729-EA38-48ED-AED9-CFB9569AC114",
+            "index": 16,
+            "color": 10830356
+          },
+          {
+            "uuid": "D0FB0822-DF7A-4FBD-BBBA-3221331AD849",
+            "index": 17,
+            "color": 16777215
+          },
+          {
+            "uuid": "19C8463D-0A95-495D-87E2-AB44EE3A117E",
+            "index": 18,
+            "color": 16777215
+          },
+          {
+            "uuid": "9C697407-CA23-46AF-97F0-B213BAE020C7",
+            "index": 19,
+            "color": 403968
+          }
+        ],
+        "baseColor": 131586
+      },
+      {
+        "type": "gltf",
+        "furnitureName": "📦 Flowepot1",
+        "customSource": "models/flowepot1.glb",
+        "glbPath": "models/flowepot1.glb",
+        "imageShape": null,
+        "imageDataUrl": null,
+        "isCustom": true,
+        "position": {
+          "x": -1.2,
+          "y": 0.529177866747332,
+          "z": -2.3999999999999995
+        },
+        "rotation": {
+          "x": 0,
+          "y": 4.71238898038469,
+          "z": 0
+        },
+        "scale": {
+          "x": 0.10957757171859986,
+          "y": 0.10957757171859986,
+          "z": 0.10957757171859986
+        },
+        "normScale": 1.0957757171859985,
+        "userScale": 0.1,
+        "colorData": [
+          {
+            "uuid": "3B449A33-086B-4CC1-BDA1-53FBFFE955B6",
+            "index": 0,
+            "color": 16777215
+          },
+          {
+            "uuid": "22619A01-5301-44A1-86B8-D3D9FF88CCB8",
+            "index": 1,
+            "color": 16777215
+          },
+          {
+            "uuid": "4F743E4C-162B-4970-93CF-118F22D7036B",
+            "index": 2,
+            "color": 16777215
+          },
+          {
+            "uuid": "0E6481E6-70F5-4EEE-9585-80FBBF55ACEC",
+            "index": 3,
+            "color": 16777215
+          },
+          {
+            "uuid": "365FAEA2-7B78-4093-839F-714E0B4092B9",
+            "index": 4,
+            "color": 16777215
+          },
+          {
+            "uuid": "84E719AC-BF8D-41A6-9EFC-CA8A2DB1FDFD",
+            "index": 5,
+            "color": 16777215
+          },
+          {
+            "uuid": "F8E204A0-22AC-412E-9EE6-FF011BDD6A41",
+            "index": 6,
+            "color": 16777215
+          },
+          {
+            "uuid": "8543E2FA-309A-4B44-96D9-D375659EE866",
+            "index": 7,
+            "color": 16777215
+          },
+          {
+            "uuid": "B2EBBF09-8036-4075-A614-62DC476E018A",
+            "index": 8,
+            "color": 16777215
+          },
+          {
+            "uuid": "ED0B42D1-D105-4E3B-8A31-A9DCAD529782",
+            "index": 9,
+            "color": 16777215
+          },
+          {
+            "uuid": "880277B2-8036-4EDB-8A61-EAC23AD51444",
+            "index": 10,
+            "color": 16777215
+          },
+          {
+            "uuid": "BD48A9F7-3D65-4C7B-BF32-F423078ED68B",
+            "index": 11,
+            "color": 16777215
+          },
+          {
+            "uuid": "A4BF59A1-A534-4A5F-B103-A685A85EEF01",
+            "index": 12,
+            "color": 16777215
+          },
+          {
+            "uuid": "B46B7AFA-D284-471C-B6E3-CEFDA1DA6990",
+            "index": 13,
+            "color": 16777215
+          },
+          {
+            "uuid": "7B40042A-5AD4-47C9-A3E5-4A6164C7D549",
+            "index": 14,
+            "color": 16777215
+          },
+          {
+            "uuid": "14A4A537-8BE1-42BA-AA19-7A4D9F39A062",
+            "index": 15,
+            "color": 16777215
+          },
+          {
+            "uuid": "19D70783-1B36-4EAC-BBED-26DBF042CC95",
+            "index": 16,
+            "color": 16777215
+          },
+          {
+            "uuid": "DD9902EE-36A8-4778-9E1D-299ADD7B2D2F",
+            "index": 17,
+            "color": 16777215
+          },
+          {
+            "uuid": "5694B611-C046-489E-85FE-C1ABC9BA3CF0",
+            "index": 18,
+            "color": 16777215
+          },
+          {
+            "uuid": "EC37236D-8CC2-4F56-BC40-01ACF952D6D0",
+            "index": 19,
+            "color": 16777215
+          },
+          {
+            "uuid": "33D031B3-BFD7-48B7-B2A9-13FA3361BB9C",
+            "index": 20,
+            "color": 16777215
+          },
+          {
+            "uuid": "4BE6493A-5372-4275-B3E7-8A7DA6713C33",
+            "index": 21,
+            "color": 16777215
+          },
+          {
+            "uuid": "7E5E79B7-8882-4E3F-B216-31CDEF392A96",
+            "index": 22,
+            "color": 16777215
+          },
+          {
+            "uuid": "631F8A20-C4EF-4A73-A9DD-411E5E99661C",
+            "index": 23,
+            "color": 16777215
+          },
+          {
+            "uuid": "793A0663-F0B2-4A4F-BDB7-B3ED17C5F631",
+            "index": 24,
+            "color": 16777215
+          },
+          {
+            "uuid": "F948A794-FC6A-41C4-9FE8-BA7F6BF9B404",
+            "index": 25,
+            "color": 16777215
+          },
+          {
+            "uuid": "3AD48548-EF2C-4321-BDA7-01DE6BF6BC52",
+            "index": 26,
+            "color": 16777215
+          },
+          {
+            "uuid": "BA8DBEA7-785F-47A2-AAED-2165F84955BE",
+            "index": 27,
+            "color": 16777215
+          },
+          {
+            "uuid": "0A979941-75EE-4968-8DA8-916FDBAF12FA",
+            "index": 28,
+            "color": 16777215
+          },
+          {
+            "uuid": "77284A93-59FD-453C-9135-D9C74D4CD9D4",
+            "index": 29,
+            "color": 16777215
+          },
+          {
+            "uuid": "7105C233-07E4-491A-AD95-613EE6E1382F",
+            "index": 30,
+            "color": 16777215
+          },
+          {
+            "uuid": "10E5F5F5-C653-4E79-AC76-97616C8B1536",
+            "index": 31,
+            "color": 16777215
+          },
+          {
+            "uuid": "2041522A-9C83-46BF-BC04-39BDA9D99031",
+            "index": 32,
+            "color": 16777215
+          },
+          {
+            "uuid": "C9E30824-6065-4BE1-9290-7F28CDD470AF",
+            "index": 33,
+            "color": 16777215
+          },
+          {
+            "uuid": "8D143B9E-9FCF-471D-A8D8-9BB2E695DC80",
+            "index": 34,
+            "color": 16777215
+          },
+          {
+            "uuid": "760DDF2B-8CBD-413F-B87A-90B693EBCC40",
+            "index": 35,
+            "color": 16777215
+          },
+          {
+            "uuid": "0BBB3506-4B77-4EC0-BC43-8B78A3BEBE09",
+            "index": 36,
+            "color": 16777215
+          },
+          {
+            "uuid": "0538B378-926E-4AAB-95AD-8DBDDA638C9C",
+            "index": 37,
+            "color": 16777215
+          },
+          {
+            "uuid": "BAD4D8F1-417E-476B-A9E7-41CE064B3DE0",
+            "index": 38,
+            "color": 16777215
+          },
+          {
+            "uuid": "3D949EAF-B179-4771-9CEF-44B01B662790",
+            "index": 39,
+            "color": 16777215
+          },
+          {
+            "uuid": "3F5F6352-9E17-4CBD-A9C2-40C40281678D",
+            "index": 40,
+            "color": 16777215
+          },
+          {
+            "uuid": "0D1EA6D5-B30F-4C56-8275-9E5A770B1490",
+            "index": 41,
+            "color": 16777215
+          },
+          {
+            "uuid": "9435943C-6173-44DE-83B8-910011EA8E12",
+            "index": 42,
+            "color": 16777215
+          },
+          {
+            "uuid": "3B0503FB-AD83-46DC-B6B9-68DDDA1008AD",
+            "index": 43,
+            "color": 16777215
+          },
+          {
+            "uuid": "A36682D4-70E0-4349-976F-592197207343",
+            "index": 44,
+            "color": 16777215
+          },
+          {
+            "uuid": "C9097E88-74F2-4200-B37A-CB206C617E6D",
+            "index": 45,
+            "color": 16777215
+          },
+          {
+            "uuid": "0E55D570-02B2-4DCD-B5DA-3B21FD896153",
+            "index": 46,
+            "color": 16777215
+          },
+          {
+            "uuid": "B93B3CB4-4542-45F6-84DD-E985A7A3F3C2",
+            "index": 47,
+            "color": 16777215
+          },
+          {
+            "uuid": "19C23160-ED87-41E4-ABCF-E1E320992210",
+            "index": 48,
+            "color": 16777215
+          },
+          {
+            "uuid": "8595373C-9EC8-4204-97E2-CB8482A35EC6",
+            "index": 49,
+            "color": 16777215
+          },
+          {
+            "uuid": "AD8B1ABE-FD06-4A07-9E48-7FFA49BAC519",
+            "index": 50,
+            "color": 16777215
+          },
+          {
+            "uuid": "762F1170-6B36-46D5-AFB7-77CD654E164F",
+            "index": 51,
+            "color": 16777215
+          },
+          {
+            "uuid": "4FEEAFBD-A4D7-41C0-AA05-CACBDCD70E05",
+            "index": 52,
+            "color": 16777215
+          },
+          {
+            "uuid": "4B2D2F2C-FB56-47F5-B1E1-9B003988A8E8",
+            "index": 53,
+            "color": 16777215
+          },
+          {
+            "uuid": "94EF0806-71E0-4CD5-83AA-490E9ED8410B",
+            "index": 54,
+            "color": 16777215
+          },
+          {
+            "uuid": "FD08E9E5-5AA0-47F8-A7A3-F83EED65164D",
+            "index": 55,
+            "color": 16777215
+          },
+          {
+            "uuid": "8AA0F01A-DEFC-4F60-B34E-7ACB039C1D71",
+            "index": 56,
+            "color": 16777215
+          },
+          {
+            "uuid": "E4F8693B-4DE4-4B18-8C68-9F274A7AE779",
+            "index": 57,
+            "color": 16777215
+          },
+          {
+            "uuid": "4EBF3229-89F7-4978-B802-BAC38646D78F",
+            "index": 58,
+            "color": 16777215
+          },
+          {
+            "uuid": "4A8F164A-00A6-4686-AC30-BED058C61978",
+            "index": 59,
+            "color": 16777215
+          },
+          {
+            "uuid": "5D2120E8-DDA3-4E66-9777-2B9259E3115B",
+            "index": 60,
+            "color": 16777215
+          },
+          {
+            "uuid": "97A9281A-5FD7-4C3A-8AA8-5BB28CEE81BE",
+            "index": 61,
+            "color": 16777215
+          },
+          {
+            "uuid": "074B1BF4-0689-40B7-A0C2-6A933FC44FF4",
+            "index": 62,
+            "color": 16777215
+          },
+          {
+            "uuid": "80323428-AD5A-4A8D-9CE5-09D4FDC87DC7",
+            "index": 63,
+            "color": 16777215
+          },
+          {
+            "uuid": "DF48ED16-B7D4-4E56-BA41-8839E0B02654",
+            "index": 64,
+            "color": 16777215
+          },
+          {
+            "uuid": "BDD7364A-58C7-44AE-BDB1-1F21A90CC8DF",
+            "index": 65,
+            "color": 16777215
+          },
+          {
+            "uuid": "4A380588-B212-4603-A9D9-C376D9C72780",
+            "index": 66,
+            "color": 16777215
+          },
+          {
+            "uuid": "62332AF1-9E64-431F-B0DC-5D1531823EE9",
+            "index": 67,
+            "color": 16777215
+          },
+          {
+            "uuid": "35D24D11-88E3-4BA0-B325-D69372AC311A",
+            "index": 68,
+            "color": 16777215
+          },
+          {
+            "uuid": "B40A4842-542C-4B39-B3EF-B70CF1A06D5C",
+            "index": 69,
+            "color": 16777215
+          },
+          {
+            "uuid": "B1D7307D-B3D2-484C-A0BD-483893C6C02E",
+            "index": 70,
+            "color": 16777215
+          },
+          {
+            "uuid": "05073C55-4419-468B-A315-16E43D403432",
+            "index": 71,
+            "color": 16777215
+          },
+          {
+            "uuid": "6590B906-7136-47BF-AE52-F6E1764020E3",
+            "index": 72,
+            "color": 16777215
+          },
+          {
+            "uuid": "5C7D5C7F-BA51-4213-9E8F-77C27169417C",
+            "index": 73,
+            "color": 16777215
+          },
+          {
+            "uuid": "4781D781-0413-413C-B731-ED569BAB0E8C",
+            "index": 74,
+            "color": 16777215
+          },
+          {
+            "uuid": "5AEF4964-64E3-448E-B0DF-BE3411902AAB",
+            "index": 75,
+            "color": 16777215
+          },
+          {
+            "uuid": "E56AD54D-C7BF-483E-992B-05A51F7FE714",
+            "index": 76,
+            "color": 16777215
+          },
+          {
+            "uuid": "8A7EA42A-8AD5-441E-B87A-DF17FCBF57CC",
+            "index": 77,
+            "color": 16777215
+          },
+          {
+            "uuid": "D65431BC-F418-4390-80AE-B43357C2AC0F",
+            "index": 78,
+            "color": 16777215
+          },
+          {
+            "uuid": "BF5ACA84-8785-4AD3-8987-18D943E1A41F",
+            "index": 79,
+            "color": 16777215
+          },
+          {
+            "uuid": "AD058386-AFEF-4F68-8576-62E537210091",
+            "index": 80,
+            "color": 16777215
+          },
+          {
+            "uuid": "FFF866D8-7A43-4BDD-B11E-654C67A754A2",
+            "index": 81,
+            "color": 16777215
+          },
+          {
+            "uuid": "25A4C9ED-5BB7-4AF4-AAC9-28607F1E24AB",
+            "index": 82,
+            "color": 16777215
+          },
+          {
+            "uuid": "51FBBA89-294A-47AD-A5BC-6ED4A2180578",
+            "index": 83,
+            "color": 16777215
+          },
+          {
+            "uuid": "D2C5446A-84EF-4CFA-8CA5-F4D2FB584EC2",
+            "index": 84,
+            "color": 16777215
+          },
+          {
+            "uuid": "8F469120-0A20-4B08-9407-B76D92DEA09E",
+            "index": 85,
+            "color": 16777215
+          },
+          {
+            "uuid": "86DEE8CF-2072-4141-998C-FE3D61D07680",
+            "index": 86,
+            "color": 16777215
+          },
+          {
+            "uuid": "CDDC0D62-7BE3-4185-8C18-A3094FE2993B",
+            "index": 87,
+            "color": 16777215
+          }
+        ],
+        "baseColor": 16777215
+      },
+      {
+        "type": "gltf",
+        "furnitureName": "📦 Photoframe5",
+        "customSource": "models/photoframe5.glb",
+        "glbPath": "models/photoframe5.glb",
+        "imageShape": null,
+        "imageDataUrl": null,
+        "isCustom": true,
+        "position": {
+          "x": -0.7500000000000002,
+          "y": 1.3997160052264241,
+          "z": -2.3999999999999995
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 0.24897970697561728,
+          "y": 0.24897970697561728,
+          "z": 0.24897970697561728
+        },
+        "normScale": 0.4149661782926955,
+        "userScale": 0.6,
+        "colorData": [
+          {
+            "uuid": "B6E2EEB8-D4D6-49EF-B386-58FC9B2A20BB",
+            "index": 0,
+            "color": 0
+          },
+          {
+            "uuid": "D412CD73-9848-41F9-833D-CEE36FA05522",
+            "index": 1,
+            "color": 16777215
+          },
+          {
+            "uuid": "EDBD8EC5-31CF-4FE3-B041-A0065A5AD1F0",
+            "index": 2,
+            "color": 0
+          },
+          {
+            "uuid": "286D10EA-0DB1-4B7C-AB88-19442BBFC039",
+            "index": 3,
+            "color": 16777215
+          },
+          {
+            "uuid": "AD6617B1-92C6-470B-AA73-C67C6F98A338",
+            "index": 4,
+            "color": 0
+          },
+          {
+            "uuid": "4C31A1A7-B956-4F8B-A2F9-D695AF8F6E02",
+            "index": 5,
+            "color": 16777215
+          },
+          {
+            "uuid": "F3DFE4D1-0CE5-480E-8F39-74547B7DCB1B",
+            "index": 6,
+            "color": 0
+          },
+          {
+            "uuid": "CF1B6C11-F362-42BB-BE5C-BB498A70F733",
+            "index": 7,
+            "color": 16777215
+          },
+          {
+            "uuid": "7C04CF90-82A1-42B1-8A65-64180C2D9BEF",
+            "index": 8,
+            "color": 0
+          },
+          {
+            "uuid": "049CBAEB-2EFA-4F84-A2F9-E7CAB4199470",
+            "index": 9,
+            "color": 16777215
+          },
+          {
+            "uuid": "0093F657-6044-41B7-B594-EC94A522AE0A",
+            "index": 10,
+            "color": 0
+          },
+          {
+            "uuid": "DA190C45-5608-4783-B5B4-700CA132FE3E",
+            "index": 11,
+            "color": 16777215
+          },
+          {
+            "uuid": "4E61FA0C-40AB-4FA3-B9CE-9EBBD585B802",
+            "index": 12,
+            "color": 0
+          },
+          {
+            "uuid": "B97590F4-9081-4988-9A86-4461BD751936",
+            "index": 13,
+            "color": 16777215
+          },
+          {
+            "uuid": "9B8041FD-22EB-4D6B-BBE6-69F0FAF56786",
+            "index": 14,
+            "color": 0
+          },
+          {
+            "uuid": "87ED03EE-FF1E-4045-AC6F-140D34CF8131",
+            "index": 15,
+            "color": 16777215
+          },
+          {
+            "uuid": "B9E0E032-9994-4101-B05F-EB163BE3CC7C",
+            "index": 16,
+            "color": 0
+          },
+          {
+            "uuid": "904EDA3A-972E-46B7-8B50-6AA5B1D65609",
+            "index": 17,
+            "color": 16777215
+          },
+          {
+            "uuid": "C5DF05C5-820E-4C88-8CC2-016E36BB56F4",
+            "index": 18,
+            "color": 0
+          },
+          {
+            "uuid": "3C210E50-5B18-438D-80E0-0DE1EB106EDD",
+            "index": 19,
+            "color": 0
+          },
+          {
+            "uuid": "1D3A862E-0A32-4548-ABFF-FEF3B6F36208",
+            "index": 20,
+            "color": 0
+          },
+          {
+            "uuid": "590D9369-31D0-4E98-98DC-0432D6B88206",
+            "index": 21,
+            "color": 0
+          },
+          {
+            "uuid": "715A4BA6-343E-4D54-A574-D2E191AB2604",
+            "index": 22,
+            "color": 0
+          },
+          {
+            "uuid": "32C50E8C-97F4-4533-B38F-B794032ED366",
+            "index": 23,
+            "color": 0
+          },
+          {
+            "uuid": "AD6E29ED-7C65-42F8-8E84-99A3F4B01E02",
+            "index": 24,
+            "color": 16777215
+          }
+        ],
+        "baseColor": 0
+      },
+      {
+        "type": "gltf",
+        "furnitureName": "📦 Walldecor",
+        "customSource": "models/walldecor.glb",
+        "glbPath": "models/walldecor.glb",
+        "imageShape": null,
+        "imageDataUrl": null,
+        "isCustom": true,
+        "position": {
+          "x": -2.3999999999999995,
+          "y": 0.8999999999999999,
+          "z": -1.05
+        },
+        "rotation": {
+          "x": 0,
+          "y": 1.5707963267948966,
+          "z": 0
+        },
+        "scale": {
+          "x": 0.605551160851545,
+          "y": 0.605551160851545,
+          "z": 0.605551160851545
+        },
+        "normScale": 0.8074015478020601,
+        "userScale": 0.75,
+        "colorData": [
+          {
+            "uuid": "D71167CD-BF44-4748-8BC4-3184F4635F39",
+            "index": 0,
+            "color": 16777215
+          },
+          {
+            "uuid": "9B00B3FE-3742-440D-80D9-CEAD8673A459",
+            "index": 1,
+            "color": 16777215
+          },
+          {
+            "uuid": "36CE6AEB-1B46-4AA0-96A6-070AFBA876E7",
+            "index": 2,
+            "color": 16777215
+          },
+          {
+            "uuid": "57F71FC0-199D-494A-A3DC-67B3B419DA47",
+            "index": 3,
+            "color": 16777215
+          },
+          {
+            "uuid": "E6E497C8-E082-4422-9A91-ED47BFACAE45",
+            "index": 4,
+            "color": 16777215
+          },
+          {
+            "uuid": "F0A7BA9F-8D73-44C0-B4FC-2DA7E9BAEC52",
+            "index": 5,
+            "color": 16777215
+          },
+          {
+            "uuid": "D6093FD9-1BC5-4D3A-B371-DE32671333AD",
+            "index": 6,
+            "color": 16777215
+          }
+        ],
+        "baseColor": 16777215
+      },
+      {
+        "type": "gltf",
+        "furnitureName": "📦 Clock1",
+        "customSource": "models/clock1.glb",
+        "glbPath": "models/clock1.glb",
+        "imageShape": null,
+        "imageDataUrl": null,
+        "isCustom": true,
+        "position": {
+          "x": 2.2,
+          "y": 2.118943961302276,
+          "z": -1.1999999999999997
+        },
+        "rotation": {
+          "x": 0,
+          "y": 4.625122517784973,
+          "z": 0
+        },
+        "scale": {
+          "x": 0.19078844575841983,
+          "y": 0.19078844575841983,
+          "z": 0.19078844575841983
+        },
+        "normScale": 0.5451098450240567,
+        "userScale": 0.35,
+        "colorData": [
+          {
+            "uuid": "414ED3C9-91C6-4387-9387-314E45E008A4",
+            "index": 0,
+            "color": 657930
+          },
+          {
+            "uuid": "FE298156-8653-46F6-9FC3-839084E50477",
+            "index": 1,
+            "color": 16187136
+          },
+          {
+            "uuid": "6CC0EFA1-D192-4481-8D8B-D33C3262DD93",
+            "index": 2,
+            "color": 657930
+          },
+          {
+            "uuid": "1B7D5CE8-4D49-43BB-AA91-7E842D20F8B7",
+            "index": 3,
+            "color": 16187136
+          },
+          {
+            "uuid": "7AA306A6-46E8-4B0E-AE41-CA93E6B68909",
+            "index": 4,
+            "color": 13352777
+          },
+          {
+            "uuid": "07DFCCE1-70C2-451F-8890-18597D0FE4FA",
+            "index": 5,
+            "color": 13352777
+          },
+          {
+            "uuid": "6B346767-BC4E-4A4A-BD38-B562F4F73B22",
+            "index": 6,
+            "color": 13352777
+          },
+          {
+            "uuid": "E693B114-5E91-4FA3-A171-5B980245BE43",
+            "index": 7,
+            "color": 13352777
+          },
+          {
+            "uuid": "E7C85C2F-2320-41F8-8BB8-AECF65114B84",
+            "index": 8,
+            "color": 16777215
+          },
+          {
+            "uuid": "CFCDB0CC-8CD8-4891-BB1F-35072F5CBC4E",
+            "index": 9,
+            "color": 16777215
+          },
+          {
+            "uuid": "430E82A1-2453-4FE5-BA85-FC42A55F0D80",
+            "index": 10,
+            "color": 16777215
+          },
+          {
+            "uuid": "97D9ED70-A8A4-4C5C-8D77-BEB27EB90315",
+            "index": 11,
+            "color": 16777215
+          },
+          {
+            "uuid": "B74F7344-8487-4879-BEB7-AE75AF3927C0",
+            "index": 12,
+            "color": 16777215
+          },
+          {
+            "uuid": "CC0EA7E3-0AAD-4DAF-8D1C-6AC2960CE746",
+            "index": 13,
+            "color": 16777215
+          },
+          {
+            "uuid": "73DF9F3A-F493-4801-9597-45D787015311",
+            "index": 14,
+            "color": 16777215
+          },
+          {
+            "uuid": "BA659017-0169-4A8F-ADA4-2EF0344A8666",
+            "index": 15,
+            "color": 16777215
+          },
+          {
+            "uuid": "66FECE29-1EC6-47D3-990C-F19CD3B3FDF6",
+            "index": 16,
+            "color": 16777215
+          },
+          {
+            "uuid": "B7922746-A491-4F04-B502-2FAB9267D06F",
+            "index": 17,
+            "color": 13352777
+          },
+          {
+            "uuid": "7D0F873D-3277-48C1-891E-39818620387C",
+            "index": 18,
+            "color": 16777215
+          },
+          {
+            "uuid": "77E2C888-118D-4E82-B857-9BFC424A3560",
+            "index": 19,
+            "color": 8224125
+          },
+          {
+            "uuid": "C84089BE-F078-40D7-9E2F-9A880AB59236",
+            "index": 20,
+            "color": 13421772
+          }
+        ],
+        "baseColor": 657930
+      },
+      {
+        "type": "gltf",
+        "furnitureName": "💨 Fan1",
+        "customSource": "models/fan1.glb",
+        "glbPath": "models/fan1.glb",
+        "imageShape": null,
+        "imageDataUrl": null,
+        "isCustom": true,
+        "position": {
+          "x": 0.44999999999999996,
+          "y": 2.600000062181228,
+          "z": 0.75
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 0.0011478061931863557,
+          "y": 0.0011478061931863557,
+          "z": 0.0011478061931863557
+        },
+        "normScale": 0.002086920351247919,
+        "userScale": 0.55,
+        "colorData": [
+          {
+            "uuid": "E972FB45-20E3-4725-B8B6-F943A101F1CC",
+            "index": 0,
+            "color": 16777215
+          }
+        ],
+        "baseColor": 16777215
+      },
+      {
+        "type": "gltf",
+        "furnitureName": "📦 Photoframe3",
+        "customSource": "models/photoframe3.glb",
+        "glbPath": "models/photoframe3.glb",
+        "imageShape": null,
+        "imageDataUrl": null,
+        "isCustom": true,
+        "position": {
+          "x": -0.9,
+          "y": 1.489712350984604,
+          "z": -2.3999999999999995
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 0.3960906064579404,
+          "y": 0.3960906064579404,
+          "z": 0.3960906064579404
+        },
+        "normScale": 1.131687447022687,
+        "userScale": 0.35,
+        "colorData": [
+          {
+            "uuid": "6BE494C7-B536-4E03-9808-4B09C305A225",
+            "index": 0,
+            "color": 16777215
+          },
+          {
+            "uuid": "0048414A-360E-4F0F-AE90-28EE3E9650BE",
+            "index": 1,
+            "color": 16777215
+          },
+          {
+            "uuid": "B8A97E70-5BDB-4EE0-A47E-BDFA6AE51463",
+            "index": 2,
+            "color": 16777215
+          },
+          {
+            "uuid": "126FF7D4-64B5-4623-A83E-56025EF3482E",
+            "index": 3,
+            "color": 16777215
+          },
+          {
+            "uuid": "ABBC8ED2-0FD9-413C-BFCE-01E91EC6A59B",
+            "index": 4,
+            "color": 16777215
+          },
+          {
+            "uuid": "F4BE5041-27CD-4810-90CC-61C6E91526F4",
+            "index": 5,
+            "color": 16777215
+          },
+          {
+            "uuid": "CED550FE-52B7-4261-B215-F8FCF2DBCD9D",
+            "index": 6,
+            "color": 16777215
+          },
+          {
+            "uuid": "52E95833-726E-4EEE-AA06-A90850917261",
+            "index": 7,
+            "color": 16777215
+          },
+          {
+            "uuid": "A391BEC2-ADB2-448B-9A07-95136AF2983A",
+            "index": 8,
+            "color": 16777215
+          },
+          {
+            "uuid": "EBF25FC0-9527-4FB8-AEF9-042FAEB7A4DC",
+            "index": 9,
+            "color": 16777215
+          },
+          {
+            "uuid": "7F6F706C-2C5A-4096-B072-AA218C41A645",
+            "index": 10,
+            "color": 16777215
+          },
+          {
+            "uuid": "E4814832-0D0E-45F5-9F5B-9993C07CFE3C",
+            "index": 11,
+            "color": 16777215
+          },
+          {
+            "uuid": "54B71893-FC58-4FD7-AF5A-157C30E25989",
+            "index": 12,
+            "color": 16777215
+          },
+          {
+            "uuid": "3339E976-D762-409A-8EE4-D38DBC3CFD54",
+            "index": 13,
+            "color": 16777215
+          }
+        ],
+        "baseColor": 16777215
+      },
+      {
+        "type": "gltf",
+        "furnitureName": "📦 Flowerpot3",
+        "customSource": "models/flowerpot3.glb",
+        "glbPath": "models/flowerpot3.glb",
+        "imageShape": null,
+        "imageDataUrl": null,
+        "isCustom": true,
+        "position": {
+          "x": 2.3999999999999995,
+          "y": 1.9226769046292398,
+          "z": 1.6499999999999997
+        },
+        "rotation": {
+          "x": 0,
+          "y": 4.71238898038469,
+          "z": 0
+        },
+        "scale": {
+          "x": 0.0009819749499692632,
+          "y": 0.0009819749499692632,
+          "z": 0.0009819749499692632
+        },
+        "normScale": 0.0032732498332308777,
+        "userScale": 0.3,
+        "colorData": [
+          {
+            "uuid": "FA7A81B9-A76C-4707-B0F3-4E86A80D0CCB",
+            "index": 0,
+            "color": 16777215
+          },
+          {
+            "uuid": "3BDF65E2-9A63-45C4-B043-7A5AE920BC86",
+            "index": 1,
+            "color": 16777215
+          },
+          {
+            "uuid": "D8DEB9BC-9B07-42E4-999F-7C95F8827A33",
+            "index": 2,
+            "color": 16777215
+          },
+          {
+            "uuid": "19140A4F-AB64-4E0A-89FC-879C66AB62DE",
+            "index": 3,
+            "color": 16777215
+          },
+          {
+            "uuid": "AE214F26-1891-44BB-9B59-4D61533AB0BB",
+            "index": 4,
+            "color": 16777215
+          },
+          {
+            "uuid": "4D1109B2-67C1-4DAE-AC13-83C5F3389B9D",
+            "index": 5,
+            "color": 16777215
+          },
+          {
+            "uuid": "5A03C405-5398-4046-AF9C-C9C88C0C24B1",
+            "index": 6,
+            "color": 16777215
+          },
+          {
+            "uuid": "9A8DD9BC-1C43-417A-A7BB-543245046898",
+            "index": 7,
+            "color": 16777215
+          },
+          {
+            "uuid": "A2C53035-62D4-40CD-9D42-3FA7C0BBF5F8",
+            "index": 8,
+            "color": 16777215
+          },
+          {
+            "uuid": "82AB6E92-B30D-4DA3-9B37-1FAAEB5388B8",
+            "index": 9,
+            "color": 16777215
+          },
+          {
+            "uuid": "85BF48D1-D15A-4CB1-979F-641C63FBDAB8",
+            "index": 10,
+            "color": 16777215
+          },
+          {
+            "uuid": "140FB382-4DED-4D30-8E2F-45E5CC89B28D",
+            "index": 11,
+            "color": 16777215
+          },
+          {
+            "uuid": "79C217E7-C21C-4AB9-BAFE-31B9AA7466DD",
+            "index": 12,
+            "color": 16777215
+          },
+          {
+            "uuid": "9EFEB273-273D-4F2A-9D11-94A37685D944",
+            "index": 13,
+            "color": 16777215
+          }
+        ],
+        "baseColor": 16777215
+      },
+      {
+        "type": "gltf",
+        "furnitureName": "🪑 Tabledecor",
+        "customSource": "models/tabledecor.glb",
+        "glbPath": "models/tabledecor.glb",
+        "imageShape": null,
+        "imageDataUrl": null,
+        "isCustom": true,
+        "position": {
+          "x": 2.15,
+          "y": 1.091785067204589,
+          "z": 0.6679829978666776
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 0.05404177123562695,
+          "y": 0.05404177123562695,
+          "z": 0.05404177123562695
+        },
+        "normScale": 0.2702088561781347,
+        "userScale": 0.2,
+        "colorData": [
+          {
+            "uuid": "28DA0B86-CC0C-48BC-949E-4C496A5F1E43",
+            "index": 0,
+            "color": 16777215
+          },
+          {
+            "uuid": "9675FD33-E6CA-4965-AF24-73B9B580E5F7",
+            "index": 1,
+            "color": 16777215
+          },
+          {
+            "uuid": "032D57AC-EB4F-4AAE-BC6E-0243E6FC6A0D",
+            "index": 2,
+            "color": 16777215
+          },
+          {
+            "uuid": "D39A5345-B6F6-4592-AF63-B6A591E4A1DC",
+            "index": 3,
+            "color": 16777215
+          },
+          {
+            "uuid": "D46F7841-72E8-46A6-A73C-B2C09D9798C9",
+            "index": 4,
+            "color": 16777215
+          },
+          {
+            "uuid": "0CCE730E-4BDF-419B-B726-EF18C776AD59",
+            "index": 5,
+            "color": 16777215
+          },
+          {
+            "uuid": "8F383569-E6C7-4A42-9598-5732552ACB89",
+            "index": 6,
+            "color": 16777215
+          },
+          {
+            "uuid": "C2AFB778-F4EA-4B75-B9D9-33FED4934573",
+            "index": 7,
+            "color": 16777215
+          },
+          {
+            "uuid": "F9AB1782-2F62-48F6-8F14-749C0F3457DE",
+            "index": 8,
+            "color": 16777215
+          },
+          {
+            "uuid": "F701413D-69B2-49A5-BA78-D206F2F7415A",
+            "index": 9,
+            "color": 16777215
+          },
+          {
+            "uuid": "116FAEBE-927C-4B8F-AB79-70A7B76AF043",
+            "index": 10,
+            "color": 16777215
+          },
+          {
+            "uuid": "90A3C25B-37BF-43BB-96AE-B6F3E3F86FEA",
+            "index": 11,
+            "color": 16777215
+          },
+          {
+            "uuid": "22953669-38B4-47A4-9943-93E687C88C83",
+            "index": 12,
+            "color": 16777215
+          },
+          {
+            "uuid": "8A526762-4CC3-4375-969B-719EC277E10C",
+            "index": 13,
+            "color": 16777215
+          },
+          {
+            "uuid": "E079735E-D023-4D6A-8E36-8AD5CC593A65",
+            "index": 14,
+            "color": 16777215
+          },
+          {
+            "uuid": "BE3459EF-0D0E-4E83-8AA7-657D909D7630",
+            "index": 15,
+            "color": 16777215
+          },
+          {
+            "uuid": "8329E1F4-A584-4027-85B0-E2FD1CC6B2CB",
+            "index": 16,
+            "color": 16777215
+          },
+          {
+            "uuid": "2D23C99E-2960-497F-802E-F1A06F788969",
+            "index": 17,
+            "color": 16777215
+          },
+          {
+            "uuid": "F00FC9C0-4B5E-4731-B891-DF8CE30308EB",
+            "index": 18,
+            "color": 16777215
+          },
+          {
+            "uuid": "07DE2823-E2AA-42CD-AAA6-343DED01F665",
+            "index": 19,
+            "color": 16777215
+          },
+          {
+            "uuid": "D0BCE8BF-651A-4BA6-8CD4-E570E7DFEFF5",
+            "index": 20,
+            "color": 16777215
+          },
+          {
+            "uuid": "ACD27D3A-F37F-403E-968F-61D174935F59",
+            "index": 21,
+            "color": 16777215
+          }
+        ],
+        "baseColor": 16777215
+      }
+    ],
+    "cameraPosition": {
+      "theta": 45.37539816339823,
+      "phi": 1.2965979010256514,
+      "radius": 5.5
+    },
+    "cameraTarget": {
+      "x": 0,
+      "y": 1,
+      "z": 0
+    }
+  }
+}

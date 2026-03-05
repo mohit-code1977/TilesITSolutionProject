@@ -1,0 +1,3353 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>3D Floor Tiles Visualizer</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: #f5f5f5;
+            color: #1a1a1a;
+            overflow: hidden;
+            height: 100vh;
+            margin: 0;
+            padding: 0;
+        }
+
+        #app {
+            display: flex;
+            height: 100vh;
+            width: 100vw;
+            background: #f5f5f5;
+        }
+
+        /* 3D Viewport */
+        #viewport {
+            flex: 1;
+            position: relative;
+            background: #f5f5f5;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        #three-canvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        /* Control Panel */
+        #controls {
+            width: 400px;
+            background: #ffffff;
+            border-left: 1px solid #e0e0e0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 0;
+            overflow-y: auto;
+            box-shadow: -10px 0 30px rgba(0, 0, 0, 0.08);
+            transition: transform 0.3s ease, opacity 0.3s ease, width 0.3s ease;
+            position: relative;
+            z-index: 200;
+        }
+
+        #controls.hidden {
+            transform: translateX(400px);
+            opacity: 0;
+            pointer-events: none;
+            width: 0;
+            min-width: 0;
+            overflow: hidden;
+        }
+
+        #controls::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        #controls::-webkit-scrollbar-track {
+            background: #f5f5f5;
+        }
+
+        #controls::-webkit-scrollbar-thumb {
+            background: #667eea;
+            border-radius: 4px;
+        }
+
+        #controls::-webkit-scrollbar-thumb:hover {
+            background: #764ba2;
+        }
+
+        .panel-header {
+            text-align: center;
+            padding: 24px 24px 20px;
+            border-bottom: 1px solid #e0e0e0;
+            background: linear-gradient(to bottom, #ffffff, #fafafa);
+        }
+
+        .panel-header h1 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #1a1a1a;
+            margin-bottom: 6px;
+            letter-spacing: -0.03em;
+        }
+
+        .panel-header p {
+            font-size: 0.75rem;
+            color: #757575;
+            font-weight: 500;
+        }
+
+        /* Section Styles */
+        .section {
+            padding: 20px 24px;
+            border-bottom: 1px solid #e0e0e0;
+            background: #ffffff;
+        }
+
+        .section h3 {
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: #424242;
+            margin-bottom: 14px;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .section h3::before {
+            content: '';
+            width: 3px;
+            height: 14px;
+            background: linear-gradient(180deg, #667eea, #764ba2);
+            border-radius: 2px;
+        }
+
+        /* Tile Gallery */
+        .tile-gallery {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+
+        .tile-item {
+            aspect-ratio: 1;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            border: 2px solid #e0e0e0;
+            overflow: hidden;
+            position: relative;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        .tile-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.2);
+            border-color: #667eea;
+        }
+
+        .tile-item.active {
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.15);
+        }
+
+        .tile-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .tile-label {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            padding: 6px 8px;
+            background: rgba(255, 255, 255, 0.95);
+            color: #1a1a1a;
+            font-size: 0.7rem;
+            font-weight: 600;
+            text-align: center;
+            border-top: 1px solid #eee;
+        }
+
+        /* Category Tabs */
+        .tile-category-tabs {
+            display: flex;
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 4px;
+            margin-bottom: 16px;
+            gap: 4px;
+            border: 1px solid #eee;
+        }
+
+        .category-tab {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            background: none;
+            color: #616161;
+            font-size: 0.8rem;
+            font-weight: 700;
+            cursor: pointer;
+            border-radius: 6px;
+            transition: all 0.2s;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .category-tab.active {
+            background: #ffffff;
+            color: #667eea;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+        }
+
+        .gallery-container {
+            display: none;
+        }
+
+        .gallery-container.active {
+            display: grid;
+        }
+
+        .tile-item[style*="background-image"] {
+            background-color: transparent !important;
+        }
+
+        /* Bathroom layout selector (Our Demo section) */
+        .demo-carousel {
+            display: flex;
+            gap: 10px;
+            overflow-x: auto;
+            padding-bottom: 10px;
+            scrollbar-width: thin;
+        }
+
+        .demo-item {
+            min-width: 120px;
+            cursor: pointer;
+            position: relative;
+            border-radius: 8px;
+            overflow: hidden;
+            border: 2px solid transparent;
+            transition: all 0.2s;
+            flex-shrink: 0;
+        }
+
+        .demo-item img {
+            width: 100%;
+            height: 80px;
+            object-fit: cover;
+            display: block;
+        }
+
+        .demo-item-label {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: rgba(0, 0, 0, 0.6);
+            color: white;
+            font-size: 0.7rem;
+            padding: 4px;
+            text-align: center;
+        }
+
+        .demo-item:hover {
+            border-color: #667eea;
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.2);
+            transform: translateY(-1px);
+        }
+
+        .demo-item.active {
+            border-color: #667eea;
+            box-shadow: 0 0 0 2px rgba(102, 126, 234, 0.4);
+        }
+
+        /* Controls */
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            margin-bottom: 14px;
+        }
+
+        .control-group label {
+            display: block;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: #616161;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .control-group input[type="number"],
+        .control-group input[type="range"],
+        .control-group input[type="color"] {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1.5px solid #e0e0e0;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            background: #fafafa;
+            transition: all 0.2s ease;
+        }
+
+        .control-group input:focus {
+            outline: none;
+            border-color: #667eea;
+            background: #ffffff;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .control-group label {
+            font-size: 0.75rem;
+            color: #616161;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .value-display {
+            display: inline-block;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 4px 12px;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            margin-left: 8px;
+            color: white;
+            font-weight: 700;
+            letter-spacing: 0.02em;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            height: 5px;
+            border-radius: 3px;
+            background: #e0e0e0;
+            outline: none;
+            -webkit-appearance: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: #667eea;
+            cursor: pointer;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
+            border: 2px solid white;
+        }
+
+        input[type="range"]::-moz-range-thumb {
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: #667eea;
+            cursor: pointer;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
+            border: 2px solid white;
+        }
+
+        input[type="color"] {
+            width: 100%;
+            height: 36px;
+            border: 1.5px solid #e0e0e0;
+            border-radius: 6px;
+            cursor: pointer;
+            background: transparent;
+        }
+
+        input[type="number"] {
+            width: 100%;
+            padding: 8px 12px;
+            border-radius: 6px;
+            border: 1.5px solid #e0e0e0;
+            background: #fafafa;
+            color: #1a1a1a;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: all 0.2s ease;
+        }
+
+        input[type="number"]:focus {
+            outline: none;
+            border-color: #667eea;
+            background: #ffffff;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        input[type="number"]::-webkit-inner-spin-button,
+        input[type="number"]::-webkit-outer-spin-button {
+            opacity: 1;
+        }
+
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 10px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-weight: 600;
+            transition: all 0.2s ease;
+            box-shadow: 0 2px 6px rgba(102, 126, 234, 0.2);
+            letter-spacing: 0.02em;
+        }
+
+        button:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .button-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+
+        .surface-toggle {
+            position: relative;
+            font-weight: 600;
+            font-size: 0.75rem;
+            padding: 8px 12px;
+            background: #ffffff;
+            border: 1.5px solid #e0e0e0;
+            color: #616161;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .surface-toggle:hover {
+            background: #fafafa;
+            border-color: #667eea;
+            transform: translateY(-1px);
+        }
+
+        .surface-toggle.active {
+            background: #667eea;
+            border-color: #667eea;
+            color: white;
+            box-shadow: 0 2px 8px rgba(102, 126, 234, 0.25);
+        }
+
+        .surface-toggle.active::before {
+            content: "✓";
+            font-weight: 700;
+            font-size: 0.9rem;
+            margin-right: -2px;
+        }
+
+        /* View Mode Toggle */
+        .view-mode-toggle {
+            position: relative;
+            background: #ffffff;
+            border: 1.5px solid #e0e0e0;
+            color: #616161;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-weight: 600;
+            padding: 8px 12px;
+            font-size: 0.75rem;
+        }
+
+        .view-mode-toggle:hover {
+            background: #fafafa;
+            transform: translateY(-1px);
+            border-color: #667eea;
+        }
+
+        .view-mode-toggle.active {
+            background: #667eea;
+            border-color: #667eea;
+            color: white;
+            box-shadow: 0 2px 8px rgba(102, 126, 234, 0.25);
+        }
+
+        /* Value Display */
+        .value-display {
+            display: inline-block;
+            background: #f5f5f5;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            margin-left: 6px;
+            color: #667eea;
+            font-weight: 600;
+        }
+
+        /* Loading Screen */
+        #loading {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 10000;
+            transition: opacity 0.5s ease;
+        }
+
+        #loading.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .loader {
+            width: 50px;
+            height: 50px;
+            border: 5px solid rgba(255, 255, 255, 0.3);
+            border-top-color: #fff;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        #loading p {
+            margin-top: 20px;
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+
+        /* Mobile Responsive */
+        @media (max-width: 768px) {
+            #app {
+                flex-direction: column;
+            }
+
+            #controls {
+                width: 100%;
+                max-height: 50vh;
+                border-left: none;
+                border-top: 2px solid #533483;
+            }
+
+            .tile-gallery {
+                grid-template-columns: repeat(4, 1fr);
+            }
+
+            .button-group {
+                grid-template-columns: 1fr;
+            }
+
+            .tiles-info-overlay {
+                bottom: 10px !important;
+                left: 10px !important;
+                right: 10px !important;
+                min-width: auto !important;
+                font-size: 0.75rem !important;
+                padding: 10px 15px !important;
+            }
+
+            .info-overlay {
+                display: none !important;
+            }
+        }
+
+        /* Info Overlay - Matching sidebar style */
+        .info-overlay {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: rgba(255, 255, 255, 0.98);
+            backdrop-filter: blur(20px);
+            padding: 18px 20px;
+            border-radius: 10px;
+            z-index: 100;
+            min-width: 300px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(0, 0, 0, 0.05);
+            transition: transform 0.3s ease, opacity 0.3s ease;
+        }
+
+        .info-overlay.hidden {
+            transform: translateX(-120%);
+            opacity: 0;
+            pointer-events: none;
+            visibility: hidden;
+        }
+
+        .tiles-info-overlay {
+            transition: transform 0.3s ease, opacity 0.3s ease;
+        }
+
+        .tiles-info-overlay.hidden {
+            transform: translateX(-120%);
+            opacity: 0;
+            pointer-events: none;
+            visibility: hidden;
+        }
+
+        .info-overlay h3 {
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: #424242;
+            margin-bottom: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .info-overlay h3::before {
+            content: '📊';
+            font-size: 1rem;
+        }
+
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 6px 0;
+            border-bottom: 1px solid #f0f0f0;
+            font-size: 0.8rem;
+        }
+
+        .info-row:last-child {
+            border-bottom: none;
+            margin-top: 6px;
+            padding-top: 10px;
+            border-top: 2px solid #667eea;
+            font-weight: 700;
+            color: #667eea;
+        }
+
+        .info-label {
+            color: #757575;
+            font-weight: 500;
+        }
+
+        .info-value {
+            color: #1a1a1a;
+            font-weight: 600;
+        }
+
+        /* Toggle Buttons */
+        .panel-toggle {
+            position: fixed;
+            background: #ffffff;
+            border: 1.5px solid #e0e0e0;
+            border-radius: 50%;
+            width: 48px;
+            height: 48px;
+            cursor: pointer;
+            z-index: 300;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(10px);
+        }
+
+        .panel-toggle:hover {
+            background: #667eea;
+            border-color: #667eea;
+            transform: scale(1.1);
+            box-shadow: 0 6px 30px rgba(102, 126, 234, 0.4);
+        }
+
+        .panel-toggle:hover .toggle-icon {
+            color: white;
+        }
+
+        #toggle-right-panel {
+            top: 50%;
+            right: 410px;
+            transform: translateY(-50%);
+            transition: right 0.3s ease, transform 0.3s ease;
+        }
+
+        #toggle-right-panel:hover {
+            transform: translateY(-50%) scale(1.1);
+        }
+
+        #toggle-right-panel.panel-hidden {
+            right: 20px;
+        }
+
+        #toggle-left-panels {
+            top: 50%;
+            left: 340px;
+            transform: translateY(-50%);
+            transition: left 0.3s ease, transform 0.3s ease;
+        }
+
+        #toggle-left-panels:hover {
+            transform: translateY(-50%) scale(1.1);
+        }
+
+        #toggle-left-panels.panels-hidden {
+            left: 20px;
+        }
+
+        .toggle-icon {
+            font-size: 1.4rem;
+            line-height: 1;
+            color: #667eea;
+            font-weight: 700;
+            transition: color 0.3s ease;
+        }
+
+        /* Tooltip for toggle buttons */
+        .panel-toggle::after {
+            content: attr(data-tooltip);
+            position: absolute;
+            background: rgba(0, 0, 0, 0.9);
+            color: white;
+            padding: 8px 14px;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            white-space: nowrap;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease, transform 0.3s ease;
+            z-index: 310;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        }
+
+        #toggle-left-panels::after {
+            left: 58px;
+            top: 50%;
+            transform: translateY(-50%) translateX(-5px);
+        }
+
+        #toggle-left-panels:hover::after {
+            opacity: 1;
+            transform: translateY(-50%) translateX(0);
+        }
+
+        #toggle-right-panel::after {
+            right: 58px;
+            top: 50%;
+            transform: translateY(-50%) translateX(5px);
+        }
+
+        #toggle-right-panel:hover::after {
+            opacity: 1;
+            transform: translateY(-50%) translateX(0);
+        }
+
+        /* Subtle pulse animation for hidden panels */
+        @keyframes pulse-hint {
+
+            0%,
+            100% {
+                box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+            }
+
+            50% {
+                box-shadow: 0 4px 20px rgba(102, 126, 234, 0.4);
+            }
+        }
+
+        .panel-toggle.panels-hidden,
+        .panel-toggle.panel-hidden {
+            animation: pulse-hint 3s ease-in-out infinite;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Loading Screen -->
+    <div id="loading">
+        <div class="loader"></div>
+        <p>Loading 3D Tiles...</p>
+    </div>
+
+    <!-- Main App -->
+    <div id="app">
+        <!-- 3D Viewport -->
+        <div id="viewport">
+            <canvas id="three-canvas"></canvas>
+
+            <!-- Toggle Buttons -->
+            <button class="panel-toggle" id="toggle-left-panels" data-tooltip="Hide Info Panels (Press I)">
+                <span class="toggle-icon">◀</span>
+            </button>
+
+            <button class="panel-toggle" id="toggle-right-panel" data-tooltip="Hide Controls Panel (Press C)">
+                <span class="toggle-icon">▶</span>
+            </button>
+
+            <!-- Info Overlay -->
+            <div class="info-overlay">
+                <h3>Controls Guide</h3>
+                <div class="info-row">
+                    <span class="info-label">🖱️ Rotate</span>
+                    <span class="info-value">Left-click + drag</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">🖱️ Zoom</span>
+                    <span class="info-value">Scroll wheel</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">🖱️ Pan</span>
+                    <span class="info-value">Right-click + drag</span>
+                </div>
+                <div class="info-row" style="margin-top: 10px; padding-top: 10px; border-top: 1px solid #f0f0f0;">
+                    <span class="info-label">⌨️ Toggle Panels</span>
+                    <span class="info-value">Press H</span>
+                </div>
+            </div>
+
+            <!-- Tiles Info Display -->
+            <div class="tiles-info-overlay"
+                style="position: absolute; bottom: 20px; left: 20px; background: rgba(255, 255, 255, 0.98); padding: 18px 20px; border-radius: 10px; backdrop-filter: blur(20px); z-index: 100; min-width: 300px; box-shadow: 0 4px 20px rgba(0,0,0,0.1); border: 1px solid rgba(0, 0, 0, 0.05);">
+                <h3
+                    style="font-size: 0.85rem; font-weight: 700; color: #424242; margin: 0 0 12px 0; text-transform: uppercase; letter-spacing: 0.08em; display: flex; align-items: center; gap: 6px;">
+                    📊 Tiles Calculation</h3>
+                <div style="font-size: 0.85rem; line-height: 1.6; color: #424242;">
+                    <div style="margin-bottom: 12px; padding-bottom: 12px; border-bottom: 1px solid #f0f0f0;">
+                        <p style="color: #757575; font-size: 0.75rem; font-weight: 600; margin: 0 0 4px 0;">TILE SIZE
+                        </p>
+                        <p id="info-tile-size" style="color: #1a1a1a; font-size: 1rem; font-weight: 700; margin: 0;">
+                            60cm × 60cm</p>
+                    </div>
+
+                    <div style="margin-bottom: 12px; padding-bottom: 12px; border-bottom: 1px solid #f0f0f0;">
+                        <p style="color: #757575; font-size: 0.75rem; font-weight: 600; margin: 0 0 4px 0;">PER TILE
+                            AREA</p>
+                        <p id="info-tile-area" style="color: #1a1a1a; font-size: 1rem; font-weight: 700; margin: 0;">
+                            0.36m²</p>
+                    </div>
+
+                    <p style="color: #757575; font-size: 0.75rem; font-weight: 600; margin: 0 0 8px 0;">TILES REQUIRED
+                    </p>
+                    <div id="tiles-breakdown" style="margin-bottom: 14px; font-size: 0.8rem;">
+                        <p id="info-floor-tiles"
+                            style="margin: 6px 0; padding: 8px 10px; background: rgba(102, 126, 234, 0.06); border-radius: 6px; border-left: 3px solid #667eea;">
+                            📐 <strong>Floor:</strong> <span style="color: #667eea; font-weight: 700; float: right;">0
+                                tiles</span></p>
+                        <p id="info-wall-front-tiles"
+                            style="display: none; margin: 6px 0; padding: 8px 10px; background: rgba(240, 147, 251, 0.06); border-radius: 6px; border-left: 3px solid #f093fb;">
+                            ⬆️ <strong>Front:</strong> <span style="color: #f093fb; font-weight: 700; float: right;">0
+                                tiles</span></p>
+                        <p id="info-wall-back-tiles"
+                            style="display: none; margin: 6px 0; padding: 8px 10px; background: rgba(245, 87, 108, 0.06); border-radius: 6px; border-left: 3px solid #f5576c;">
+                            ⬇️ <strong>Back:</strong> <span style="color: #f5576c; font-weight: 700; float: right;">0
+                                tiles</span></p>
+                        <p id="info-wall-left-tiles"
+                            style="display: none; margin: 6px 0; padding: 8px 10px; background: rgba(118, 75, 162, 0.06); border-radius: 6px; border-left: 3px solid #764ba2;">
+                            ⬅️ <strong>Left:</strong> <span style="color: #764ba2; font-weight: 700; float: right;">0
+                                tiles</span></p>
+                        <p id="info-wall-right-tiles"
+                            style="display: none; margin: 6px 0; padding: 8px 10px; background: rgba(102, 126, 234, 0.06); border-radius: 6px; border-left: 3px solid #667eea;">
+                            ➡️ <strong>Right:</strong> <span style="color: #667eea; font-weight: 700; float: right;">0
+                                tiles</span></p>
+                    </div>
+
+                    <div
+                        style="margin-top: 14px; padding: 14px; border: 2px solid #667eea; background: rgba(102, 126, 234, 0.05); border-radius: 8px;">
+                        <p
+                            style="font-size: 0.75rem; color: #757575; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 600; margin: 0 0 6px 0;">
+                            TOTAL REQUIRED</p>
+                        <p style="font-size: 2rem; color: #667eea; font-weight: 800; margin: 0; line-height: 1;"><span
+                                id="info-total-tiles">0</span> <span
+                                style="font-size: 1rem; color: #757575;">tiles</span></p>
+                        <p style="font-size: 0.85rem; color: #616161; font-weight: 600; margin: 8px 0 0 0;">Coverage:
+                            <span id="info-total-area" style="color: #764ba2; font-weight: 700;">0m²</span>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Control Panel -->
+        <div id="controls">
+            <div class="panel-header">
+                <h1>Tiles Visualizer</h1>
+                <p>Customize Your Space Design</p>
+            </div>
+
+            <!-- Room Configuration -->
+            <div class="section">
+                <h3>Room Dimensions</h3>
+                <div class="control-group">
+                    <label>
+                        Room Length (meters)
+                        <span class="value-display" id="room-length-value">4.0m</span>
+                    </label>
+                    <input type="number" id="room-length" min="2" max="15" value="4.0" step="0.5">
+                </div>
+
+                <div class="control-group">
+                    <label>
+                        Room Width (meters)
+                        <span class="value-display" id="room-width-value">3.0m</span>
+                    </label>
+                    <input type="number" id="room-width" min="2" max="15" value="3.0" step="0.5">
+                </div>
+
+                <div class="control-group">
+                    <label>
+                        Room Height (meters)
+                        <span class="value-display" id="room-height-value">2.4m</span>
+                    </label>
+                    <input type="number" id="room-height" min="2" max="5" value="2.4" step="0.5">
+                </div>
+
+                <button id="generate-room-btn" style="width: 100%; margin-top: 10px;">
+                    Generate Room
+                </button>
+            </div>
+
+            <!-- View Mode (Inside / Outside) -->
+            <div class="section"
+                style="border-bottom: 3px solid rgba(102, 126, 234, 0.2); background: linear-gradient(to bottom, rgba(102, 126, 234, 0.03), transparent);">
+                <h3>View Mode</h3>
+                <p style="font-size: 0.85rem; opacity: 0.7; margin-bottom: 14px; color: #616161; line-height: 1.5;">
+                    View the bathroom from outside or inside</p>
+                <div class="button-group">
+                    <button id="view-outside" class="view-mode-toggle active" data-view="outside">Outside</button>
+                    <button id="view-inside" class="view-mode-toggle" data-view="inside">Inside</button>
+                </div>
+            </div>
+
+            <!-- Tabbed Tile Selection -->
+            <div class="section">
+                <h3>Select Tiles</h3>
+                <div class="tile-category-tabs">
+                    <button class="category-tab active" data-category="wall">Wall Tiles</button>
+                    <button class="category-tab" data-category="floor">Floor Tiles</button>
+                </div>
+
+                <div id="tile-gallery-wall" class="tile-gallery gallery-container active">
+                    <div class="loading-message" style="color: #6200ea; padding: 20px; text-align: center;">Loading wall
+                        tiles...</div>
+                </div>
+
+                <div id="tile-gallery-floor" class="tile-gallery gallery-container">
+                    <div class="loading-message" style="color: #6200ea; padding: 20px; text-align: center;">Loading
+                        floor tiles...</div>
+                </div>
+            </div>
+
+            <!-- Tile Size -->
+            <div class="section">
+                <h3>Tile Settings</h3>
+                <div class="control-group">
+                    <label>
+                        Tile Size
+                        <span class="value-display" id="size-value">60cm</span>
+                    </label>
+                    <input type="range" id="tile-size" min="30" max="120" value="60" step="10">
+                </div>
+
+                <div class="control-group">
+                    <label>
+                        Grout Width
+                        <span class="value-display" id="grout-value">0mm</span>
+                    </label>
+                    <input type="range" id="grout-width" min="0" max="10" value="0" step="1">
+                </div>
+
+                <div class="control-group">
+                    <label>Grout Color</label>
+                    <input type="color" id="grout-color" value="#cccccc">
+                </div>
+            </div>
+
+            <!-- Display Settings -->
+            <div class="section">
+                <h3>Wall Style</h3>
+                <div class="control-group">
+                    <label>Wall Color</label>
+                    <input type="color" id="wall-color" value="#dcd0c0">
+                </div>
+                <div class="button-group" style="grid-template-columns: repeat(2, 1fr);">
+                    <button class="color-preset" data-color="#dcd0c0"
+                        style="background: #dcd0c0; color: #333; font-size: 10px; padding: 5px;">Greige</button>
+                    <button class="color-preset" data-color="#b7c1b5"
+                        style="background: #b7c1b5; color: #333; font-size: 10px; padding: 5px;">Sage</button>
+                    <button class="color-preset" data-color="#4a4a4a"
+                        style="background: #4a4a4a; color: white; font-size: 10px; padding: 5px;">Charcoal</button>
+                    <button class="color-preset" data-color="#c18e7e"
+                        style="background: #c18e7e; color: white; font-size: 10px; padding: 5px;">Terracotta</button>
+                </div>
+            </div>
+
+            <!-- Display Settings -->
+            <div class="section">
+                <h3>Display Settings</h3>
+                <div class="control-group">
+                    <label>
+                        Brightness
+                        <span class="value-display" id="brightness-value">1.1</span>
+                    </label>
+                    <input type="range" id="brightness" min="0.5" max="2" value="1.2" step="0.1">
+                </div>
+            </div>
+
+            <!-- Camera Controls -->
+            <div class="section">
+                <h3>View Controls</h3>
+                <div class="button-group">
+                    <button id="reset-camera">Reset View</button>
+                    <button id="top-view">Top View</button>
+                    <button id="front-view">Front View</button>
+                    <button id="angle-view">Angle View</button>
+                </div>
+                <div class="control-group" style="margin-top: 15px;">
+                    <label class="checkbox-label"
+                        style="display: flex; align-items: center; gap: 10px; cursor: pointer; font-size: 13px;">
+                        <input type="checkbox" id="toggle-fixtures" checked style="width: 16px; height: 16px;">
+                        Show Fixtures (Mirror, Vanity, etc.)
+                    </label>
+                </div>
+            </div>
+
+            <!-- Our Demo Section - Bathroom Layouts -->
+            <div class="section">
+                <h3>Our Demo – Bathroom Layouts</h3>
+                <div class="demo-carousel">
+                    <!-- Design 1: Default Demo -->
+                    <div class="demo-item active" data-layout-id="layout-design-1">
+                        <img src="https://loremflickr.com/320/240/bathroom,modern?lock=1" alt="Design 1">
+                        <div class="demo-item-label">Design 1</div>
+                    </div>
+                    <!-- Design 2: Premium -->
+                    <div class="demo-item" data-layout-id="layout-design-2">
+                        <img src="https://loremflickr.com/320/240/bathroom,luxury?lock=2" alt="Premium Design">
+                        <div class="demo-item-label">Premium Design</div>
+                    </div>
+                    <!-- Design 3: Compact -->
+                    <div class="demo-item" data-layout-id="layout-design-3">
+                        <img src="https://loremflickr.com/320/240/bathroom,powder,room?lock=15" alt="Compact Powder">
+                        <div class="demo-item-label">bathroom design</div>
+                    </div>
+                    <!-- Design 4: Family -->
+                    <div class="demo-item" data-layout-id="layout-design-4">
+                        <img src="https://loremflickr.com/320/240/bathroom,family?lock=4" alt="Family Bath">
+                        <div class="demo-item-label">Family Bath</div>
+                    </div>
+                    <!-- Design 5: Spa -->
+                    <div class="demo-item" data-layout-id="layout-design-5">
+                        <img src="https://loremflickr.com/320/240/bathroom,spa?lock=5" alt="Master Spa">
+                        <div class="demo-item-label">Master Spa</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Actions -->
+            <div class="section">
+                <h3>Actions</h3>
+                <button id="screenshot" style="width: 100%;">📸 Take Screenshot</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Three.js Library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/lights/RectAreaLightUniformsLib.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/objects/Reflector.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+    <script>
+        console.log('🚀 Tiles3D v2.0 - Texture Fix Loaded');
+
+        // Three.js Scene Setup
+        let scene, camera, renderer, floor, tiles = [];
+        let controls = { isMouseDown: false, mouseButton: 0, lastX: 0, lastY: 0 };
+        let cameraPosition = { theta: Math.PI / 4, phi: Math.PI / 3.5, radius: 12 };
+        let cameraTarget = new THREE.Vector3(0, 1, 0);
+        let textureLoader = new THREE.TextureLoader();
+        let gltfLoader = new THREE.GLTFLoader();
+        let loadedTextures = {};
+
+        // Tile configurations - will be populated dynamically from server
+        let tileTypes = {};
+        let currentTileType = null;
+        let selectedTileId = null; // tile currently selected in the gallery
+        let currentFloorTileType = null; // Separate tile type for floor
+        let currentWallTileType = null; // Separate tile type for walls
+        // Individual tile types for each wall
+        let currentWallFrontTileType = null;
+        let currentWallBackTileType = null;
+        let currentWallLeftTileType = null;
+        let currentWallRightTileType = null;
+        let availableTiles = []; // Store loaded tile information
+        let tileSize = 0.6; // 60cm in meters
+        let groutWidth = 0; // 0mm - seamless tiles by default (no grout lines)
+        let groutColor = 0xcccccc; // Light gray grout
+        let brightness = 1.2;
+        let showFixtures = true; // Toggle for fixtures - ON by default for showcase
+
+        // Room dimensions (default – will be overridden by selected bathroom layout)
+        let roomLength = 4.0; // meters
+        let roomWidth = 3.0; // meters
+        let roomHeight = 2.4; // meters
+        let wallColor = 0xdcd0c0; // Aesthetic Greige default
+
+        // Preset bathroom layouts / designs for the demo section
+        const bathroomLayouts = {
+            // Design 1 – Optimized layout with precision alignment
+            'layout-design-1': {
+                name: 'Design 1',
+                roomLength: 4.0,
+                roomWidth: 3.0,
+                roomHeight: 2.4,
+                camera: { theta: Math.PI / 2, phi: Math.PI / 2.05, radiusMultiplier: 1.8 },
+                defaultTiles: {
+                    floor: 'black-marbel',
+                    wall: 'marble-1'
+                }
+            },
+            // Design 2 – Premium Asset Layout (Using uploaded bathroom2_3D assets)
+            'layout-design-2': {
+                name: 'Premium Design',
+                roomLength: 4.8,
+                roomWidth: 3.6,
+                roomHeight: 2.7, // Slightly taller for more space
+                camera: { theta: Math.PI / 4, phi: Math.PI / 3.2, radiusMultiplier: 2.0 }
+            },
+            // Design 3 – Minimal Compact Powder Room (Essential only)
+            'layout-design-3': {
+                name: 'Compact Powder',
+                roomLength: 1.8,
+                roomWidth: 1.5,
+                roomHeight: 2.4,
+                camera: { theta: Math.PI / 4, phi: Math.PI / 2.5, radiusMultiplier: 3.5 }
+            },
+            // Design 4 – Classic Family Bath (Full utility layout)
+            'layout-design-4': {
+                name: 'Family Bath',
+                roomLength: 3.6,
+                roomWidth: 2.8,
+                roomHeight: 2.4,
+                camera: { theta: Math.PI / 2.2, phi: Math.PI / 2.3, radiusMultiplier: 2.1 }
+            },
+            // Design 5 – Master Spa Retreat (Luxury spacious layout)
+            'layout-design-5': {
+                name: 'Master Spa',
+                roomLength: 5.5,
+                roomWidth: 4.2,
+                roomHeight: 2.8,
+                camera: { theta: Math.PI / 3.5, phi: Math.PI / 3.0, radiusMultiplier: 1.9 }
+            }
+        };
+
+        let currentBathroomLayoutId = 'layout-design-1';
+
+        // View mode
+        let viewMode = 'outside'; // 'outside' or 'inside'
+
+        // Active surfaces - start with no tiles; surfaces are enabled when user applies a tile
+        let activeSurfaces = {
+            floor: false,
+            'wall-front': false,
+            'wall-back': false,
+            'wall-left': false,
+            'wall-right': false
+        };
+
+        let selectedSurface = null; // Globally track the selected surface mesh/info
+
+        // Tile groups for each surface
+        let surfaceTileGroups = {};
+
+        // Room objects
+        let roomGroup, roomWalls = {};
+
+        // Raycasting helpers for click-based surface detection
+        const raycaster = new THREE.Raycaster();
+        const mouse = new THREE.Vector2();
+
+        // Load available tiles from server
+        async function loadAvailableTiles() {
+            try {
+                const response = await fetch('get_tiles.php');
+                const data = await response.json();
+
+                availableTiles = data.tiles;
+                console.log(`📦 Loaded ${data.count} tile images`);
+
+                // Generate tileTypes configuration from loaded tiles
+                availableTiles.forEach((tile, index) => {
+                    const tileId = tile.filename.replace(/\.(jpg|jpeg|png|gif|webp)$/i, '').toLowerCase().replace(/[^a-z0-9]/g, '-');
+
+                    // Calculate tile size based on aspect ratio
+                    let sizeX, sizeY;
+                    if (tile.isSquare) {
+                        // Square tiles - use standard size
+                        sizeX = 0.6; // 60cm
+                        sizeY = 0.6; // 60cm
+                    } else {
+                        // Rectangular tiles - maintain aspect ratio
+                        if (tile.aspectRatio > 1) {
+                            // Wider than tall
+                            sizeX = 1.2; // 120cm
+                            sizeY = 1.2 / tile.aspectRatio;
+                        } else {
+                            // Taller than wide
+                            sizeY = 1.2; // 120cm
+                            sizeX = 1.2 * tile.aspectRatio;
+                        }
+                    }
+
+                    tileTypes[tileId] = {
+                        texture: tile.path,
+                        color: 0xe8d5c4,
+                        roughness: 0.3,
+                        metalness: 0.1,
+                        sizeX: sizeX,
+                        sizeY: sizeY,
+                        preserveAspect: true,
+                        name: tile.name,
+                        imageWidth: tile.width,
+                        imageHeight: tile.height
+                    };
+
+                    // Set first tile as default
+                    if (index === 0) {
+                        currentTileType = tileId;
+                    }
+                });
+
+                // Populate tile gallery
+                populateTileGallery();
+
+            } catch (error) {
+                console.error('Error loading tiles:', error);
+                const galleryWall = document.getElementById('tile-gallery-wall');
+                if (galleryWall) {
+                    galleryWall.innerHTML = `
+                        <div style="color: #ff6b6b; padding: 20px; text-align: center; grid-column: 1 / -1;">
+                            <p><strong>CORS / Error Loading Tiles:</strong></p>
+                            <p style="font-size: 12px; opacity: 0.8;">If you see a CORS error, please run this project through a local server (like XAMPP/Localhost) instead of opening the file directly.</p>
+                        </div>`;
+                }
+            }
+        }
+
+        // Tile gallery: user picks a tile, then clicks floor/walls in 3D to apply
+        function populateTileGallery() {
+            const wallGallery = document.getElementById('tile-gallery-wall');
+            const floorGallery = document.getElementById('tile-gallery-floor');
+            if (!wallGallery || !floorGallery) return;
+
+            wallGallery.innerHTML = '';
+            floorGallery.innerHTML = '';
+
+            availableTiles.forEach((tile, index) => {
+                const category = tile.category || 'wall'; // Default to wall if somehow missing
+                const tileId = tile.filename.replace(/\.(jpg|jpeg|png|gif|webp)$/i, '').toLowerCase().replace(/[^a-z0-9]/g, '-');
+
+                // Determine which galleries to populate ('both' = wall + floor, 'floor' = floor only, else wall only)
+                const galleries = [];
+                if (category === 'floor') {
+                    galleries.push({ gallery: floorGallery, targetCategory: 'floor' });
+                } else if (category === 'both') {
+                    galleries.push({ gallery: wallGallery,  targetCategory: 'wall' });
+                    galleries.push({ gallery: floorGallery, targetCategory: 'floor' });
+                } else {
+                    galleries.push({ gallery: wallGallery,  targetCategory: 'wall' });
+                }
+
+                galleries.forEach(({ gallery, targetCategory }) => {
+                if (!gallery) return;
+
+                const tileItem = document.createElement('div');
+                tileItem.className = 'tile-item';
+                tileItem.dataset.tile = tileId;
+                tileItem.style.backgroundImage = `url('${tile.path}')`;
+                tileItem.style.backgroundSize = 'cover';
+                tileItem.style.backgroundPosition = 'center';
+
+                const label = document.createElement('div');
+                label.className = 'tile-label';
+                label.textContent = tile.name;
+                const sizeInfo = document.createElement('div');
+                sizeInfo.style.fontSize = '9px';
+                sizeInfo.style.opacity = '0.7';
+                sizeInfo.style.marginTop = '2px';
+                sizeInfo.textContent = `${tile.width}×${tile.height}px`;
+                label.appendChild(sizeInfo);
+                tileItem.appendChild(label);
+
+                tileItem.addEventListener('click', () => {
+                    document.querySelectorAll('.tile-item').forEach(i => i.classList.remove('active'));
+                    tileItem.classList.add('active');
+                    selectedTileId = tileId;
+                    const category = targetCategory;
+
+                    if (category === 'floor') {
+                        // AUTOMATIC APPLY TO FLOOR
+                        currentFloorTileType = selectedTileId;
+                        activeSurfaces.floor = true;
+                        if (surfaceTileGroups.floor) {
+                            updateSurfaceMaterials('floor');
+                        } else {
+                            createTiles();
+                        }
+                        showToast(`✅ Successfully applied to Floor`);
+                        console.log(`✅ Auto-applied floor tile: ${tile.name}`);
+                    } else {
+                        // AUTOMATIC APPLY TO WALLS
+                        // If a specific wall is selected, apply to that wall only
+                        if (selectedSurface && selectedSurface.surface.startsWith('wall')) {
+                            const surfaceType = selectedSurface.surface;
+                            if (surfaceType === 'wall-front') currentWallFrontTileType = selectedTileId;
+                            else if (surfaceType === 'wall-back') currentWallBackTileType = selectedTileId;
+                            else if (surfaceType === 'wall-left') currentWallLeftTileType = selectedTileId;
+                            else if (surfaceType === 'wall-right') currentWallRightTileType = selectedTileId;
+
+                            activeSurfaces[surfaceType] = true;
+                            if (surfaceTileGroups[surfaceType]) {
+                                updateSurfaceMaterials(surfaceType);
+                            } else {
+                                createTiles();
+                            }
+                            showToast(`✅ Applied to ${selectedSurface.name}`);
+                        } else {
+                            // If no wall is selected, apply to ALL walls for an instant preview
+                            currentWallFrontTileType = selectedTileId;
+                            currentWallBackTileType = selectedTileId;
+                            currentWallLeftTileType = selectedTileId;
+                            currentWallRightTileType = selectedTileId;
+
+                            activeSurfaces['wall-front'] = true;
+                            activeSurfaces['wall-back'] = true;
+                            activeSurfaces['wall-left'] = true;
+                            activeSurfaces['wall-right'] = true;
+
+                            createTiles();
+                            showToast(`✅ Applied to all Walls`);
+                        }
+                        console.log(`✅ Auto-applied wall tile: ${tile.name}`);
+                    }
+                });
+
+                gallery.appendChild(tileItem);
+                }); // end galleries.forEach
+            });
+
+            // Tab switching logic
+            document.querySelectorAll('.category-tab').forEach(tab => {
+                tab.addEventListener('click', () => {
+                    document.querySelectorAll('.category-tab').forEach(t => t.classList.remove('active'));
+                    document.querySelectorAll('.gallery-container').forEach(g => g.classList.remove('active'));
+
+                    tab.classList.add('active');
+                    const category = tab.dataset.category;
+                    document.getElementById(`tile-gallery-${category}`).classList.add('active');
+                });
+            });
+
+            console.log(`✅ Tile galleries populated (Wall and Floor)`);
+        }
+
+        // Helper to show modern toast notifications
+        function showToast(message) {
+            const existing = document.querySelector('.app-toast');
+            if (existing) existing.remove();
+
+            const toast = document.createElement('div');
+            toast.className = 'app-toast';
+            toast.textContent = message;
+            toast.style.cssText = `
+                position: fixed;
+                bottom: 30px;
+                left: 50%;
+                transform: translateX(-50%);
+                background: rgba(0, 0, 0, 0.85);
+                color: white;
+                padding: 12px 24px;
+                border-radius: 50px;
+                font-size: 14px;
+                z-index: 10000;
+                box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+                transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+                opacity: 0;
+            `;
+            document.body.appendChild(toast);
+
+            // Animate in
+            requestAnimationFrame(() => {
+                toast.style.opacity = '1';
+                toast.style.bottom = '40px';
+            });
+
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.bottom = '30px';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        function applyBathroomLayout(layoutId) {
+            const layout = bathroomLayouts[layoutId];
+            if (!layout) {
+                console.warn('Unknown bathroom layout:', layoutId);
+                return;
+            }
+
+            currentBathroomLayoutId = layoutId;
+
+            // Set default tiles for the layout if specified
+            if (layout.defaultTiles) {
+                currentFloorTileType = layout.defaultTiles.floor || null;
+                currentWallFrontTileType = layout.defaultTiles.wall || null;
+                currentWallBackTileType = layout.defaultTiles.wall || null;
+                currentWallLeftTileType = layout.defaultTiles.wall || null;
+                currentWallRightTileType = layout.defaultTiles.wall || null;
+
+                // Allow specific overrides per wall if provided
+                if (layout.defaultTiles.wallFront) currentWallFrontTileType = layout.defaultTiles.wallFront;
+                if (layout.defaultTiles.wallBack) currentWallBackTileType = layout.defaultTiles.wallBack;
+                if (layout.defaultTiles.wallLeft) currentWallLeftTileType = layout.defaultTiles.wallLeft;
+                if (layout.defaultTiles.wallRight) currentWallRightTileType = layout.defaultTiles.wallRight;
+
+                activeSurfaces.floor = !!currentFloorTileType;
+                activeSurfaces['wall-front'] = !!currentWallFrontTileType;
+                activeSurfaces['wall-back'] = !!currentWallBackTileType;
+                activeSurfaces['wall-left'] = !!currentWallLeftTileType;
+                activeSurfaces['wall-right'] = !!currentWallRightTileType;
+            } else {
+                // Reset active surfaces (no tiles applied initially for this layout)
+                activeSurfaces.floor = false;
+                activeSurfaces['wall-front'] = false;
+                activeSurfaces['wall-back'] = false;
+                activeSurfaces['wall-left'] = false;
+                activeSurfaces['wall-right'] = false;
+            }
+
+            // Clear any existing tiles/groups when switching layouts
+            createTiles();
+
+            // Update global room dimensions
+            roomLength = layout.roomLength;
+            roomWidth = layout.roomWidth;
+            roomHeight = layout.roomHeight;
+
+            // Sync UI inputs and labels so users can still tweak dimensions
+            const lengthInput = document.getElementById('room-length');
+            const widthInput = document.getElementById('room-width');
+            const heightInput = document.getElementById('room-height');
+            const lengthLabel = document.getElementById('room-length-value');
+            const widthLabel = document.getElementById('room-width-value');
+            const heightLabel = document.getElementById('room-height-value');
+
+            if (lengthInput) lengthInput.value = layout.roomLength;
+            if (widthInput) widthInput.value = layout.roomWidth;
+            if (heightInput) heightInput.value = layout.roomHeight;
+            if (lengthLabel) lengthLabel.textContent = layout.roomLength + 'm';
+            if (widthLabel) widthLabel.textContent = layout.roomWidth + 'm';
+            if (heightLabel) heightLabel.textContent = layout.roomHeight + 'm';
+
+            // Rebuild room – fixtures remain independent and static; tiles are applied later via clicks
+            createRoom();
+
+            // Adjust camera for the new layout but keep full orbit controls
+            const camCfg = layout.camera || {};
+            const radiusBase = Math.max(roomLength, roomWidth, roomHeight);
+            const radius = Math.max(
+                6,
+                radiusBase * (camCfg.radiusMultiplier || 1.5)
+            );
+
+            cameraPosition.theta = camCfg.theta !== undefined ? camCfg.theta : Math.PI / 4;
+            cameraPosition.phi = camCfg.phi !== undefined ? camCfg.phi : Math.PI / 3;
+            cameraPosition.radius = radius;
+            cameraTarget.set(0, roomHeight / 3, 0);
+            updateCameraPosition();
+
+            // Visually highlight the active layout in the demo carousel
+            document.querySelectorAll('.demo-item').forEach(item => {
+                const id = item.getAttribute('data-layout-id');
+                if (id === layoutId) {
+                    item.classList.add('active');
+                } else {
+                    item.classList.remove('active');
+                }
+            });
+        }
+
+        function init() {
+            // Create scene
+            scene = new THREE.Scene();
+            scene.background = new THREE.Color(0xf5f5f5); // Light gray background
+            // Remove fog for better visibility
+            // scene.fog = new THREE.Fog(0x1a1a2e, 10, 50);
+
+            // Create camera - Standard lens (50mm equivalent) for less distortion
+            camera = new THREE.PerspectiveCamera(
+                45,
+                window.innerWidth / window.innerHeight,
+                0.1,
+                1000
+            );
+            updateCameraPosition();
+
+            // Create renderer
+            const canvas = document.getElementById('three-canvas');
+            renderer = new THREE.WebGLRenderer({
+                canvas,
+                antialias: true,
+                alpha: false
+            });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(window.devicePixelRatio);
+            renderer.setClearColor(0xf5f5f5, 1.0);
+
+            // Enable local clipping to prevent tile overflow
+            renderer.localClippingEnabled = true;
+
+            // Physical Lighting settings
+            renderer.physicallyCorrectLights = true;
+            renderer.toneMapping = THREE.ACESFilmicToneMapping;
+            renderer.toneMappingExposure = 1.25;
+            renderer.outputEncoding = THREE.sRGBEncoding;
+
+            // Create initial bathroom using default layout
+            applyBathroomLayout(currentBathroomLayoutId);
+
+            // Setup Lighting (After layout so dimensions are known)
+            setupLighting();
+
+            // Setup controls
+            setupControls();
+
+            // Start animation
+            animate();
+
+            // Hide loading screen
+            setTimeout(() => {
+                document.getElementById('loading').classList.add('hidden');
+            }, 500);
+        }
+
+        function setupLighting() {
+            // Initialize Area Lights library
+            if (typeof THREE.RectAreaLightUniformsLib !== 'undefined') {
+                THREE.RectAreaLightUniformsLib.init();
+            }
+
+            // 1. Hemisphere Light (Better ambient color from sky and ground)
+            const hemiLight = new THREE.HemisphereLight(0xffffff, 0x444444, 1.0);
+            scene.add(hemiLight);
+
+            // 2. Main Soft Directional Light (Sunlight/Window)
+            const dirLight = new THREE.DirectionalLight(0xffffff, 0.8);
+            dirLight.position.set(5, 10, 5);
+            dirLight.castShadow = true;
+            dirLight.shadow.mapSize.width = 2048;
+            dirLight.shadow.mapSize.height = 2048;
+            dirLight.shadow.camera.near = 0.5;
+            dirLight.shadow.camera.far = 40;
+            dirLight.shadow.camera.left = -10;
+            dirLight.shadow.camera.right = 10;
+            dirLight.shadow.camera.top = 10;
+            dirLight.shadow.camera.bottom = -10;
+            dirLight.shadow.radius = 4; // Blurry soft shadows
+            dirLight.shadow.bias = -0.0005;
+            scene.add(dirLight);
+
+            // 3. RectAreaLight (Simulates a large soft window light - essential for realism)
+            const areaLight = new THREE.RectAreaLight(0xffffff, 2.5, 4, 3);
+            areaLight.position.set(0, 2.5, roomWidth / 2 + 0.1);
+            areaLight.lookAt(0, 1.5, 0);
+            scene.add(areaLight);
+
+            // 4. Back Window Light
+            const areaLight2 = new THREE.RectAreaLight(0xeeeeff, 1.5, 3, 2);
+            areaLight2.position.set(0, 2.0, -roomWidth / 2 - 0.1);
+            areaLight2.lookAt(0, 1.5, 0);
+            scene.add(areaLight2);
+
+            // 5. Point Light for warmer accents
+            const accentLight = new THREE.PointLight(0xffaa00, 0.4, 8);
+            accentLight.position.set(-1.5, 2.2, -1.0);
+            scene.add(accentLight);
+        }
+
+        function createTiles() {
+            // Remove existing tile groups
+            Object.values(surfaceTileGroups).forEach(group => {
+                if (group) {
+                    scene.remove(group);
+                    group.children.forEach(child => {
+                        if (child.geometry) child.geometry.dispose();
+                        if (child.material) child.material.dispose();
+                    });
+                }
+            });
+            surfaceTileGroups = {};
+            tiles = [];
+
+            // Track tile counts per surface
+            const tileCounts = {
+                floor: 0,
+                'wall-front': 0,
+                'wall-back': 0,
+                'wall-left': 0,
+                'wall-right': 0
+            };
+
+            // Create tiles for each active surface
+            if (activeSurfaces.floor) {
+                tileCounts.floor = createSurfaceTiles('floor');
+            }
+            if (activeSurfaces['wall-front']) {
+                tileCounts['wall-front'] = createSurfaceTiles('wall-front');
+            }
+            if (activeSurfaces['wall-back']) {
+                tileCounts['wall-back'] = createSurfaceTiles('wall-back');
+            }
+            if (activeSurfaces['wall-left']) {
+                tileCounts['wall-left'] = createSurfaceTiles('wall-left');
+            }
+            if (activeSurfaces['wall-right']) {
+                tileCounts['wall-right'] = createSurfaceTiles('wall-right');
+            }
+
+            // Update tile information display
+            updateTilesInfo(tileCounts);
+        }
+
+        // Build material for a wall/floor tile (used for creation and in-place updates)
+        function createTileMaterial(surfaceType, tileConfig, colorVariation) {
+            const isFloor = surfaceType === 'floor';
+
+            const physicalProps = {
+                side: isFloor ? THREE.FrontSide : THREE.DoubleSide,
+                transparent: false,
+                roughness: tileConfig.roughness != null ? tileConfig.roughness : 0.4,
+                metalness: tileConfig.metalness != null ? tileConfig.metalness : 0.0,
+                reflectivity: 0.5,
+                clearcoat: isFloor ? 0.3 : 0.1, // More gloss on floor
+                clearcoatRoughness: 0.1,
+                clippingPlanes: getRoomClippingPlanes(),
+                clipShadows: true
+            };
+
+            if (tileConfig.texture && loadedTextures[tileConfig.texture]) {
+                return new THREE.MeshPhysicalMaterial({
+                    map: loadedTextures[tileConfig.texture],
+                    ...physicalProps
+                });
+            }
+            if (tileConfig.texture) {
+                return new THREE.MeshPhysicalMaterial({
+                    color: 0xcccccc,
+                    ...physicalProps
+                });
+            }
+            const color = new THREE.Color(tileConfig.color != null ? tileConfig.color : 0xe8d5c4);
+            if (colorVariation) color.offsetHSL(0, 0, colorVariation);
+            return new THREE.MeshPhysicalMaterial({
+                color: color,
+                ...physicalProps
+            });
+        }
+
+        function getRoomClippingPlanes() {
+            // Define clipping planes based on current room dimensions
+            // To keep tiles INSIDE the room
+            return [
+                new THREE.Plane(new THREE.Vector3(1, 0, 0), roomLength / 2),   // Left wall clipping
+                new THREE.Plane(new THREE.Vector3(-1, 0, 0), roomLength / 2),  // Right wall clipping
+                new THREE.Plane(new THREE.Vector3(0, 0, 1), roomWidth / 2),    // Back wall clipping
+                new THREE.Plane(new THREE.Vector3(0, 0, -1), roomWidth / 2),   // Front wall clipping
+                new THREE.Plane(new THREE.Vector3(0, -1, 0), roomHeight),      // Top/Ceiling
+                new THREE.Plane(new THREE.Vector3(0, 1, 0), 0)                 // Floor level
+            ];
+        }
+
+        function getTileCountsFromScene() {
+            const tileCounts = { floor: 0, 'wall-front': 0, 'wall-back': 0, 'wall-left': 0, 'wall-right': 0 };
+            Object.keys(surfaceTileGroups).forEach(surfaceType => {
+                const group = surfaceTileGroups[surfaceType];
+                if (!group || !group.children) return;
+                tileCounts[surfaceType] = group.children.filter(c => c.userData && c.userData.isTileMesh).length;
+            });
+            return tileCounts;
+        }
+
+        // Update materials only on meshes tagged as wall/floor (no scene rebuild, no fixtures)
+        function applyMaterialsToSurface(surfaceType, tileConfig) {
+            const group = surfaceTileGroups[surfaceType];
+            if (!group) return;
+            group.children.forEach(child => {
+                if (!child.isMesh || !child.userData || child.userData.isTileMesh !== true) return;
+                if (child.material && child.material.dispose) child.material.dispose();
+                const colorVariation = !tileConfig.texture ? (Math.random() * 0.05 - 0.025) : 0;
+                child.material = createTileMaterial(surfaceType, tileConfig, colorVariation);
+                child.castShadow = true;
+                child.receiveShadow = true;
+            });
+            updateTilesInfo(getTileCountsFromScene());
+        }
+
+        function updateSurfaceMaterials(surfaceType) {
+            let selectedTileType;
+            if (surfaceType === 'floor') selectedTileType = currentFloorTileType;
+            else if (surfaceType === 'wall-front') selectedTileType = currentWallFrontTileType;
+            else if (surfaceType === 'wall-back') selectedTileType = currentWallBackTileType;
+            else if (surfaceType === 'wall-left') selectedTileType = currentWallLeftTileType;
+            else if (surfaceType === 'wall-right') selectedTileType = currentWallRightTileType;
+            else return;
+            const tileConfig = tileTypes[selectedTileType];
+            if (!tileConfig) return;
+            if (tileConfig.texture && !loadedTextures[tileConfig.texture]) {
+                const scaleFactor = tileSize / 0.6;
+                const actualSizeX = (tileConfig.sizeX || 0.6) * scaleFactor;
+                const actualSizeY = (tileConfig.sizeY || 0.6) * scaleFactor;
+
+                const tileSizeX = groutWidth > 0 ? (actualSizeX - groutWidth) : actualSizeX;
+                const tileSizeY = groutWidth > 0 ? (actualSizeY - groutWidth) : actualSizeY;
+                textureLoader.load(tileConfig.texture, (loadedTex) => {
+                    const imgAspect = loadedTex.image.width / loadedTex.image.height;
+                    const tileAspect = tileSizeX / tileSizeY;
+                    if (tileConfig.preserveAspect) {
+                        if (imgAspect > tileAspect) loadedTex.repeat.set(tileAspect / imgAspect, 1);
+                        else loadedTex.repeat.set(1, imgAspect / tileAspect);
+                        loadedTex.offset.set((1 - loadedTex.repeat.x) / 2, (1 - loadedTex.repeat.y) / 2);
+                    } else loadedTex.repeat.set(1, 1);
+                    loadedTex.wrapS = THREE.ClampToEdgeWrapping;
+                    loadedTex.wrapT = THREE.ClampToEdgeWrapping;
+                    loadedTextures[tileConfig.texture] = loadedTex;
+                    applyMaterialsToSurface(surfaceType, tileConfig);
+                });
+            }
+            applyMaterialsToSurface(surfaceType, tileConfig);
+        }
+
+        function createSurfaceTiles(surfaceType) {
+            const tileGroup = new THREE.Group();
+
+            // Select tile type based on specific surface
+            let selectedTileType;
+            if (surfaceType === 'floor') {
+                selectedTileType = currentFloorTileType;
+            } else if (surfaceType === 'wall-front') {
+                selectedTileType = currentWallFrontTileType;
+            } else if (surfaceType === 'wall-back') {
+                selectedTileType = currentWallBackTileType;
+            } else if (surfaceType === 'wall-left') {
+                selectedTileType = currentWallLeftTileType;
+            } else if (surfaceType === 'wall-right') {
+                selectedTileType = currentWallRightTileType;
+            }
+
+            const tileConfig = tileTypes[selectedTileType];
+
+            if (!tileConfig) {
+                console.error(`Tile config not found for: ${selectedTileType} on ${surfaceType}`);
+                return 0;
+            }
+
+            const isFloor = surfaceType === 'floor';
+
+            // Get actual tile dimensions
+            // Use the global tileSize slider as the primary scale basis
+            const scaleFactor = tileSize / 0.6;
+            const actualTileSizeX = (tileConfig.sizeX || 0.6) * scaleFactor;
+            const actualTileSizeY = (tileConfig.sizeY || 0.6) * scaleFactor;
+
+            // Calculate dimensions based on surface type
+            let tilesX, tilesY, startX, startY, startZ;
+
+            // Helper to calculate tile count and centered start position
+            function calcTileLayout(wallSize, tileSizeVal) {
+                const count = Math.ceil(wallSize / tileSizeVal);
+                const totalTileSize = count * tileSizeVal;
+                const gap = wallSize - totalTileSize;
+                const offset = gap / 2; // Center tiles on the wall (will be negative if count > floor)
+                return { count, offset };
+            }
+
+            if (isFloor) {
+                const layoutX = calcTileLayout(roomLength, actualTileSizeX);
+                const layoutZ = calcTileLayout(roomWidth, actualTileSizeY);
+                tilesX = layoutX.count;
+                tilesY = layoutZ.count;
+                startX = -roomLength / 2 + layoutX.offset;
+                startZ = -roomWidth / 2 + layoutZ.offset;
+            } else {
+                switch (surfaceType) {
+                    case 'wall-front':
+                    case 'wall-back': {
+                        const layoutX = calcTileLayout(roomLength, actualTileSizeX);
+                        const layoutY = calcTileLayout(roomHeight, actualTileSizeY);
+                        tilesX = layoutX.count;
+                        tilesY = layoutY.count;
+                        startX = -roomLength / 2 + layoutX.offset;
+                        startY = layoutY.offset;
+                        break;
+                    }
+                    case 'wall-left':
+                    case 'wall-right': {
+                        const layoutX = calcTileLayout(roomWidth, actualTileSizeX);
+                        const layoutY = calcTileLayout(roomHeight, actualTileSizeY);
+                        tilesX = layoutX.count;
+                        tilesY = layoutY.count;
+                        startZ = -roomWidth / 2 + layoutX.offset;
+                        startY = layoutY.offset;
+                        break;
+                    }
+                }
+            }
+
+            // Load texture if not already loaded (so createTileMaterial can use it)
+            if (tileConfig.texture && !loadedTextures[tileConfig.texture]) {
+                const tileSizeX = groutWidth > 0 ? (actualTileSizeX - groutWidth) : actualTileSizeX;
+                const tileSizeY = groutWidth > 0 ? (actualTileSizeY - groutWidth) : actualTileSizeY;
+                const tex = textureLoader.load(tileConfig.texture, (loadedTex) => {
+                    const imgAspect = loadedTex.image.width / loadedTex.image.height;
+                    const tileAspect = tileSizeX / tileSizeY;
+                    if (tileConfig.preserveAspect) {
+                        if (imgAspect > tileAspect) loadedTex.repeat.set(tileAspect / imgAspect, 1);
+                        else loadedTex.repeat.set(1, imgAspect / tileAspect);
+                        loadedTex.offset.set((1 - loadedTex.repeat.x) / 2, (1 - loadedTex.repeat.y) / 2);
+                    } else loadedTex.repeat.set(1, 1);
+                    loadedTextures[tileConfig.texture] = loadedTex;
+                });
+                tex.wrapS = THREE.ClampToEdgeWrapping;
+                tex.wrapT = THREE.ClampToEdgeWrapping;
+                if (!tileConfig.preserveAspect) tex.repeat.set(1, 1);
+                loadedTextures[tileConfig.texture] = tex;
+            }
+
+            const createTile = (i, j) => {
+                // Use PlaneGeometry with specific tile dimensions
+                const tileSizeX = groutWidth > 0 ? (actualTileSizeX - groutWidth) : actualTileSizeX;
+                const tileSizeY = groutWidth > 0 ? (actualTileSizeY - groutWidth) : actualTileSizeY;
+
+                let geometry = new THREE.PlaneGeometry(tileSizeX, tileSizeY);
+                const colorVariation = !tileConfig.texture ? (Math.random() * 0.05 - 0.025) : 0;
+                let material = createTileMaterial(surfaceType, tileConfig, colorVariation);
+
+                const tile = new THREE.Mesh(geometry, material);
+
+                tile.castShadow = true;
+                tile.receiveShadow = true;
+
+                // Position tiles based on surface type
+                if (isFloor) {
+                    // Floor tiles - rotate to face upward
+                    tile.rotation.x = -Math.PI / 2; // Face upward
+                    tile.position.x = startX + i * actualTileSizeX + actualTileSizeX / 2;
+                    tile.position.y = 0.02;
+                    tile.position.z = startZ + j * actualTileSizeY + actualTileSizeY / 2;
+                } else {
+                    // Wall placement - ALWAYS INSIDE mode (tiles on inner wall surfaces)
+
+                    // Tiles SLIGHTLY inside from wall surface (visible from room center)
+                    switch (surfaceType) {
+                        case 'wall-front':
+                            tile.position.x = startX + i * actualTileSizeX + actualTileSizeX / 2;
+                            tile.position.y = startY + j * actualTileSizeY + actualTileSizeY / 2;
+                            tile.position.z = (roomWidth / 2) - 0.01; // Offset inside
+                            tile.rotation.y = Math.PI; // Face inward (-Z direction)
+                            break;
+                        case 'wall-back':
+                            tile.position.x = startX + i * actualTileSizeX + actualTileSizeX / 2;
+                            tile.position.y = startY + j * actualTileSizeY + actualTileSizeY / 2;
+                            tile.position.z = (-roomWidth / 2) + 0.01; // Offset inside
+                            tile.rotation.y = 0; // Face inward (+Z direction)
+                            break;
+                        case 'wall-left':
+                            tile.position.x = (-roomLength / 2) + 0.01; // Offset inside
+                            tile.position.y = startY + j * actualTileSizeY + actualTileSizeY / 2;
+                            tile.position.z = startZ + i * actualTileSizeX + actualTileSizeX / 2;
+                            tile.rotation.y = -Math.PI / 2; // Face inward (+X direction)
+                            break;
+                        case 'wall-right':
+                            tile.position.x = (roomLength / 2) - 0.01; // Offset inside
+                            tile.position.y = startY + j * actualTileSizeY + actualTileSizeY / 2;
+                            tile.position.z = startZ + i * actualTileSizeX + actualTileSizeX / 2;
+                            tile.rotation.y = Math.PI / 2; // Face inward (-X direction)
+                            break;
+                    }
+                }
+
+                tile.userData.tileType = selectedTileType;
+                tile.userData.surface = surfaceType;
+                tile.userData.tileSurfaceCategory = isFloor ? 'floor' : 'wall';
+                tile.userData.isTileMesh = true;
+                tile.visible = true; // Ensure tile is visible
+                tile.renderOrder = 1; // Render after walls
+
+                tileGroup.add(tile);
+                tiles.push(tile);
+
+                if (i === 0 && j === 0) {
+                    console.log(`First tile on ${surfaceType}: pos=(${tile.position.x.toFixed(2)}, ${tile.position.y.toFixed(2)}, ${tile.position.z.toFixed(2)}), rot.y=${tile.rotation.y.toFixed(2)}, visible=${tile.visible}`);
+                }
+            };
+
+            // Create grout base if grout width is set
+            if (groutWidth > 0) {
+                const groutMaterial = new THREE.MeshStandardMaterial({
+                    color: groutColor,
+                    side: isFloor ? THREE.FrontSide : THREE.DoubleSide,
+                    roughness: 0.8,
+                    metalness: 0.1
+                });
+
+                if (isFloor) {
+                    // Floor grout base
+                    const groutGeometry = new THREE.PlaneGeometry(
+                        tilesX * actualTileSizeX,
+                        tilesY * actualTileSizeY
+                    );
+                    const groutBase = new THREE.Mesh(groutGeometry, groutMaterial);
+                    groutBase.rotation.x = -Math.PI / 2;
+                    groutBase.position.x = startX + (tilesX * actualTileSizeX) / 2;
+                    groutBase.position.y = 0.01; // Slightly below tiles
+                    groutBase.position.z = startZ + (tilesY * actualTileSizeY) / 2;
+                    groutBase.receiveShadow = true;
+                    tileGroup.add(groutBase);
+                } else {
+                    // Wall grout base - match tile positioning (ALWAYS INSIDE)
+                    let groutGeometry, groutBase;
+
+                    groutGeometry = new THREE.PlaneGeometry(
+                        tilesX * actualTileSizeX,
+                        tilesY * actualTileSizeY
+                    );
+                    groutBase = new THREE.Mesh(groutGeometry, groutMaterial);
+
+                    // Grout at wall surface (slightly behind tiles)
+                    switch (surfaceType) {
+                        case 'wall-front':
+                            groutBase.position.x = startX + (tilesX * actualTileSizeX) / 2;
+                            groutBase.position.y = startY + (tilesY * actualTileSizeY) / 2;
+                            groutBase.position.z = (roomWidth / 2) - 0.005; // Slightly behind tiles
+                            groutBase.rotation.y = Math.PI; // Face inward
+                            break;
+                        case 'wall-back':
+                            groutBase.position.x = startX + (tilesX * actualTileSizeX) / 2;
+                            groutBase.position.y = startY + (tilesY * actualTileSizeY) / 2;
+                            groutBase.position.z = (-roomWidth / 2) + 0.005;
+                            groutBase.rotation.y = 0; // Face inward
+                            break;
+                        case 'wall-left':
+                            groutBase.position.x = (-roomLength / 2) + 0.005;
+                            groutBase.position.y = startY + (tilesY * actualTileSizeY) / 2;
+                            groutBase.position.z = startZ + (tilesX * actualTileSizeX) / 2;
+                            groutBase.rotation.y = -Math.PI / 2; // Face inward
+                            break;
+                        case 'wall-right':
+                            groutBase.position.x = (roomLength / 2) - 0.005;
+                            groutBase.position.y = startY + (tilesY * actualTileSizeY) / 2;
+                            groutBase.position.z = startZ + (tilesX * actualTileSizeX) / 2;
+                            groutBase.rotation.y = Math.PI / 2; // Face inward
+                            break;
+                    }
+                    groutBase.receiveShadow = true;
+                    tileGroup.add(groutBase);
+                }
+            }
+
+            // Create all tiles
+            for (let i = 0; i < tilesX; i++) {
+                for (let j = 0; j < tilesY; j++) {
+                    createTile(i, j);
+                }
+            }
+            const tileCount = tilesX * tilesY;
+
+            // Add the tile group to the scene (tagged so only wall/floor get tile materials)
+            surfaceTileGroups[surfaceType] = tileGroup;
+            tileGroup.userData.surfaceType = surfaceType;
+            tileGroup.userData.tileSurfaceCategory = isFloor ? 'floor' : 'wall';
+            tileGroup.visible = true; // Ensure group is visible
+            scene.add(tileGroup);
+
+            console.log(`✅ Added ${tileCount} tiles for ${surfaceType} to scene. Group visible: ${tileGroup.visible}, children: ${tileGroup.children.length}`);
+
+            // Return the count of tiles created
+            return tileCount;
+        }
+
+        function updateTilesInfo(tileCounts) {
+            const tileConfig = tileTypes[currentFloorTileType] || tileTypes[currentWallFrontTileType] || tileTypes[currentWallBackTileType] || tileTypes[currentWallLeftTileType] || tileTypes[currentWallRightTileType] || tileTypes[currentTileType];
+            if (!tileConfig) return;
+            const scaleFactor = tileSize / 0.6;
+            const actualTileSizeX = (tileConfig.sizeX || 0.6) * scaleFactor;
+            const actualTileSizeY = (tileConfig.sizeY || 0.6) * scaleFactor;
+
+            // Update tile size display with actual dimensions
+            const tileSizeXcm = Math.round(actualTileSizeX * 100);
+            const tileSizeYcm = Math.round(actualTileSizeY * 100);
+
+            if (tileSizeXcm === tileSizeYcm) {
+                document.getElementById('info-tile-size').textContent = `${tileSizeXcm}cm × ${tileSizeYcm}cm (Square)`;
+            } else {
+                document.getElementById('info-tile-size').textContent = `${tileSizeXcm}cm × ${tileSizeYcm}cm (Rectangle)`;
+            }
+
+            // Calculate area per tile
+            const areaPerTile = actualTileSizeX * actualTileSizeY;
+            document.getElementById('info-tile-area').textContent = `${areaPerTile.toFixed(3)}m²`;
+
+            // Show calculation details for floor
+            if (activeSurfaces.floor) {
+                const tilesAlongLength = Math.floor(roomLength / actualTileSizeX);
+                const tilesAlongWidth = Math.floor(roomWidth / actualTileSizeY);
+                const floorTileCount = tilesAlongLength * tilesAlongWidth;
+
+                document.getElementById('info-floor-tiles').innerHTML = `• Floor: <span style="color: #f093fb;">${floorTileCount} tiles</span> (${tilesAlongLength} × ${tilesAlongWidth})`;
+                document.getElementById('info-floor-tiles').style.display = 'block';
+            } else {
+                document.getElementById('info-floor-tiles').style.display = 'none';
+            }
+
+            // Update wall counts
+            if (activeSurfaces['wall-front']) {
+                const tilesAlongLength = Math.floor(roomLength / actualTileSizeX);
+                const tilesAlongHeight = Math.floor(roomHeight / actualTileSizeY);
+                const wallCount = tilesAlongLength * tilesAlongHeight;
+                document.getElementById('info-wall-front-tiles').innerHTML = `• Front Wall: <span style="color: #f093fb;">${wallCount} tiles</span> (${tilesAlongLength} × ${tilesAlongHeight})`;
+                document.getElementById('info-wall-front-tiles').style.display = 'block';
+            } else {
+                document.getElementById('info-wall-front-tiles').style.display = 'none';
+            }
+
+            if (activeSurfaces['wall-back']) {
+                const tilesAlongLength = Math.floor(roomLength / actualTileSizeX);
+                const tilesAlongHeight = Math.floor(roomHeight / actualTileSizeY);
+                const wallCount = tilesAlongLength * tilesAlongHeight;
+                document.getElementById('info-wall-back-tiles').innerHTML = `• Back Wall: <span style="color: #f093fb;">${wallCount} tiles</span> (${tilesAlongLength} × ${tilesAlongHeight})`;
+                document.getElementById('info-wall-back-tiles').style.display = 'block';
+            } else {
+                document.getElementById('info-wall-back-tiles').style.display = 'none';
+            }
+
+            if (activeSurfaces['wall-left']) {
+                const tilesAlongWidth = Math.floor(roomWidth / actualTileSizeX);
+                const tilesAlongHeight = Math.floor(roomHeight / actualTileSizeY);
+                const wallCount = tilesAlongWidth * tilesAlongHeight;
+                document.getElementById('info-wall-left-tiles').innerHTML = `• Left Wall: <span style="color: #f093fb;">${wallCount} tiles</span> (${tilesAlongWidth} × ${tilesAlongHeight})`;
+                document.getElementById('info-wall-left-tiles').style.display = 'block';
+            } else {
+                document.getElementById('info-wall-left-tiles').style.display = 'none';
+            }
+
+            if (activeSurfaces['wall-right']) {
+                const tilesAlongWidth = Math.floor(roomWidth / actualTileSizeX);
+                const tilesAlongHeight = Math.floor(roomHeight / actualTileSizeY);
+                const wallCount = tilesAlongWidth * tilesAlongHeight;
+                document.getElementById('info-wall-right-tiles').innerHTML = `• Right Wall: <span style="color: #f093fb;">${wallCount} tiles</span> (${tilesAlongWidth} × ${tilesAlongHeight})`;
+                document.getElementById('info-wall-right-tiles').style.display = 'block';
+            } else {
+                document.getElementById('info-wall-right-tiles').style.display = 'none';
+            }
+
+            // Calculate and display total
+            const totalTiles = (tileCounts.floor || 0) + (tileCounts['wall-front'] || 0) + (tileCounts['wall-back'] || 0) +
+                (tileCounts['wall-left'] || 0) + (tileCounts['wall-right'] || 0);
+            document.getElementById('info-total-tiles').textContent = totalTiles;
+
+            // Calculate total coverage area
+            const totalArea = totalTiles * areaPerTile;
+            document.getElementById('info-total-area').textContent = `${totalArea.toFixed(2)}m²`;
+        }
+
+        function createRoom() {
+            // Remove existing room
+            if (roomGroup) {
+                scene.remove(roomGroup);
+                Object.values(roomWalls).forEach(wall => {
+                    if (wall.geometry) wall.geometry.dispose();
+                    if (wall.material) wall.material.dispose();
+                });
+                roomWalls = {};
+            }
+
+            roomGroup = new THREE.Group();
+
+            // Inner Wall Material (Selectable) - Physical for better light bounce
+            const wallMaterial = new THREE.MeshPhysicalMaterial({
+                color: wallColor,
+                roughness: 0.6,
+                metalness: 0.05,
+                side: THREE.FrontSide // Only visible from inside
+            });
+
+            // Outer Structure Material (Fixed, Non-selectable)
+            const structureMaterial = new THREE.MeshPhysicalMaterial({
+                color: 0x808e9b, // Better muted grey
+                roughness: 0.8,
+                metalness: 0.1,
+                side: THREE.FrontSide
+            });
+            const wallThickness = 0.2;
+
+            // --- 1. FLOOR (Selectable, NOW TRANSPARENT) ---
+            const floorGeometry = new THREE.PlaneGeometry(roomLength, roomWidth);
+            const floorMaterial = wallMaterial.clone();
+            floorMaterial.side = THREE.FrontSide;
+            floorMaterial.transparent = true;
+            floorMaterial.opacity = 0.2; // Very faint substrate
+            roomWalls.floor = new THREE.Mesh(floorGeometry, floorMaterial);
+            roomWalls.floor.rotation.x = -Math.PI / 2; // Face upward
+            roomWalls.floor.position.y = 0; // At geometric zero
+            roomWalls.floor.receiveShadow = true;
+            roomWalls.floor.userData = { name: 'Floor' };
+            roomGroup.add(roomWalls.floor);
+
+            // Floor Structure (Underneath - Also transparent)
+            const floorStructMat = structureMaterial.clone();
+            floorStructMat.transparent = true;
+            floorStructMat.opacity = 0.1;
+            const floorStruct = new THREE.Mesh(new THREE.BoxGeometry(roomLength + wallThickness * 2, wallThickness, roomWidth + wallThickness * 2), floorStructMat);
+            floorStruct.position.y = -wallThickness / 2 - 0.01;
+            roomGroup.add(floorStruct);
+            roomWalls.floorStruct = floorStruct;
+
+            // --- 2. WALLS (Optimized for Visibility & Tiling) ---
+            const wallOffset = 0.005; // Tight offset to prevent flickering but ensure no inner duplication
+
+            // Front Wall
+            const frontGeo = new THREE.PlaneGeometry(roomLength, roomHeight);
+            roomWalls.front = new THREE.Mesh(frontGeo, wallMaterial.clone());
+            roomWalls.front.position.set(0, roomHeight / 2, roomWidth / 2);
+            roomWalls.front.rotation.y = Math.PI;
+            roomWalls.front.receiveShadow = true;
+            roomWalls.front.userData = { name: 'Front Wall' };
+            roomGroup.add(roomWalls.front);
+
+            const frontStruct = new THREE.Mesh(new THREE.BoxGeometry(roomLength + wallThickness * 2, roomHeight, wallThickness), structureMaterial.clone());
+            frontStruct.position.set(0, roomHeight / 2, roomWidth / 2 + wallThickness / 2 + wallOffset);
+            roomGroup.add(frontStruct);
+            roomWalls.frontStruct = frontStruct;
+
+            // Back Wall
+            const backGeo = new THREE.PlaneGeometry(roomLength, roomHeight);
+            roomWalls.back = new THREE.Mesh(backGeo, wallMaterial.clone());
+            roomWalls.back.position.set(0, roomHeight / 2, -roomWidth / 2);
+            roomWalls.back.rotation.y = 0;
+            roomWalls.back.receiveShadow = true;
+            roomWalls.back.userData = { name: 'Back Wall' };
+            roomGroup.add(roomWalls.back);
+
+            const backStruct = new THREE.Mesh(new THREE.BoxGeometry(roomLength + wallThickness * 2, roomHeight, wallThickness), structureMaterial.clone());
+            backStruct.position.set(0, roomHeight / 2, -roomWidth / 2 - wallThickness / 2 - wallOffset);
+            roomGroup.add(backStruct);
+            roomWalls.backStruct = backStruct;
+
+            // Left Wall
+            const leftGeo = new THREE.PlaneGeometry(roomWidth, roomHeight);
+            roomWalls.left = new THREE.Mesh(leftGeo, wallMaterial.clone());
+            roomWalls.left.position.set(-roomLength / 2, roomHeight / 2, 0);
+            roomWalls.left.rotation.y = Math.PI / 2;
+            roomWalls.left.receiveShadow = true;
+            roomWalls.left.userData = { name: 'Left Wall' };
+            roomGroup.add(roomWalls.left);
+
+            const leftStruct = new THREE.Mesh(new THREE.BoxGeometry(wallThickness, roomHeight, roomWidth), structureMaterial.clone());
+            leftStruct.position.set(-roomLength / 2 - wallThickness / 2 - wallOffset, roomHeight / 2, 0);
+            roomGroup.add(leftStruct);
+            roomWalls.leftStruct = leftStruct;
+
+            // Right Wall
+            const rightGeo = new THREE.PlaneGeometry(roomWidth, roomHeight);
+            roomWalls.right = new THREE.Mesh(rightGeo, wallMaterial.clone());
+            roomWalls.right.position.set(roomLength / 2, roomHeight / 2, 0);
+            roomWalls.right.rotation.y = -Math.PI / 2;
+            roomWalls.right.receiveShadow = true;
+            roomWalls.right.userData = { name: 'Right Wall' };
+            roomGroup.add(roomWalls.right);
+
+            const rightStruct = new THREE.Mesh(new THREE.BoxGeometry(wallThickness, roomHeight, roomWidth), structureMaterial.clone());
+            rightStruct.position.set(roomLength / 2 + wallThickness / 2 + wallOffset, roomHeight / 2, 0);
+            roomGroup.add(rightStruct);
+            roomWalls.rightStruct = rightStruct;
+
+            // --- 3. CEILING ---
+            const ceilingGeo = new THREE.PlaneGeometry(roomLength, roomWidth);
+            const ceilingMat = new THREE.MeshPhysicalMaterial({
+                color: 0xffffff,
+                roughness: 0.8,
+                metalness: 0.0,
+                side: THREE.BackSide // Face Downward
+            });
+            const ceiling = new THREE.Mesh(ceilingGeo, ceilingMat);
+            ceiling.rotation.x = -Math.PI / 2;
+            ceiling.position.y = roomHeight;
+            roomGroup.add(ceiling);
+            roomWalls.ceiling = ceiling;
+
+            // Ceiling Lighting (Soft overhead glow)
+            const ceilingLight = new THREE.PointLight(0xffffff, 0.5, 10);
+            ceilingLight.position.set(0, roomHeight - 0.2, 0);
+            roomGroup.add(ceilingLight);
+
+            scene.add(roomGroup);
+            updateWallVisibility();
+
+            if (showFixtures) {
+                createBathroomFixturesByLayout();
+            }
+        }
+
+        function createBathroomFixtures() {
+            const fixturesGroup = new THREE.Group();
+
+            // Materials - Premium Physical Palette
+            const ceramicMat = new THREE.MeshPhysicalMaterial({
+                color: 0xffffff,
+                roughness: 0.05,
+                metalness: 0.0,
+                clearcoat: 1.0,
+                clearcoatRoughness: 0.02,
+                reflectivity: 1.0
+            }); // Premium Porcelain
+
+            const matteCeramicMat = new THREE.MeshPhysicalMaterial({
+                color: 0xffffff,
+                roughness: 0.45,
+                metalness: 0.0,
+                clearcoat: 0.1
+            }); // Matte White Porcelain
+
+            const chromeMat = new THREE.MeshPhysicalMaterial({
+                color: 0xffffff,
+                roughness: 0.0,
+                metalness: 1.0,
+                reflectivity: 1.0
+            }); // Polished Chrome
+
+            const blackMetalMat = new THREE.MeshPhysicalMaterial({
+                color: 0x050505,
+                roughness: 0.35,
+                metalness: 1.0
+            }); // Matte Black premium metal
+
+            const glassMat = new THREE.MeshPhysicalMaterial({
+                color: 0xeeffff,
+                roughness: 0.05,
+                metalness: 0.0,
+                transparent: true,
+                opacity: 0.2,
+                transmission: 0.95, // Physical glass transparency
+                thickness: 0.05, // Updated thickness for standard r128 property
+                side: THREE.DoubleSide
+            });
+
+            const vanityMat = new THREE.MeshPhysicalMaterial({
+                color: 0x1a1a1a,
+                roughness: 0.55,
+                clearcoat: 0.1
+            }); // Modern Satin vanity
+
+            const waterMat = new THREE.MeshPhysicalMaterial({
+                color: 0xCCE6FF,
+                transparent: true,
+                opacity: 0.7,
+                roughness: 0.0,
+                transmission: 0.9
+            });
+
+            // Helper to clean models from background geometry (walls/floors that might duplicate our room)
+            const cleanGltfModel = (model) => {
+                model.traverse(child => {
+                    if (child.isMesh) {
+                        const name = child.name.toLowerCase();
+                        if (name.includes('wall') || name.includes('floor') || name.includes('room') ||
+                            name.includes('ceiling') || name.includes('background') || name.includes('box')) {
+                            child.visible = false;
+                        }
+                    }
+                });
+            };
+
+            // --- 1. Modern Minimal Toilet ---
+            const toiletGroup = new THREE.Group();
+            gltfLoader.load('object/bathroom_3D/toilet.glb', (gltf) => {
+                const model = gltf.scene;
+                cleanGltfModel(model);
+                const box = new THREE.Box3().setFromObject(model);
+                const size = box.getSize(new THREE.Vector3());
+                const center = box.getCenter(new THREE.Vector3());
+                const desiredHeight = 0.65;
+                const scale = desiredHeight / size.y;
+                model.scale.set(scale, scale, scale);
+                model.position.x = -center.x * scale;
+                model.position.y = -box.min.y * scale;
+                model.position.z = -0.5 - (box.min.z * scale);
+                toiletGroup.add(model);
+            }, undefined, (error) => {
+                console.warn("⚠️ Falling back to procedural toilet.", error);
+                const bowl = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.15, 0.35, 32), ceramicMat);
+                bowl.rotation.x = Math.PI / 2;
+                bowl.position.set(0, 0.45, 0.0);
+                toiletGroup.add(bowl);
+                const lid = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.03, 0.45), ceramicMat);
+                lid.position.set(0, 0.62, 0.05);
+                toiletGroup.add(lid);
+            });
+            toiletGroup.position.set(-roomLength / 2 + 1.2, 0, -roomWidth / 2 + 0.5);
+            fixturesGroup.add(toiletGroup);
+
+            // --- 2. Floating Vanity ---
+            const vanityGroup = new THREE.Group();
+            gltfLoader.load('object/bathroom_3D/bathroom_sink_cabinet.glb', (gltf) => {
+                const model = gltf.scene;
+                cleanGltfModel(model);
+                const box = new THREE.Box3().setFromObject(model);
+                const size = box.getSize(new THREE.Vector3());
+                const center = box.getCenter(new THREE.Vector3());
+                const desiredHeight = 0.85;
+                const scale = desiredHeight / size.y;
+                model.scale.set(scale, scale, scale);
+                model.position.x = -center.x * scale;
+                model.position.y = 0.4 - (box.min.y * scale);
+                model.position.z = -center.z * scale;
+                vanityGroup.add(model);
+            }, undefined, (error) => {
+                console.warn("⚠️ Falling back to procedural vanity.", error);
+                const cabinet = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.5, 0.5), vanityMat);
+                cabinet.position.set(0, 0.6, 0);
+                vanityGroup.add(cabinet);
+                const counter = new THREE.Mesh(new THREE.BoxGeometry(1.25, 0.04, 0.52), ceramicMat);
+                counter.position.set(0, 0.87, 0);
+                vanityGroup.add(counter);
+                const sink = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.2, 0.15, 32), ceramicMat);
+                sink.position.set(0, 0.96, 0);
+                vanityGroup.add(sink);
+            });
+            vanityGroup.rotation.y = Math.PI / 2;
+            vanityGroup.position.set(-roomLength / 2 + 0.3, 0, 0);
+            fixturesGroup.add(vanityGroup);
+
+            // --- 3. Walk-in Shower ---
+            const showerGroup = new THREE.Group();
+            gltfLoader.load('object/bathroom_3D/bathroom_asset_part_3.glb', (gltf) => {
+                const model = gltf.scene;
+                cleanGltfModel(model);
+                const box = new THREE.Box3().setFromObject(model);
+                const size = box.getSize(new THREE.Vector3());
+                const desiredHeight = 2.2;
+                const scale = desiredHeight / size.y;
+                model.scale.set(scale, scale, scale);
+                model.position.x = 0.7 - (box.max.x * scale);
+                model.position.y = -box.min.y * scale;
+                model.position.z = -0.7 - (box.min.z * scale);
+                showerGroup.add(model);
+            }, undefined, (error) => {
+                console.warn("⚠️ Could not load 3D shower asset, falling back to procedural shower.", error);
+
+                // FALLBACK: Procedural Shower
+                const pan = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.05, 1.4), new THREE.MeshStandardMaterial({ color: 0xeeeeee, roughness: 0.5 }));
+                pan.position.set(0, 0.025, 0);
+                showerGroup.add(pan);
+
+                const glassMain = new THREE.Mesh(new THREE.BoxGeometry(0.02, 2.2, 1.4), glassMat);
+                glassMain.position.set(-0.7, 1.1, 0);
+                showerGroup.add(glassMain);
+
+                const showerArm = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.5), blackMetalMat);
+                showerArm.rotation.x = Math.PI / 2;
+                showerArm.position.set(0, 2.2, -0.7);
+                showerGroup.add(showerArm);
+
+                const showerHead = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 0.02, 32), blackMetalMat);
+                showerHead.position.set(0, 2.2, -0.4);
+                showerGroup.add(showerHead);
+            });
+            showerGroup.position.set(roomLength / 2 - 0.7, 0, -roomWidth / 2 + 0.7);
+            fixturesGroup.add(showerGroup);
+
+
+
+            // Add all contents to roomGroup so they are cleared when room is regenerated
+            roomGroup.add(fixturesGroup);
+            console.log("✅ Fixtures integrated and cleaned of background geometry.");
+        }
+
+        // Layout-aware wrapper that generates fixtures based on selection
+        function createBathroomFixturesByLayout() {
+            if (currentBathroomLayoutId === 'layout-design-2') {
+                createBathroomFixturesDesign2();
+            } else if (currentBathroomLayoutId === 'layout-design-3') {
+                createBathroomFixturesDesign3();
+            } else if (currentBathroomLayoutId === 'layout-design-4') {
+                createBathroomFixturesDesign4();
+            } else if (currentBathroomLayoutId === 'layout-design-5') {
+                createBathroomFixturesDesign5();
+            } else {
+                // Default to Design 1 fixtures
+                createBathroomFixtures();
+            }
+        }
+
+        // New Layout: Design 2 (Luxury Architectural Layout) 
+        // Using high-end assets from bathroom2_3D folder
+        function createBathroomFixturesDesign2() {
+            const fixturesGroup = new THREE.Group();
+
+            // Materials - Reusing standard premium palette
+            const ceramicMat = new THREE.MeshPhysicalMaterial({
+                color: 0xffffff,
+                roughness: 0.05, metalness: 0.0,
+                clearcoat: 1.0, clearcoatRoughness: 0.02
+            });
+            const steelMat = new THREE.MeshPhysicalMaterial({
+                color: 0x888888, metalness: 1.0, roughness: 0.1
+            });
+
+            const cleanGltfModel = (model) => {
+                model.traverse(child => {
+                    if (child.isMesh) {
+                        const name = child.name.toLowerCase();
+                        if (name.includes('wall') || name.includes('floor') || name.includes('room') ||
+                            name.includes('ceiling') || name.includes('background') || name.includes('box')) {
+                            child.visible = false;
+                        }
+                        child.castShadow = true;
+                        child.receiveShadow = true;
+                    }
+                });
+            };
+
+            // --- 1. Premium Freestanding Bathtub (Right Wall) ---
+            const tubGroup = new THREE.Group();
+            gltfLoader.load('object/bathroom2_3D/bathtub.glb', (gltf) => {
+                const model = gltf.scene;
+                cleanGltfModel(model);
+                const box = new THREE.Box3().setFromObject(model);
+                const size = box.getSize(new THREE.Vector3());
+                const center = box.getCenter(new THREE.Vector3());
+                const desiredHeight = 0.75; // Increased size for luxury feel
+                const scale = desiredHeight / size.y;
+                model.scale.set(scale, scale, scale);
+                model.position.set(-center.x * scale, -box.min.y * scale, -center.z * scale);
+                tubGroup.add(model);
+            }, undefined, (err) => console.warn("Tub load error", err));
+            // Rotate to align with the right wall
+            tubGroup.rotation.y = -Math.PI / 2;
+            tubGroup.position.set(roomLength / 2 - 0.45, 0, 0.4);
+            fixturesGroup.add(tubGroup);
+
+            // --- 2. High-End Floating Vanity (Left Wall) ---
+            const vanityGroup = new THREE.Group();
+            gltfLoader.load('object/bathroom2_3D/dlx_-_bathroom_sink_puris_aspekt.glb', (gltf) => {
+                const model = gltf.scene;
+                cleanGltfModel(model);
+                const box = new THREE.Box3().setFromObject(model);
+                const size = box.getSize(new THREE.Vector3());
+                const center = box.getCenter(new THREE.Vector3());
+                const desiredHeight = 0.85;
+                const scale = desiredHeight / size.y;
+                model.scale.set(scale, scale, scale);
+                model.position.set(-center.x * scale, -box.min.y * scale, -center.z * scale);
+                vanityGroup.add(model);
+            }, undefined, (err) => console.warn("Sink load error", err));
+            vanityGroup.rotation.y = Math.PI / 2;
+            vanityGroup.position.set(-roomLength / 2 + 0.3, 0, 0.5);
+            fixturesGroup.add(vanityGroup);
+
+            // --- 3. Modern Toilet (Back Wall, Left of Center) ---
+            const toiletGroup = new THREE.Group();
+            gltfLoader.load('object/bathroom_3D/toilet.glb', (gltf) => {
+                const model = gltf.scene;
+                cleanGltfModel(model);
+                const box = new THREE.Box3().setFromObject(model);
+                const size = box.getSize(new THREE.Vector3());
+                const center = box.getCenter(new THREE.Vector3());
+                const scale = 0.65 / size.y;
+                model.scale.set(scale, scale, scale);
+                model.position.set(-center.x * scale, -box.min.y * scale, -center.z * scale);
+                toiletGroup.add(model);
+            });
+            // Position on back wall, balanced between vanity and shower
+            toiletGroup.position.set(-0.6, 0, -roomWidth / 2 + 0.3);
+            fixturesGroup.add(toiletGroup);
+
+
+            // --- 4. Premium Shower Cabin (Back Right Corner) ---
+            const showerGroup = new THREE.Group();
+            gltfLoader.load('object/bathroom2_3D/shower_cabin.glb', (gltf) => {
+                const model = gltf.scene;
+                cleanGltfModel(model);
+                const box = new THREE.Box3().setFromObject(model);
+                const size = box.getSize(new THREE.Vector3());
+                const center = box.getCenter(new THREE.Vector3());
+
+                // Scale to fit room height naturally (around 2.2m for cabin)
+                const desiredHeight = 2.2;
+                const scale = desiredHeight / size.y;
+                model.scale.set(scale, scale, scale);
+
+                // Center model horizontally and align bottom to ground
+                model.position.set(-center.x * scale, -box.min.y * scale, -center.z * scale);
+                showerGroup.add(model);
+            });
+            // Adjusted to avoid wall clipping (pulled out of the corner slightly)
+            showerGroup.position.set(roomLength / 2 - 0.65, 0, -roomWidth / 2 + 0.65);
+            fixturesGroup.add(showerGroup);
+
+            roomGroup.add(fixturesGroup);
+            console.log("🛁 Design 2 Premium Layout with uploaded assets loaded.");
+        }
+
+        // --- Design 3: Minimal Compact Powder Room (Toilet + Small Vanity) ---
+        function createBathroomFixturesDesign3() {
+            const fixturesGroup = new THREE.Group();
+
+            // 1. Small Floating Vanity (Left Wall)
+            gltfLoader.load('object/bathroom_3D/bathroom_sink_cabinet.glb', (gltf) => {
+                const model = gltf.scene;
+                cleanGltfModel(model);
+                const box = new THREE.Box3().setFromObject(model);
+                // Scale it down slightly for the compact room
+                const scale = 0.75 / box.getSize(new THREE.Vector3()).y;
+                model.scale.set(scale, scale, scale);
+                model.rotation.y = Math.PI / 2;
+                // Position flush to left wall and slightly forward
+                model.position.set(-roomLength / 2 + 0.25, 0.45 - (box.min.y * scale), 0.2);
+                fixturesGroup.add(model);
+
+                // Add a simple rectangular mirror above vanity
+                const mirrorGeo = new THREE.BoxGeometry(0.02, 0.8, 0.5);
+                const mirrorMat = new THREE.MeshPhysicalMaterial({
+                    color: 0xffffff,
+                    metalness: 1.0,
+                    roughness: 0.0,
+                    transparent: true,
+                    opacity: 0.9
+                });
+                const mirror = new THREE.Mesh(mirrorGeo, mirrorMat);
+                mirror.position.set(-roomLength / 2 + 0.02, 1.4, 0.2);
+                fixturesGroup.add(mirror);
+            });
+
+            // 2. Modern Toilet (Back Wall)
+            gltfLoader.load('object/bathroom_3D/toilet.glb', (gltf) => {
+                const model = gltf.scene;
+                cleanGltfModel(model);
+                const box = new THREE.Box3().setFromObject(model);
+                const scale = 0.6 / box.getSize(new THREE.Vector3()).y;
+                model.scale.set(scale, scale, scale);
+                // Position flush to back wall
+                model.position.set(0.3, -box.min.y * scale, -roomWidth / 2 + 0.28);
+                fixturesGroup.add(model);
+            });
+
+            roomGroup.add(fixturesGroup);
+            console.log("🚻 Design 3: Minimal Powder Room loaded.");
+        }
+
+        // --- Design 4: Classic Family Bath (Full Room with Bathtub) ---
+        function createBathroomFixturesDesign4() {
+            const fixturesGroup = new THREE.Group();
+
+            // 1. High-Quality Photorealistic Bathtub (Back Wall)
+            gltfLoader.load('object/bathroom3_3D/photorealistic_bathtub.glb', (gltf) => {
+                const model = gltf.scene;
+                cleanGltfModel(model);
+                const box = new THREE.Box3().setFromObject(model);
+                const size = box.getSize(new THREE.Vector3());
+                // Scale to a natural bathtub length (~1.8m)
+                const desiredLen = 1.8;
+                const scale = desiredLen / size.x;
+                model.scale.set(scale, scale, scale);
+                const center = box.getCenter(new THREE.Vector3());
+                // Center along back wall
+                model.position.set(-center.x * scale, -box.min.y * scale, -roomWidth / 2 + (size.z * scale / 2) + 0.05);
+                fixturesGroup.add(model);
+            });
+
+            // 2. Bathroom Closet / Vanity Area (Left Wall)
+            gltfLoader.load('object/bathroom3_3D/bathroom_closet.glb', (gltf) => {
+                const model = gltf.scene;
+                cleanGltfModel(model);
+                const box = new THREE.Box3().setFromObject(model);
+                const size = box.getSize(new THREE.Vector3());
+                // Scale to functional cabinet height (~0.9m if it's a vanity, or taller if it's a closet)
+                // Let's assume it's a storage unit/vanity and scale by height
+                const desiredHeight = 1.2;
+                const scale = desiredHeight / size.y;
+                model.scale.set(scale, scale, scale);
+                model.rotation.y = Math.PI / 2;
+                const center = box.getCenter(new THREE.Vector3());
+                model.position.set(-roomLength / 2 + (size.z * scale / 2) + 0.05, -box.min.y * scale, 0.5);
+                fixturesGroup.add(model);
+
+                // Add Mirror above the unit
+                const mirrorGeo = new THREE.BoxGeometry(0.02, 0.9, 0.7);
+                const mirrorMat = new THREE.MeshPhysicalMaterial({ color: 0xffffff, metalness: 1.0, roughness: 0.0, transparent: true, opacity: 0.9 });
+                const mirror = new THREE.Mesh(mirrorGeo, mirrorMat);
+                mirror.position.set(-roomLength / 2 + 0.02, 1.6, 0.5);
+                fixturesGroup.add(mirror);
+            });
+
+            // 3. Toilet (Next to cabinet)
+            gltfLoader.load('object/bathroom_3D/toilet.glb', (gltf) => {
+                const model = gltf.scene;
+                cleanGltfModel(model);
+                const scale = 0.65 / new THREE.Box3().setFromObject(model).getSize(new THREE.Vector3()).y;
+                model.scale.set(scale, scale, scale);
+                model.rotation.y = Math.PI / 2;
+                model.position.set(-roomLength / 2 + 0.35, 0, -0.6);
+                fixturesGroup.add(model);
+            });
+
+            roomGroup.add(fixturesGroup);
+            console.log("🛁 Design 4: Upgraded with Bathroom 3 assets.");
+        }
+
+        // --- Design 5: Master Spa Retreat (Luxury Multi-zone) ---
+        function createBathroomFixturesDesign5() {
+            const fixturesGroup = new THREE.Group();
+
+            // 1. Large Freestanding Tub (Central Right)
+            gltfLoader.load('object/bathroom2_3D/bathtub.glb', (gltf) => {
+                const model = gltf.scene;
+                cleanGltfModel(model);
+                const box = new THREE.Box3().setFromObject(model);
+                const scale = 0.8 / box.getSize(new THREE.Vector3()).y;
+                model.scale.set(scale, scale, scale);
+                model.position.set(roomLength / 4, 0, 0);
+                fixturesGroup.add(model);
+            });
+
+            // 2. Long Double Vanity (Back Wall)
+            gltfLoader.load('object/bathroom2_3D/dlx_-_bathroom_sink_puris_aspekt.glb', (gltf) => {
+                const model = gltf.scene;
+                cleanGltfModel(model);
+                const box = new THREE.Box3().setFromObject(model);
+                const scale = 0.85 / box.getSize(new THREE.Vector3()).y;
+                model.scale.set(scale, scale, scale);
+                const center = box.getCenter(new THREE.Vector3());
+                model.position.set(-roomLength / 4 - (center.x * scale), 0, -roomWidth / 2 + 0.35);
+                fixturesGroup.add(model);
+
+                // Add Large Wide Mirror above Double Vanity
+                const mirrorGeo = new THREE.BoxGeometry(1.8, 1.0, 0.02);
+                const mirrorMat = new THREE.MeshPhysicalMaterial({ color: 0xffffff, metalness: 1.0, roughness: 0.0, transparent: true, opacity: 0.95 });
+                const mirror = new THREE.Mesh(mirrorGeo, mirrorMat);
+                mirror.position.set(-roomLength / 4, 1.6, -roomWidth / 2 + 0.02);
+                fixturesGroup.add(mirror);
+            });
+
+            // 3. Luxurious Shower Cabin (Back Right Corner)
+            gltfLoader.load('object/bathroom2_3D/shower_cabin.glb', (gltf) => {
+                const model = gltf.scene;
+                cleanGltfModel(model);
+                const scale = 2.45 / new THREE.Box3().setFromObject(model).getSize(new THREE.Vector3()).y;
+                model.scale.set(scale, scale, scale);
+                model.position.set(roomLength / 2 - 0.55, 0, -roomWidth / 2 + 0.55);
+                fixturesGroup.add(model);
+            });
+
+            // 4. Toilet (Tucked in Back Left)
+            gltfLoader.load('object/bathroom_3D/toilet.glb', (gltf) => {
+                const model = gltf.scene;
+                cleanGltfModel(model);
+                const scale = 0.65 / new THREE.Box3().setFromObject(model).getSize(new THREE.Vector3()).y;
+                model.scale.set(scale, scale, scale);
+                model.rotation.y = -Math.PI / 4;
+                model.position.set(-roomLength / 2 + 1.2, 0, -roomWidth / 2 + 0.4);
+                fixturesGroup.add(model);
+            });
+
+            roomGroup.add(fixturesGroup);
+            console.log("✨ Design 5: Master Spa Retreat loaded.");
+        }
+
+        // Removed createBathroomFixturesDesign2 to maintain a clean codebase for the empty layout
+
+
+        function updateWallVisibility() {
+            // Need at least one wall or floor to exist
+            if (Object.keys(roomWalls).length === 0) {
+                console.log('Room walls not yet created');
+                return;
+            }
+
+            console.log('Updating wall visibility, active surfaces:', activeSurfaces);
+
+            // Floor visibility - show behind tiles to fill edge gaps
+            if (roomWalls.floor) {
+                if (activeSurfaces.floor) {
+                    roomWalls.floor.visible = true;
+                    roomWalls.floor.material.transparent = false;
+                    roomWalls.floor.material.opacity = 1.0;
+                    roomWalls.floor.renderOrder = -1;
+                } else {
+                    roomWalls.floor.visible = true;
+                    roomWalls.floor.material.transparent = false;
+                    roomWalls.floor.material.opacity = 1.0;
+                    roomWalls.floor.renderOrder = 0;
+                }
+            }
+
+            // Wall visibility - hide wall plane if has tiles, keep visible otherwise
+            // Only include walls that actually exist
+            const wallConfig = [];
+            if (roomWalls.front) wallConfig.push({ wall: roomWalls.front, surface: 'wall-front' });
+            if (roomWalls.back) wallConfig.push({ wall: roomWalls.back, surface: 'wall-back' });
+            if (roomWalls.left) wallConfig.push({ wall: roomWalls.left, surface: 'wall-left' });
+            if (roomWalls.right) wallConfig.push({ wall: roomWalls.right, surface: 'wall-right' });
+
+            // Check if ANY walls have tiles
+            const anyWallHasTiles = activeSurfaces['wall-front'] || activeSurfaces['wall-back'] ||
+                activeSurfaces['wall-left'] || activeSurfaces['wall-right'];
+
+            // No ceiling to adjust
+
+            wallConfig.forEach(({ wall, surface }) => {
+                if (activeSurfaces[surface]) {
+                    // Wall has tiles - show light blue transparent wall behind tiles
+                    wall.visible = true;
+                    wall.material.transparent = true;
+                    wall.material.opacity = 0.92;
+                    wall.material.side = THREE.DoubleSide;
+                    wall.renderOrder = -1; // Render behind tiles
+                } else {
+                    // No tiles on this wall - show it for context
+                    if (viewMode === 'inside') {
+                        // INSIDE view - Show walls with low opacity for context
+                        wall.visible = true;
+                        wall.material.transparent = true;
+                        wall.material.opacity = 0.5; // Semi-transparent
+                        wall.material.side = THREE.DoubleSide;
+                        wall.renderOrder = 0;
+                        console.log(`Showing ${surface} wall plane (inside view, for context)`);
+                    } else {
+                        // Outside view - show wall only if at least one wall has tiles
+                        if (anyWallHasTiles) {
+                            wall.visible = true;
+                            wall.material.transparent = true;
+                            wall.material.opacity = 0.6;
+                            wall.material.side = THREE.DoubleSide;
+                            wall.renderOrder = 0;
+                            console.log(`Showing ${surface} wall plane (outside view, context)`);
+                        } else {
+                            // When only floor has tiles, hide all walls for clean view
+                            wall.visible = false;
+                            console.log(`Hiding ${surface} wall plane (floor-only mode)`);
+                        }
+                    }
+                }
+            });
+        }
+
+        function updateCameraPosition() {
+            camera.position.x = cameraTarget.x + cameraPosition.radius * Math.sin(cameraPosition.phi) * Math.cos(cameraPosition.theta);
+            camera.position.y = cameraTarget.y + cameraPosition.radius * Math.cos(cameraPosition.phi);
+            camera.position.z = cameraTarget.z + cameraPosition.radius * Math.sin(cameraPosition.phi) * Math.sin(cameraPosition.theta);
+            camera.lookAt(cameraTarget);
+        }
+
+        function setupControls() {
+            const canvas = document.getElementById('three-canvas');
+
+            // Mouse controls
+            canvas.addEventListener('mousedown', (e) => {
+                controls.isMouseDown = true;
+                controls.mouseButton = e.button;
+                controls.lastX = e.clientX;
+                controls.lastY = e.clientY;
+            });
+
+            canvas.addEventListener('mousemove', (e) => {
+                if (!controls.isMouseDown) return;
+
+                const deltaX = e.clientX - controls.lastX;
+                const deltaY = e.clientY - controls.lastY;
+
+                if (controls.mouseButton === 0) { // Left click - rotate
+                    cameraPosition.theta -= deltaX * 0.01;
+                    cameraPosition.phi -= deltaY * 0.01;
+                    cameraPosition.phi = Math.max(0.1, Math.min(Math.PI - 0.1, cameraPosition.phi));
+                } else if (controls.mouseButton === 2) { // Right click - pan
+                    const right = new THREE.Vector3();
+                    const up = new THREE.Vector3(0, 1, 0);
+                    camera.getWorldDirection(right);
+                    right.cross(up).normalize();
+
+                    cameraTarget.add(right.multiplyScalar(-deltaX * 0.01));
+                    cameraTarget.y += deltaY * 0.01;
+                }
+
+                updateCameraPosition();
+                controls.lastX = e.clientX;
+                controls.lastY = e.clientY;
+            });
+
+            canvas.addEventListener('mouseup', () => {
+                controls.isMouseDown = false;
+            });
+
+            canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+
+            // Hover detection variables
+            let hoveredSurface = null;
+            const tooltip = document.createElement('div');
+            tooltip.style.position = 'absolute';
+            tooltip.style.padding = '8px 12px';
+            tooltip.style.background = 'rgba(0, 0, 0, 0.8)';
+            tooltip.style.color = 'white';
+            tooltip.style.borderRadius = '4px';
+            tooltip.style.pointerEvents = 'none'; // Don't block clicks
+            tooltip.style.display = 'none';
+            tooltip.style.fontSize = '12px';
+            tooltip.style.zIndex = '1000';
+            document.body.appendChild(tooltip);
+
+            // State for Surface Selection First flow - handled by global selectedSurface variable
+
+            // Click-to-select-surface handler
+            canvas.addEventListener('click', (e) => {
+                // If the user already has a valid hover, just use that as the selection click
+                // (The hover logic already does raycasting, but we need to capture the click to lock it in)
+
+                const rect = canvas.getBoundingClientRect();
+                mouse.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+                mouse.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+
+                raycaster.setFromCamera(mouse, camera);
+
+                if (!roomWalls || !roomWalls.front) return;
+
+                const candidates = [
+                    { mesh: roomWalls.floor, name: 'Floor', surface: 'floor' },
+                    { mesh: roomWalls.front, name: 'Front Wall', surface: 'wall-front' },
+                    { mesh: roomWalls.back, name: 'Back Wall', surface: 'wall-back' },
+                    { mesh: roomWalls.left, name: 'Left Wall', surface: 'wall-left' },
+                    { mesh: roomWalls.right, name: 'Right Wall', surface: 'wall-right' }
+                ].filter(c => c.mesh);
+
+                const intersects = raycaster.intersectObjects(candidates.map(c => c.mesh), false);
+
+                if (intersects.length > 0) {
+                    const hit = intersects[0].object;
+                    const found = candidates.find(c => c.mesh === hit);
+
+                    if (found) {
+                        // Set as the active selected surface
+                        selectedSurface = found;
+
+                        // Visual feedback (reset others, highlight this one)
+                        console.log(`✅ Surface Selected: ${found.name}`);
+
+                        // Update tooltip immediately to confirm
+                        tooltip.innerHTML = `<strong>${found.name} Selected</strong><br><span style="font-size:10px; color: #4eff4e;">Now click a tile in the gallery!</span>`;
+                        tooltip.style.border = '1px solid #4eff4e';
+                        tooltip.style.display = 'block'; // Ensure it's shown
+                        tooltip.style.left = (e.clientX + 15) + 'px';
+                        tooltip.style.top = (e.clientY + 15) + 'px';
+                    }
+                } else {
+                    // Clicked on nothing (void) -> Deselect?
+                    // selectedSurface = null;
+                    // tooltip.style.border = 'none';
+                }
+            });
+
+            // Hover effect handler
+            canvas.addEventListener('mousemove', (e) => {
+                // If we have a locked selected surface, do we stop hovering? 
+                // Usually it's nice to allow re-selection.
+
+                const rect = canvas.getBoundingClientRect();
+                mouse.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+                mouse.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+
+                raycaster.setFromCamera(mouse, camera);
+
+                if (!roomWalls || !roomWalls.front) {
+                    tooltip.style.display = 'none';
+                    return;
+                }
+
+                const candidates = [
+                    { mesh: roomWalls.floor, name: 'Floor', surface: 'floor' },
+                    { mesh: roomWalls.front, name: 'Front Wall', surface: 'wall-front' },
+                    { mesh: roomWalls.back, name: 'Back Wall', surface: 'wall-back' },
+                    { mesh: roomWalls.left, name: 'Left Wall', surface: 'wall-left' },
+                    { mesh: roomWalls.right, name: 'Right Wall', surface: 'wall-right' }
+                ].filter(c => c.mesh);
+
+                const intersects = raycaster.intersectObjects(candidates.map(c => c.mesh), false);
+
+                // Reset specific hover state if changed
+                if (hoveredSurface && (!intersects.length || intersects[0].object !== hoveredSurface.mesh)) {
+                    document.body.style.cursor = 'default';
+                    // Don't hide tooltip if we have a SELECTED surface we want to show info for?
+                    // Actually, standard tooltip behavior is to hide on mouseout.
+                    tooltip.style.display = 'none';
+                    hoveredSurface = null;
+                }
+
+                if (intersects.length > 0) {
+                    const hit = intersects[0].object;
+                    const found = candidates.find(c => c.mesh === hit);
+
+                    if (found) {
+                        hoveredSurface = found;
+                        document.body.style.cursor = 'pointer';
+
+                        tooltip.style.display = 'block';
+                        tooltip.style.left = (e.clientX + 15) + 'px';
+                        tooltip.style.top = (e.clientY + 15) + 'px';
+
+                        // Change text based on selection state
+                        if (selectedSurface && selectedSurface.surface === found.surface) {
+                            tooltip.innerHTML = `<strong>${found.name} (Active)</strong><br><span style="font-size:10px; color: #4eff4e;">Select a tile to apply</span>`;
+                            tooltip.style.border = '1px solid #4eff4e';
+                        } else {
+                            tooltip.innerHTML = `<strong>${found.name}</strong><br><span style="font-size:10px; opacity:0.8">Click to select this surface</span>`;
+                            tooltip.style.border = 'none';
+                        }
+                    }
+                }
+            });
+
+            // Wheel zoom
+            canvas.addEventListener('wheel', (e) => {
+                e.preventDefault();
+                cameraPosition.radius += e.deltaY * 0.01;
+                cameraPosition.radius = Math.max(3, Math.min(20, cameraPosition.radius));
+                updateCameraPosition();
+            });
+
+            // Touch controls for mobile
+            let touchStartX, touchStartY, touchStartDistance;
+
+            canvas.addEventListener('touchstart', (e) => {
+                if (e.touches.length === 1) {
+                    controls.isMouseDown = true;
+                    controls.lastX = e.touches[0].clientX;
+                    controls.lastY = e.touches[0].clientY;
+                } else if (e.touches.length === 2) {
+                    touchStartDistance = Math.hypot(
+                        e.touches[0].clientX - e.touches[1].clientX,
+                        e.touches[0].clientY - e.touches[1].clientY
+                    );
+                }
+            });
+
+            canvas.addEventListener('touchmove', (e) => {
+                e.preventDefault();
+
+                if (e.touches.length === 1 && controls.isMouseDown) {
+                    const deltaX = e.touches[0].clientX - controls.lastX;
+                    const deltaY = e.touches[0].clientY - controls.lastY;
+
+                    cameraPosition.theta -= deltaX * 0.01;
+                    cameraPosition.phi -= deltaY * 0.01;
+                    cameraPosition.phi = Math.max(0.1, Math.min(Math.PI - 0.1, cameraPosition.phi));
+
+                    updateCameraPosition();
+                    controls.lastX = e.touches[0].clientX;
+                    controls.lastY = e.touches[0].clientY;
+                } else if (e.touches.length === 2 && touchStartDistance) {
+                    const currentDistance = Math.hypot(
+                        e.touches[0].clientX - e.touches[1].clientX,
+                        e.touches[0].clientY - e.touches[1].clientY
+                    );
+                    const delta = touchStartDistance - currentDistance;
+                    cameraPosition.radius += delta * 0.01;
+                    cameraPosition.radius = Math.max(3, Math.min(20, cameraPosition.radius));
+                    updateCameraPosition();
+                    touchStartDistance = currentDistance;
+                }
+            });
+
+            canvas.addEventListener('touchend', () => {
+                controls.isMouseDown = false;
+                touchStartDistance = null;
+            });
+
+            // UI Controls
+
+            // Room dimension inputs
+            document.getElementById('room-length').addEventListener('input', (e) => {
+                const value = parseFloat(e.target.value);
+                document.getElementById('room-length-value').textContent = value + 'm';
+            });
+
+            document.getElementById('room-width').addEventListener('input', (e) => {
+                const value = parseFloat(e.target.value);
+                document.getElementById('room-width-value').textContent = value + 'm';
+            });
+
+            document.getElementById('room-height').addEventListener('input', (e) => {
+                const value = parseFloat(e.target.value);
+                document.getElementById('room-height-value').textContent = value + 'm';
+            });
+
+            // Generate room button
+            document.getElementById('generate-room-btn').addEventListener('click', () => {
+                roomLength = parseFloat(document.getElementById('room-length').value);
+                roomWidth = parseFloat(document.getElementById('room-width').value);
+                roomHeight = parseFloat(document.getElementById('room-height').value);
+                createRoom();
+                createTiles();
+            });
+
+            // View Mode Toggle
+            document.querySelectorAll('.view-mode-toggle').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const view = btn.dataset.view;
+
+                    // Update active state
+                    document.querySelectorAll('.view-mode-toggle').forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+
+                    // Update view mode
+                    viewMode = view;
+                    console.log(`📍 View Mode Changed: ${viewMode.toUpperCase()}`);
+
+                    // Recreate tiles with correct positioning for inside/outside
+                    createTiles();
+
+                    // Adjust camera for inside/outside view
+                    if (viewMode === 'inside') {
+                        // Inside view - camera inside the room
+                        cameraPosition.radius = Math.min(roomLength, roomWidth) * 0.4;
+                        cameraTarget.set(0, roomHeight / 2, 0);
+                    } else {
+                        // Outside view - camera outside the room
+                        const radius = Math.max(10, Math.max(roomLength, roomWidth) * 1.5);
+                        cameraPosition.radius = radius;
+                        cameraTarget.set(0, roomHeight / 3, 0);
+                    }
+
+                    updateCameraPosition();
+                    updateWallVisibility();
+                });
+            });
+
+            // Tile selection handled in populateTileGallery()
+
+            // Panel Toggle Buttons
+            const toggleLeftBtn = document.getElementById('toggle-left-panels');
+            const toggleRightBtn = document.getElementById('toggle-right-panel');
+            const controlsPanel = document.getElementById('controls');
+            const infoOverlay = document.querySelector('.info-overlay');
+            const tilesInfoOverlay = document.querySelector('.tiles-info-overlay');
+
+            let leftPanelsVisible = true;
+            let rightPanelVisible = true;
+
+            toggleLeftBtn.addEventListener('click', () => {
+                leftPanelsVisible = !leftPanelsVisible;
+
+                if (leftPanelsVisible) {
+                    infoOverlay.classList.remove('hidden');
+                    tilesInfoOverlay.classList.remove('hidden');
+                    toggleLeftBtn.classList.remove('panels-hidden');
+                    toggleLeftBtn.setAttribute('data-tooltip', 'Hide Info Panels (Press I)');
+                    toggleLeftBtn.querySelector('.toggle-icon').textContent = '◀';
+                } else {
+                    infoOverlay.classList.add('hidden');
+                    tilesInfoOverlay.classList.add('hidden');
+                    toggleLeftBtn.classList.add('panels-hidden');
+                    toggleLeftBtn.setAttribute('data-tooltip', 'Show Info Panels (Press I)');
+                    toggleLeftBtn.querySelector('.toggle-icon').textContent = '▶';
+                }
+            });
+
+            toggleRightBtn.addEventListener('click', () => {
+                rightPanelVisible = !rightPanelVisible;
+
+                if (rightPanelVisible) {
+                    controlsPanel.classList.remove('hidden');
+                    toggleRightBtn.classList.remove('panel-hidden');
+                    toggleRightBtn.setAttribute('data-tooltip', 'Hide Controls Panel (Press C)');
+                    toggleRightBtn.querySelector('.toggle-icon').textContent = '▶';
+                } else {
+                    controlsPanel.classList.add('hidden');
+                    toggleRightBtn.classList.add('panel-hidden');
+                    toggleRightBtn.setAttribute('data-tooltip', 'Show Controls Panel (Press C)');
+                    toggleRightBtn.querySelector('.toggle-icon').textContent = '◀';
+                }
+            });
+
+            // Keyboard shortcuts for panels
+            document.addEventListener('keydown', (e) => {
+                // Press 'H' to toggle all panels (fullscreen mode)
+                if (e.key === 'h' || e.key === 'H') {
+                    const allHidden = !leftPanelsVisible && !rightPanelVisible;
+
+                    if (allHidden) {
+                        // Show all panels
+                        toggleLeftBtn.click();
+                        toggleRightBtn.click();
+                    } else {
+                        // Hide all panels
+                        if (leftPanelsVisible) toggleLeftBtn.click();
+                        if (rightPanelVisible) toggleRightBtn.click();
+                    }
+                }
+                // Press 'I' to toggle info panels only
+                else if (e.key === 'i' || e.key === 'I') {
+                    toggleLeftBtn.click();
+                }
+                // Press 'C' to toggle controls panel only
+                else if (e.key === 'c' || e.key === 'C') {
+                    toggleRightBtn.click();
+                }
+            });
+
+            document.getElementById('tile-size').addEventListener('input', (e) => {
+                const newSizeCm = parseFloat(e.target.value);
+                tileSize = newSizeCm / 100; // Convert cm to meters
+                document.getElementById('size-value').textContent = newSizeCm + 'cm';
+                createTiles(); // This will automatically update the info display
+            });
+
+            document.getElementById('grout-width').addEventListener('input', (e) => {
+                groutWidth = parseFloat(e.target.value) / 1000; // Convert mm to meters
+                document.getElementById('grout-value').textContent = e.target.value + 'mm';
+                createTiles();
+            });
+
+            document.getElementById('grout-color').addEventListener('input', (e) => {
+                groutColor = parseInt(e.target.value.replace('#', '0x'));
+                createTiles();
+            });
+
+            document.getElementById('brightness').addEventListener('input', (e) => {
+                brightness = parseFloat(e.target.value);
+                document.getElementById('brightness-value').textContent = e.target.value;
+                // Update lights
+                scene.traverse(child => {
+                    if (child.isAmbientLight || child.isHemisphereLight) {
+                        child.intensity = brightness;
+                    }
+                    if (child.isDirectionalLight) {
+                        child.intensity = 0.8 * brightness;
+                    }
+                });
+            });
+
+            // Wall Color Controls
+            const wallColorPicker = document.getElementById('wall-color');
+            wallColorPicker.addEventListener('input', (e) => {
+                wallColor = parseInt(e.target.value.replace('#', '0x'));
+                updateWallMaterialColor();
+            });
+
+            document.querySelectorAll('.color-preset').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const hexColor = btn.dataset.color;
+                    wallColorPicker.value = hexColor;
+                    wallColor = parseInt(hexColor.replace('#', '0x'));
+                    updateWallMaterialColor();
+                });
+            });
+
+            function updateWallMaterialColor() {
+                if (!roomWalls) return;
+                const colors = new THREE.Color(wallColor);
+
+                // Update all inner wall segments
+                const segments = [roomWalls.front, roomWalls.back, roomWalls.left, roomWalls.right];
+                segments.forEach(seg => {
+                    if (seg && seg.material) {
+                        seg.material.color.set(colors);
+                    }
+                });
+
+                // Also update floor if no tiles applied
+                if (!activeSurfaces.floor && roomWalls.floor) {
+                    roomWalls.floor.material.color.set(colors);
+                }
+            }
+
+            // Camera preset buttons
+            document.getElementById('reset-camera').addEventListener('click', () => {
+                const layout = bathroomLayouts[currentBathroomLayoutId];
+                if (layout) {
+                    const camCfg = layout.camera || {};
+                    const radiusBase = Math.max(roomLength, roomWidth, roomHeight);
+                    const radius = Math.max(
+                        6,
+                        radiusBase * (camCfg.radiusMultiplier || 1.8)
+                    );
+
+                    cameraPosition.theta = camCfg.theta !== undefined ? camCfg.theta : Math.PI / 4;
+                    cameraPosition.phi = camCfg.phi !== undefined ? camCfg.phi : Math.PI / 3;
+                    cameraPosition.radius = radius;
+                } else {
+                    const radius = Math.max(10, Math.max(roomLength, roomWidth, roomHeight) * 1.5);
+                    cameraPosition = { theta: Math.PI / 2, phi: Math.PI / 2.05, radius: radius };
+                }
+
+                cameraTarget.set(0, roomHeight / 3, 0);
+                updateCameraPosition();
+            });
+
+            document.getElementById('top-view').addEventListener('click', () => {
+                const radius = Math.max(8, Math.max(roomLength, roomWidth) * 1.2);
+                cameraPosition = { theta: 0, phi: 0.01, radius: radius }; // Almost straight down
+                cameraTarget.set(0, 0, 0);
+                updateCameraPosition();
+            });
+
+            document.getElementById('front-view').addEventListener('click', () => {
+                const radius = Math.max(8, Math.max(roomLength, roomWidth) * 1.2);
+                // Theta: PI/2 is looking straight at the back wall from Z+
+                // Phi: PI/2 is horizontal view
+                cameraPosition = { theta: Math.PI / 2, phi: Math.PI / 2.05, radius: radius };
+                cameraTarget.set(0, roomHeight / 2, 0);
+                updateCameraPosition();
+            });
+
+            document.getElementById('angle-view').addEventListener('click', () => {
+                const radius = Math.max(10, Math.max(roomLength, roomWidth) * 1.5);
+                cameraPosition = { theta: Math.PI / 6, phi: Math.PI / 4, radius: radius };
+                cameraTarget.set(0, roomHeight / 3, 0);
+                updateCameraPosition();
+            });
+
+            // Screenshot button
+            document.getElementById('screenshot').addEventListener('click', () => {
+                const link = document.createElement('a');
+                const placementName = tilePlacement === 'floor' ? 'floor' : `wall-${selectedWall}`;
+                link.download = `tiles-${placementName}-${Date.now()}.png`;
+                link.href = renderer.domElement.toDataURL();
+                link.click();
+            });
+
+            // Bathroom layout selector (Our Demo section)
+            document.querySelectorAll('.demo-item').forEach(item => {
+                item.addEventListener('click', () => {
+                    const layoutId = item.getAttribute('data-layout-id');
+                    if (!layoutId || layoutId === currentBathroomLayoutId) return;
+                    applyBathroomLayout(layoutId);
+                });
+            });
+
+            // Fixtures Toggle
+            document.getElementById('toggle-fixtures').addEventListener('change', (e) => {
+                showFixtures = e.target.checked;
+                createRoom();
+                createTiles(); // Recreate tiles to ensure visibility logic stays synced
+            });
+        }
+
+        function animate() {
+            requestAnimationFrame(animate);
+
+            // controls.update(); // Not needed for OrbitControls manual handling
+
+            // Dynamic Wall Transparency
+            if (roomWalls.front) {
+                const camPos = camera.position;
+                const margin = 0.5; // Distance margin to start fading
+
+                // Helper to fade wall set (Inner + Struct)
+                const fadeWallSet = (wallMesh, structMesh, isBlocking) => {
+                    if (!wallMesh) return;
+
+                    const targetOpacity = isBlocking ? 0.05 : 1.0; // Very transparent (0.05) if blocking
+                    const currentOpacity = wallMesh.material.opacity;
+                    const newOpacity = THREE.MathUtils.lerp(currentOpacity, targetOpacity, 0.1);
+
+                    // Check if effectively transparent
+                    const isTransparent = newOpacity < 0.95;
+
+                    // Update Inner Wall
+                    wallMesh.material.transparent = isTransparent;
+                    wallMesh.material.opacity = newOpacity;
+                    wallMesh.material.depthWrite = !isTransparent; // Disable depth write when transparent to prevent occlusion artifacts
+                    wallMesh.visible = newOpacity > 0.01;
+
+                    // Update Outer Structure
+                    if (structMesh) {
+                        structMesh.material.transparent = isTransparent;
+                        structMesh.material.opacity = newOpacity;
+                        structMesh.material.depthWrite = !isTransparent;
+                        structMesh.visible = newOpacity > 0.01;
+                    }
+
+                    // Update Tiles on this specific blocking wall (so we can see through them too)
+                    const surfaceName =
+                        wallMesh === roomWalls.front ? 'wall-front' :
+                            wallMesh === roomWalls.back ? 'wall-back' :
+                                wallMesh === roomWalls.left ? 'wall-left' :
+                                    wallMesh === roomWalls.right ? 'wall-right' : null;
+
+                    if (surfaceName && surfaceTileGroups[surfaceName]) {
+                        surfaceTileGroups[surfaceName].children.forEach(child => {
+                            if (child.material) {
+                                child.material.transparent = isTransparent;
+                                child.material.opacity = newOpacity;
+                                child.material.depthWrite = !isTransparent;
+                                child.visible = newOpacity > 0.01;
+                            }
+                        });
+                    }
+                };
+
+                // Check Camera Position Relative to Walls
+                // Front Wall (+Z)
+                fadeWallSet(roomWalls.front, roomWalls.frontStruct, camPos.z > roomWidth / 2 - margin);
+
+                // Back Wall (-Z)
+                fadeWallSet(roomWalls.back, roomWalls.backStruct, camPos.z < -roomWidth / 2 + margin);
+
+                // Right Wall (+X)
+                fadeWallSet(roomWalls.right, roomWalls.rightStruct, camPos.x > roomLength / 2 - margin);
+
+                // Left Wall (-X)
+                fadeWallSet(roomWalls.left, roomWalls.leftStruct, camPos.x < -roomLength / 2 + margin);
+            }
+
+            renderer.render(scene, camera);
+        }
+
+        // Handle window resize
+        window.addEventListener('resize', () => {
+            if (camera && renderer) {
+                camera.aspect = window.innerWidth / window.innerHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(window.innerWidth, window.innerHeight);
+            }
+        });
+
+        // Initialize when page loads
+        // Load tiles first, then initialize 3D scene
+        window.addEventListener('load', async () => {
+            await loadAvailableTiles();
+            init();
+        });
+    </script>
+</body>
+
+</html>

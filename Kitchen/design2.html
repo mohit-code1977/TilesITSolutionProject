@@ -1,0 +1,3722 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>3D Floor Tiles Visualizer</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: #f5f5f5;
+            color: #1a1a1a;
+            overflow: hidden;
+            height: 100vh;
+            margin: 0;
+            padding: 0;
+        }
+
+        #app {
+            display: flex;
+            height: 100vh;
+            width: 100vw;
+            background: #f5f5f5;
+        }
+
+        /* 3D Viewport */
+        #viewport {
+            flex: 1;
+            position: relative;
+            background: #f5f5f5;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        #three-canvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        /* Control Panel */
+        #controls {
+            width: 400px;
+            background: #ffffff;
+            border-left: 1px solid #e0e0e0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 0;
+            overflow-y: auto;
+            box-shadow: -10px 0 30px rgba(0, 0, 0, 0.08);
+            transition: transform 0.3s ease, opacity 0.3s ease, width 0.3s ease;
+            position: relative;
+            z-index: 200;
+        }
+
+        #controls.hidden {
+            transform: translateX(400px);
+            opacity: 0;
+            pointer-events: none;
+            width: 0;
+            min-width: 0;
+            overflow: hidden;
+        }
+
+        #controls::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        #controls::-webkit-scrollbar-track {
+            background: #f5f5f5;
+        }
+
+        #controls::-webkit-scrollbar-thumb {
+            background: #667eea;
+            border-radius: 4px;
+        }
+
+        #controls::-webkit-scrollbar-thumb:hover {
+            background: #764ba2;
+        }
+
+        .panel-header {
+            text-align: center;
+            padding: 24px 24px 20px;
+            border-bottom: 1px solid #e0e0e0;
+            background: linear-gradient(to bottom, #ffffff, #fafafa);
+        }
+
+        .panel-header h1 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #1a1a1a;
+            margin-bottom: 6px;
+            letter-spacing: -0.03em;
+        }
+
+        .panel-header p {
+            font-size: 0.75rem;
+            color: #757575;
+            font-weight: 500;
+        }
+
+        /* Section Styles */
+        .section {
+            padding: 20px 24px;
+            border-bottom: 1px solid #e0e0e0;
+            background: #ffffff;
+        }
+
+        .section h3 {
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: #424242;
+            margin-bottom: 14px;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .section h3::before {
+            content: '';
+            width: 3px;
+            height: 14px;
+            background: linear-gradient(180deg, #667eea, #764ba2);
+            border-radius: 2px;
+        }
+
+        /* Tile Gallery */
+        .tile-gallery {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+
+        .tile-item {
+            aspect-ratio: 1;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            border: 2px solid #e0e0e0;
+            overflow: hidden;
+            position: relative;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        .tile-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.2);
+            border-color: #667eea;
+        }
+
+        .tile-item.active {
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.15);
+        }
+
+        .tile-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .tile-label {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            padding: 6px 8px;
+            background: linear-gradient(to top, rgba(0, 0, 0, 0.75), transparent);
+            color: white;
+            font-size: 0.7rem;
+            font-weight: 600;
+            text-align: center;
+        }
+
+        .tile-item.active {
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.15);
+        }
+
+        .tile-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .tile-label {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            padding: 6px 8px;
+            background: linear-gradient(to top, rgba(0, 0, 0, 0.75), transparent);
+            color: white;
+            font-size: 0.7rem;
+            font-weight: 600;
+            text-align: center;
+        }
+
+        .tile-item[style*="background-image"] {
+            background-color: transparent !important;
+        }
+
+        /* Tile dropdown with images (per surface) */
+        .tile-select-wrap {
+            margin-bottom: 6px;
+        }
+
+        .tile-dropdown {
+            position: relative;
+            width: 100%;
+        }
+
+        .tile-dropdown-trigger {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            background: #fff;
+            cursor: pointer;
+            text-align: left;
+            font-size: 0.85rem;
+            color: #333;
+        }
+
+        .tile-dropdown-trigger:hover {
+            border-color: #667eea;
+        }
+
+        .tile-dropdown-preview {
+            width: 48px;
+            height: 48px;
+            min-width: 48px;
+            border-radius: 6px;
+            background: #eee;
+            background-size: cover;
+            background-position: center;
+        }
+
+        .tile-dropdown-preview.empty {
+            background: #e0e0e0 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' fill='%23999' viewBox='0 0 24 24'%3E%3Cpath d='M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z'/%3E%3C/svg%3E") center/20px no-repeat;
+        }
+
+        .tile-dropdown-label {
+            flex: 1;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .tile-dropdown-arrow {
+            font-size: 0.7rem;
+            color: #616161;
+            transition: transform 0.2s;
+        }
+
+        .tile-dropdown.open .tile-dropdown-arrow {
+            transform: rotate(180deg);
+        }
+
+        .tile-dropdown-panel {
+            display: none;
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            margin-top: 4px;
+            padding: 10px;
+            background: #fff;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+            z-index: 100;
+            max-height: 220px;
+            overflow-y: auto;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+        }
+
+        .tile-dropdown.open .tile-dropdown-panel {
+            display: grid;
+        }
+
+        .tile-dropdown-item {
+            aspect-ratio: 1;
+            border-radius: 6px;
+            cursor: pointer;
+            border: 2px solid #e0e0e0;
+            background-size: cover;
+            background-position: center;
+            transition: border-color 0.15s, box-shadow 0.15s;
+        }
+
+        .tile-dropdown-item:hover {
+            border-color: #667eea;
+            box-shadow: 0 0 0 2px rgba(102, 126, 234, 0.25);
+        }
+
+        .tile-dropdown-item.selected {
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.3);
+        }
+
+        /* Viewport surface checkboxes — on 3D view to select which surface's tiles to change */
+        #viewport-surface-panel {
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(255, 255, 255, 0.96);
+            padding: 0;
+            border-radius: 10px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.12);
+            border: 1px solid rgba(102, 126, 234, 0.2);
+            z-index: 150;
+            min-width: 180px;
+            user-select: none;
+        }
+
+        #viewport-surface-panel .viewport-panel-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 14px 10px;
+            cursor: move;
+            border-bottom: 1px solid #eee;
+            border-radius: 10px 10px 0 0;
+        }
+
+        #viewport-surface-panel .viewport-panel-header:active {
+            cursor: grabbing;
+        }
+
+        #viewport-surface-panel h4 {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: #616161;
+            margin: 0;
+            padding: 0;
+            border: none;
+            pointer-events: none;
+        }
+
+        #viewport-surface-panel .viewport-panel-close {
+            width: 26px;
+            height: 26px;
+            border: none;
+            background: #f0f0f0;
+            color: #616161;
+            font-size: 1.1rem;
+            line-height: 1;
+            cursor: pointer;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0;
+            flex-shrink: 0;
+            margin-left: 8px;
+        }
+
+        #viewport-surface-panel .viewport-panel-close:hover {
+            background: #e53935;
+            color: white;
+        }
+
+        #viewport-surface-panel .viewport-panel-body {
+            padding: 8px 14px 14px;
+        }
+
+        .viewport-surface-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin: 6px 0;
+        }
+
+        .viewport-surface-row input[type="checkbox"] {
+            width: 16px;
+            height: 16px;
+            accent-color: #667eea;
+            cursor: pointer;
+        }
+
+        .viewport-surface-row label {
+            font-size: 0.8rem;
+            color: #333;
+            cursor: pointer;
+            margin: 0;
+        }
+
+        #viewport-surface-panel.hidden {
+            display: none !important;
+        }
+
+        #viewport-surface-toggle-btn {
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 149;
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            border: 1px solid rgba(102, 126, 234, 0.3);
+            background: rgba(255, 255, 255, 0.95);
+            color: #667eea;
+            font-size: 1.2rem;
+            cursor: pointer;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+        }
+
+        #viewport-surface-toggle-btn:hover {
+            background: #667eea;
+            color: white;
+        }
+
+        #viewport-surface-toggle-btn.visible {
+            display: flex;
+        }
+
+        /* Controls */
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            margin-bottom: 14px;
+        }
+
+        .control-group label {
+            display: block;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: #616161;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .control-group input[type="number"],
+        .control-group input[type="range"],
+        .control-group input[type="color"] {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1.5px solid #e0e0e0;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            background: #fafafa;
+            transition: all 0.2s ease;
+        }
+
+        .control-group input:focus {
+            outline: none;
+            border-color: #667eea;
+            background: #ffffff;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .control-group label {
+            font-size: 0.75rem;
+            color: #616161;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .value-display {
+            display: inline-block;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 4px 12px;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            margin-left: 8px;
+            color: white;
+            font-weight: 700;
+            letter-spacing: 0.02em;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            height: 5px;
+            border-radius: 3px;
+            background: #e0e0e0;
+            outline: none;
+            -webkit-appearance: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: #667eea;
+            cursor: pointer;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
+            border: 2px solid white;
+        }
+
+        input[type="range"]::-moz-range-thumb {
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: #667eea;
+            cursor: pointer;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
+            border: 2px solid white;
+        }
+
+        input[type="color"] {
+            width: 100%;
+            height: 36px;
+            border: 1.5px solid #e0e0e0;
+            border-radius: 6px;
+            cursor: pointer;
+            background: transparent;
+        }
+
+        input[type="number"] {
+            width: 100%;
+            padding: 8px 12px;
+            border-radius: 6px;
+            border: 1.5px solid #e0e0e0;
+            background: #fafafa;
+            color: #1a1a1a;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: all 0.2s ease;
+        }
+
+        input[type="number"]:focus {
+            outline: none;
+            border-color: #667eea;
+            background: #ffffff;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        input[type="number"]::-webkit-inner-spin-button,
+        input[type="number"]::-webkit-outer-spin-button {
+            opacity: 1;
+        }
+
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 10px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-weight: 600;
+            transition: all 0.2s ease;
+            box-shadow: 0 2px 6px rgba(102, 126, 234, 0.2);
+            letter-spacing: 0.02em;
+        }
+
+        button:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .button-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+
+        .surface-toggle {
+            position: relative;
+            font-weight: 600;
+            font-size: 0.75rem;
+            padding: 8px 12px;
+            background: #ffffff;
+            border: 1.5px solid #e0e0e0;
+            color: #616161;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .surface-toggle:hover {
+            background: #fafafa;
+            border-color: #667eea;
+            transform: translateY(-1px);
+        }
+
+        .surface-toggle.active {
+            background: #667eea;
+            border-color: #667eea;
+            color: white;
+            box-shadow: 0 2px 8px rgba(102, 126, 234, 0.25);
+        }
+
+        .surface-toggle.active::before {
+            content: "✓";
+            font-weight: 700;
+            font-size: 0.9rem;
+            margin-right: -2px;
+        }
+
+        /* View Mode Toggle */
+        .view-mode-toggle {
+            position: relative;
+            background: #ffffff;
+            border: 1.5px solid #e0e0e0;
+            color: #616161;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-weight: 600;
+            padding: 8px 12px;
+            font-size: 0.75rem;
+        }
+
+        .view-mode-toggle:hover {
+            background: #fafafa;
+            transform: translateY(-1px);
+            border-color: #667eea;
+        }
+
+        .view-mode-toggle.active {
+            background: #667eea;
+            border-color: #667eea;
+            color: white;
+            box-shadow: 0 2px 8px rgba(102, 126, 234, 0.25);
+        }
+
+        /* Value Display */
+        .value-display {
+            display: inline-block;
+            background: #f5f5f5;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            margin-left: 6px;
+            color: #667eea;
+            font-weight: 600;
+        }
+
+        /* Loading Screen */
+        #loading {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 10000;
+            transition: opacity 0.5s ease;
+        }
+
+        #loading.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .loader {
+            width: 50px;
+            height: 50px;
+            border: 5px solid rgba(255, 255, 255, 0.3);
+            border-top-color: #fff;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        #loading p {
+            margin-top: 20px;
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+
+        /* Mobile Responsive */
+        @media (max-width: 768px) {
+            #app {
+                flex-direction: column;
+            }
+
+            #controls {
+                width: 100%;
+                max-height: 50vh;
+                border-left: none;
+                border-top: 2px solid #533483;
+            }
+
+            .tile-gallery {
+                grid-template-columns: repeat(4, 1fr);
+            }
+
+            .button-group {
+                grid-template-columns: 1fr;
+            }
+
+            .tiles-info-overlay {
+                bottom: 10px !important;
+                left: 10px !important;
+                right: 10px !important;
+                min-width: auto !important;
+                font-size: 0.75rem !important;
+                padding: 10px 15px !important;
+            }
+
+            .info-overlay {
+                display: none !important;
+            }
+        }
+
+        /* Info Overlay - Matching sidebar style */
+        .info-overlay {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: rgba(255, 255, 255, 0.98);
+            backdrop-filter: blur(20px);
+            padding: 18px 20px;
+            border-radius: 10px;
+            z-index: 100;
+            min-width: 300px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(0, 0, 0, 0.05);
+            transition: transform 0.3s ease, opacity 0.3s ease;
+        }
+
+        .info-overlay.hidden {
+            transform: translateX(-120%);
+            opacity: 0;
+            pointer-events: none;
+            visibility: hidden;
+        }
+
+        .tiles-info-overlay {
+            transition: transform 0.3s ease, opacity 0.3s ease;
+        }
+
+        .tiles-info-overlay.hidden {
+            transform: translateX(-120%);
+            opacity: 0;
+            pointer-events: none;
+            visibility: hidden;
+        }
+
+        .info-overlay h3 {
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: #424242;
+            margin-bottom: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .info-overlay h3::before {
+            content: '📊';
+            font-size: 1rem;
+        }
+
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 6px 0;
+            border-bottom: 1px solid #f0f0f0;
+            font-size: 0.8rem;
+        }
+
+        .info-row:last-child {
+            border-bottom: none;
+            margin-top: 6px;
+            padding-top: 10px;
+            border-top: 2px solid #667eea;
+            font-weight: 700;
+            color: #667eea;
+        }
+
+        .info-label {
+            color: #757575;
+            font-weight: 500;
+        }
+
+        .info-value {
+            color: #1a1a1a;
+            font-weight: 600;
+        }
+
+        /* Toggle Buttons */
+        .panel-toggle {
+            position: fixed;
+            background: #ffffff;
+            border: 1.5px solid #e0e0e0;
+            border-radius: 50%;
+            width: 48px;
+            height: 48px;
+            cursor: pointer;
+            z-index: 300;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(10px);
+        }
+
+        .panel-toggle:hover {
+            background: #667eea;
+            border-color: #667eea;
+            transform: scale(1.1);
+            box-shadow: 0 6px 30px rgba(102, 126, 234, 0.4);
+        }
+
+        .panel-toggle:hover .toggle-icon {
+            color: white;
+        }
+
+        #toggle-right-panel {
+            top: 50%;
+            right: 410px;
+            transform: translateY(-50%);
+            transition: right 0.3s ease, transform 0.3s ease;
+        }
+
+        #toggle-right-panel:hover {
+            transform: translateY(-50%) scale(1.1);
+        }
+
+        #toggle-right-panel.panel-hidden {
+            right: 20px;
+        }
+
+        #toggle-left-panels {
+            top: 50%;
+            left: 340px;
+            transform: translateY(-50%);
+            transition: left 0.3s ease, transform 0.3s ease;
+        }
+
+        #toggle-left-panels:hover {
+            transform: translateY(-50%) scale(1.1);
+        }
+
+        #toggle-left-panels.panels-hidden {
+            left: 20px;
+        }
+
+        .toggle-icon {
+            font-size: 1.4rem;
+            line-height: 1;
+            color: #667eea;
+            font-weight: 700;
+            transition: color 0.3s ease;
+        }
+
+        /* Tooltip for toggle buttons */
+        .panel-toggle::after {
+            content: attr(data-tooltip);
+            position: absolute;
+            background: rgba(0, 0, 0, 0.9);
+            color: white;
+            padding: 8px 14px;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            white-space: nowrap;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease, transform 0.3s ease;
+            z-index: 310;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        }
+
+        #toggle-left-panels::after {
+            left: 58px;
+            top: 50%;
+            transform: translateY(-50%) translateX(-5px);
+        }
+
+        #toggle-left-panels:hover::after {
+            opacity: 1;
+            transform: translateY(-50%) translateX(0);
+        }
+
+        #toggle-right-panel::after {
+            right: 58px;
+            top: 50%;
+            transform: translateY(-50%) translateX(5px);
+        }
+
+        #toggle-right-panel:hover::after {
+            opacity: 1;
+            transform: translateY(-50%) translateX(0);
+        }
+
+        /* Subtle pulse animation for hidden panels */
+        @keyframes pulse-hint {
+
+            0%,
+            100% {
+                box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+            }
+
+            50% {
+                box-shadow: 0 4px 20px rgba(102, 126, 234, 0.4);
+            }
+        }
+
+        .panel-toggle.panels-hidden,
+        .panel-toggle.panel-hidden {
+            animation: pulse-hint 3s ease-in-out infinite;
+        }
+
+        /* Decor Panel Styles */
+        #decor-panel {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 600px;
+            background: #101018;
+            /* Dark theme background */
+            border-radius: 16px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+            padding: 24px;
+            z-index: 1000;
+            color: white;
+            border: 1px solid #2a2a3a;
+        }
+
+        #decor-panel.hidden {
+            display: none;
+        }
+
+        .decor-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #2a2a3a;
+        }
+
+        .decor-header h2 {
+            font-size: 1.2rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: #bd9f67;
+            /* Gold/Accent color */
+            margin: 0;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            color: #777;
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+
+        .close-btn:hover {
+            color: white;
+        }
+
+        .decor-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+        }
+
+        .decor-card {
+            background: #1a1a2e;
+            border: 1px solid #2a2a3a;
+            border-radius: 12px;
+            padding: 16px;
+            display: flex;
+            align-items: center;
+            transition: transform 0.2s, border-color 0.2s;
+        }
+
+        .decor-card:hover {
+            border-color: #bd9f67;
+            transform: translateY(-2px);
+        }
+
+        .decor-icon {
+            font-size: 2rem;
+            margin-right: 16px;
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+        }
+
+        .decor-info {
+            flex: 1;
+        }
+
+        .decor-title {
+            font-weight: 700;
+            font-size: 0.95rem;
+            color: #e0e0e0;
+        }
+
+        .decor-subtitle {
+            font-size: 0.75rem;
+            color: #888;
+            margin-top: 2px;
+        }
+
+        /* Soft Toggle Switch */
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 44px;
+            height: 24px;
+        }
+
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #333;
+            transition: .4s;
+            border-radius: 34px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 18px;
+            width: 18px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+
+        input:checked+.slider {
+            background-color: #bd9f67;
+        }
+
+        input:checked+.slider:before {
+            transform: translateX(20px);
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Loading Screen -->
+    <div id="loading">
+        <div class="loader"></div>
+        <p>Loading 3D Tiles...</p>
+    </div>
+
+    <!-- Main App -->
+    <div id="app">
+        <!-- 3D Viewport -->
+        <div id="viewport">
+            <canvas id="three-canvas"></canvas>
+
+            <!-- Surface checkboxes on view: draggable, close button to hide -->
+            <div id="viewport-surface-panel">
+                <div class="viewport-panel-header" id="viewport-surface-drag-handle">
+                    <h4>Select surface to change tiles</h4>
+                    <button type="button" class="viewport-panel-close" id="viewport-surface-close"
+                        title="Close">×</button>
+                </div>
+                <div class="viewport-panel-body">
+                    <div class="viewport-surface-row">
+                        <input type="checkbox" id="view-surface-floor" class="view-surface-cb" data-surface="floor">
+                        <label for="view-surface-floor">Floor</label>
+                    </div>
+                    <div class="viewport-surface-row">
+                        <input type="checkbox" id="view-surface-wall-front" class="view-surface-cb"
+                            data-surface="wall-front">
+                        <label for="view-surface-wall-front">Front Wall</label>
+                    </div>
+                    <div class="viewport-surface-row">
+                        <input type="checkbox" id="view-surface-wall-back" class="view-surface-cb"
+                            data-surface="wall-back">
+                        <label for="view-surface-wall-back">Back Wall</label>
+                    </div>
+                    <div class="viewport-surface-row">
+                        <input type="checkbox" id="view-surface-wall-left" class="view-surface-cb"
+                            data-surface="wall-left">
+                        <label for="view-surface-wall-left">Left Wall</label>
+                    </div>
+                    <div class="viewport-surface-row">
+                        <input type="checkbox" id="view-surface-wall-right" class="view-surface-cb"
+                            data-surface="wall-right">
+                        <label for="view-surface-wall-right">Right Wall</label>
+                    </div>
+                    <div class="viewport-surface-row">
+                        <input type="checkbox" id="view-surface-ceiling" class="view-surface-cb" data-surface="ceiling">
+                        <label for="view-surface-ceiling">Ceiling</label>
+                    </div>
+                </div>
+            </div>
+            <button type="button" id="viewport-surface-toggle-btn" title="Show surface panel">▣</button>
+
+            <!-- Toggle Buttons -->
+            <button class="panel-toggle" id="toggle-left-panels" data-tooltip="Hide Info Panels (Press I)">
+                <span class="toggle-icon">◀</span>
+            </button>
+
+            <button class="panel-toggle" id="toggle-right-panel" data-tooltip="Hide Controls Panel (Press C)">
+                <span class="toggle-icon">▶</span>
+            </button>
+
+            <!-- Info Overlay -->
+            <div class="info-overlay">
+                <h3>Controls Guide</h3>
+                <div class="info-row">
+                    <span class="info-label">🖱️ Rotate</span>
+                    <span class="info-value">Left-click + drag</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">🖱️ Zoom</span>
+                    <span class="info-value">Scroll wheel</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">🖱️ Pan</span>
+                    <span class="info-value">Right-click + drag</span>
+                </div>
+                <div class="info-row" style="margin-top: 10px; padding-top: 10px; border-top: 1px solid #f0f0f0;">
+                    <span class="info-label">⌨️ Toggle Panels</span>
+                    <span class="info-value">Press H</span>
+                </div>
+            </div>
+
+            <!-- Tiles Info Display -->
+            <div class="tiles-info-overlay"
+                style="position: absolute; bottom: 20px; left: 20px; background: rgba(255, 255, 255, 0.98); padding: 18px 20px; border-radius: 10px; backdrop-filter: blur(20px); z-index: 100; min-width: 300px; box-shadow: 0 4px 20px rgba(0,0,0,0.1); border: 1px solid rgba(0, 0, 0, 0.05);">
+                <h3
+                    style="font-size: 0.85rem; font-weight: 700; color: #424242; margin: 0 0 12px 0; text-transform: uppercase; letter-spacing: 0.08em; display: flex; align-items: center; gap: 6px;">
+                    📊 Tiles Calculation</h3>
+                <div style="font-size: 0.85rem; line-height: 1.6; color: #424242;">
+                    <div style="margin-bottom: 12px; padding-bottom: 12px; border-bottom: 1px solid #f0f0f0;">
+                        <p style="color: #757575; font-size: 0.75rem; font-weight: 600; margin: 0 0 4px 0;">TILE SIZE
+                        </p>
+                        <p id="info-tile-size" style="color: #1a1a1a; font-size: 1rem; font-weight: 700; margin: 0;">
+                            60cm × 60cm</p>
+                    </div>
+
+                    <div style="margin-bottom: 12px; padding-bottom: 12px; border-bottom: 1px solid #f0f0f0;">
+                        <p style="color: #757575; font-size: 0.75rem; font-weight: 600; margin: 0 0 4px 0;">PER TILE
+                            AREA</p>
+                        <p id="info-tile-area" style="color: #1a1a1a; font-size: 1rem; font-weight: 700; margin: 0;">
+                            0.36m²</p>
+                    </div>
+
+                    <p style="color: #757575; font-size: 0.75rem; font-weight: 600; margin: 0 0 8px 0;">TILES REQUIRED
+                    </p>
+                    <div id="tiles-breakdown" style="margin-bottom: 14px; font-size: 0.8rem;">
+                        <p id="info-floor-tiles"
+                            style="margin: 6px 0; padding: 8px 10px; background: rgba(102, 126, 234, 0.06); border-radius: 6px; border-left: 3px solid #667eea;">
+                            📐 <strong>Floor:</strong> <span style="color: #667eea; font-weight: 700; float: right;">0
+                                tiles</span></p>
+                        <p id="info-wall-front-tiles"
+                            style="display: none; margin: 6px 0; padding: 8px 10px; background: rgba(240, 147, 251, 0.06); border-radius: 6px; border-left: 3px solid #f093fb;">
+                            ⬆️ <strong>Front:</strong> <span style="color: #f093fb; font-weight: 700; float: right;">0
+                                tiles</span></p>
+                        <p id="info-wall-back-tiles"
+                            style="display: none; margin: 6px 0; padding: 8px 10px; background: rgba(245, 87, 108, 0.06); border-radius: 6px; border-left: 3px solid #f5576c;">
+                            ⬇️ <strong>Back:</strong> <span style="color: #f5576c; font-weight: 700; float: right;">0
+                                tiles</span></p>
+                        <p id="info-wall-left-tiles"
+                            style="display: none; margin: 6px 0; padding: 8px 10px; background: rgba(118, 75, 162, 0.06); border-radius: 6px; border-left: 3px solid #764ba2;">
+                            ⬅️ <strong>Left:</strong> <span style="color: #764ba2; font-weight: 700; float: right;">0
+                                tiles</span></p>
+                        <p id="info-wall-right-tiles"
+                            style="display: none; margin: 6px 0; padding: 8px 10px; background: rgba(102, 126, 234, 0.06); border-radius: 6px; border-left: 3px solid #667eea;">
+                            ➡️ <strong>Right:</strong> <span style="color: #667eea; font-weight: 700; float: right;">0
+                                tiles</span></p>
+                        <p id="info-ceiling-tiles"
+                            style="display: none; margin: 6px 0; padding: 8px 10px; background: rgba(80, 200, 120, 0.1); border-radius: 6px; border-left: 3px solid #50c878;">
+                            🏠 <strong>Ceiling:</strong> <span style="color: #50c878; font-weight: 700; float: right;">0
+                                tiles</span></p>
+                    </div>
+
+                    <div
+                        style="margin-top: 14px; padding: 14px; border: 2px solid #667eea; background: rgba(102, 126, 234, 0.05); border-radius: 8px;">
+                        <p
+                            style="font-size: 0.75rem; color: #757575; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 600; margin: 0 0 6px 0;">
+                            TOTAL REQUIRED</p>
+                        <p style="font-size: 2rem; color: #667eea; font-weight: 800; margin: 0; line-height: 1;"><span
+                                id="info-total-tiles">0</span> <span
+                                style="font-size: 1rem; color: #757575;">tiles</span></p>
+                        <p style="font-size: 0.85rem; color: #616161; font-weight: 600; margin: 8px 0 0 0;">Coverage:
+                            <span id="info-total-area" style="color: #764ba2; font-weight: 700;">0m²</span>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Control Panel -->
+        <div id="controls">
+            <div class="panel-header">
+                <h1>Tiles Visualizer</h1>
+                <p>Customize Your Space Design</p>
+            </div>
+
+            <!-- Room Configuration -->
+            <div class="section">
+                <h3>Room Dimensions</h3>
+                <div class="control-group">
+                    <label>
+                        Room Length (meters)
+                        <span class="value-display" id="room-length-value">10m</span>
+                    </label>
+                    <input type="number" id="room-length" min="2" max="20" value="10" step="0.5">
+                </div>
+
+                <div class="control-group">
+                    <label>
+                        Room Width (meters)
+                        <span class="value-display" id="room-width-value">10m</span>
+                    </label>
+                    <input type="number" id="room-width" min="2" max="20" value="10" step="0.5">
+                </div>
+
+                <div class="control-group">
+                    <label>
+                        Room Height (meters)
+                        <span class="value-display" id="room-height-value">4.5m</span>
+                    </label>
+                    <input type="number" id="room-height" min="2" max="6" value="4.5" step="0.5">
+                </div>
+
+                <button type="button" id="generate-room-btn" style="width: 100%; margin-top: 10px;">
+                    🏠 Generate Room
+                </button>
+            </div>
+
+            <!-- Tile Placement -->
+            <div class="section"
+                style="border-bottom: 3px solid rgba(102, 126, 234, 0.2); background: linear-gradient(to bottom, rgba(102, 126, 234, 0.03), transparent);">
+                <h3>🎯 Apply Tiles To:</h3>
+                <p style="font-size: 0.85rem; opacity: 0.7; margin-bottom: 20px; color: #616161; line-height: 1.5;">
+                    Select which surfaces to tile</p>
+
+                <!-- View Mode Toggle -->
+                <div style="margin-bottom: 18px;">
+                    <label
+                        style="font-size: 0.75rem; font-weight: 700; margin-bottom: 10px; display: block; color: #616161; text-transform: uppercase; letter-spacing: 0.05em;">👁️
+                        View Mode</label>
+                    <div class="button-group">
+                        <button id="view-outside" class="view-mode-toggle active" data-view="outside">🏠
+                            Outside</button>
+                        <button id="view-inside" class="view-mode-toggle" data-view="inside">🚪 Inside</button>
+                    </div>
+                </div>
+
+                <div style="margin-bottom: 18px;">
+                    <label
+                        style="font-size: 0.75rem; font-weight: 700; margin-bottom: 10px; display: block; color: #616161; text-transform: uppercase; letter-spacing: 0.05em;">📐
+                        Apply Tiles To</label>
+                    <button id="toggle-floor" class="surface-toggle active" data-surface="floor"
+                        style="width: 100%; margin-bottom: 10px;">Floor</button>
+                </div>
+
+                <div style="margin-bottom: 18px;">
+                    <label
+                        style="font-size: 0.75rem; font-weight: 700; margin-bottom: 10px; display: block; color: #616161; text-transform: uppercase; letter-spacing: 0.05em;">🧱
+                        Walls</label>
+                    <div class="button-group">
+                        <button id="toggle-wall-front" class="surface-toggle" data-surface="wall-front">⬆️
+                            Front</button>
+                        <button id="toggle-wall-back" class="surface-toggle" data-surface="wall-back">⬇️ Back</button>
+                        <button id="toggle-wall-left" class="surface-toggle" data-surface="wall-left">⬅️ Left</button>
+                        <button id="toggle-wall-right" class="surface-toggle" data-surface="wall-right">➡️
+                            Right</button>
+                    </div>
+                </div>
+
+                <div style="margin-bottom: 18px;">
+                    <label
+                        style="font-size: 0.75rem; font-weight: 700; margin-bottom: 10px; display: block; color: #616161; text-transform: uppercase; letter-spacing: 0.05em;">🏠
+                        Ceiling</label>
+                    <button id="toggle-ceiling" class="surface-toggle" data-surface="ceiling"
+                        style="width: 100%; margin-bottom: 10px;">✓ Ceiling / Roof</button>
+                </div>
+            </div>
+
+            <!-- Custom Tile: upload once, use on any surface -->
+            <div class="section"
+                style="border: 2px dashed rgba(102, 126, 234, 0.4); border-radius: 10px; background: linear-gradient(135deg, rgba(102, 126, 234, 0.06), rgba(118, 75, 162, 0.06));">
+                <h3>🖼️ Custom Tile</h3>
+                <p style="font-size: 0.75rem; color: #616161; margin-bottom: 10px;">Upload your own tile image — it will
+                    appear in every surface dropdown and you can apply it anywhere.</p>
+                <div class="control-group">
+                    <label style="font-size: 0.7rem;">Choose image (JPG, PNG, WebP)</label>
+                    <input type="file" id="custom-tile-upload" accept="image/jpeg,image/png,image/webp,image/gif"
+                        style="font-size: 0.8rem;">
+                </div>
+                <div id="custom-tile-preview-wrap" style="display: none; margin-top: 8px;">
+                    <div style="font-size: 0.7rem; color: #667eea; font-weight: 600;">✓ Custom tile loaded</div>
+                    <div id="custom-tile-preview"
+                        style="width: 60px; height: 60px; margin-top: 6px; border-radius: 8px; background-size: cover; background-position: center; border: 2px solid #667eea;">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tile selection: image dropdown per surface -->
+            <div class="section">
+                <h3>🏠 Floor Tile</h3>
+                <div class="tile-select-wrap">
+                    <div class="tile-dropdown" id="tile-dropdown-floor">
+                        <button type="button" class="tile-dropdown-trigger" aria-expanded="false">
+                            <span class="tile-dropdown-preview empty"></span>
+                            <span class="tile-dropdown-label">Loading tiles...</span>
+                            <span class="tile-dropdown-arrow">▼</span>
+                        </button>
+                        <div class="tile-dropdown-panel"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section">
+                <h3>🧱 Front Wall</h3>
+                <div class="tile-select-wrap">
+                    <div class="tile-dropdown" id="tile-dropdown-wall-front">
+                        <button type="button" class="tile-dropdown-trigger" aria-expanded="false">
+                            <span class="tile-dropdown-preview empty"></span>
+                            <span class="tile-dropdown-label">Loading tiles...</span>
+                            <span class="tile-dropdown-arrow">▼</span>
+                        </button>
+                        <div class="tile-dropdown-panel"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section">
+                <h3>🧱 Back Wall</h3>
+                <div class="tile-select-wrap">
+                    <div class="tile-dropdown" id="tile-dropdown-wall-back">
+                        <button type="button" class="tile-dropdown-trigger" aria-expanded="false">
+                            <span class="tile-dropdown-preview empty"></span>
+                            <span class="tile-dropdown-label">Loading tiles...</span>
+                            <span class="tile-dropdown-arrow">▼</span>
+                        </button>
+                        <div class="tile-dropdown-panel"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section">
+                <h3>🧱 Left Wall</h3>
+                <div class="tile-select-wrap">
+                    <div class="tile-dropdown" id="tile-dropdown-wall-left">
+                        <button type="button" class="tile-dropdown-trigger" aria-expanded="false">
+                            <span class="tile-dropdown-preview empty"></span>
+                            <span class="tile-dropdown-label">Loading tiles...</span>
+                            <span class="tile-dropdown-arrow">▼</span>
+                        </button>
+                        <div class="tile-dropdown-panel"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section">
+                <h3>🧱 Right Wall</h3>
+                <div class="tile-select-wrap">
+                    <div class="tile-dropdown" id="tile-dropdown-wall-right">
+                        <button type="button" class="tile-dropdown-trigger" aria-expanded="false">
+                            <span class="tile-dropdown-preview empty"></span>
+                            <span class="tile-dropdown-label">Loading tiles...</span>
+                            <span class="tile-dropdown-arrow">▼</span>
+                        </button>
+                        <div class="tile-dropdown-panel"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section">
+                <h3>🏠 Ceiling / Roof</h3>
+                <div class="tile-select-wrap">
+                    <div class="tile-dropdown" id="tile-dropdown-ceiling">
+                        <button type="button" class="tile-dropdown-trigger" aria-expanded="false">
+                            <span class="tile-dropdown-preview empty"></span>
+                            <span class="tile-dropdown-label">Loading tiles...</span>
+                            <span class="tile-dropdown-arrow">▼</span>
+                        </button>
+                        <div class="tile-dropdown-panel"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tile Size -->
+            <div class="section">
+                <h3>Tile Settings</h3>
+                <div class="control-group">
+                    <label>
+                        Tile Size
+                        <span class="value-display" id="size-value">60cm</span>
+                    </label>
+                    <input type="range" id="tile-size" min="30" max="120" value="60" step="10">
+                </div>
+
+                <div class="control-group">
+                    <label>
+                        Grout Width
+                        <span class="value-display" id="grout-value">0mm</span>
+                    </label>
+                    <input type="range" id="grout-width" min="0" max="10" value="0" step="1">
+                </div>
+
+                <div class="control-group">
+                    <label>Grout Color</label>
+                    <input type="color" id="grout-color" value="#cccccc">
+                </div>
+            </div>
+
+            <!-- Display Settings -->
+            <div class="section">
+                <h3>Display Settings</h3>
+                <div class="control-group">
+                    <label>
+                        Brightness
+                        <span class="value-display" id="brightness-value">1.0</span>
+                    </label>
+                    <input type="range" id="brightness" min="0.5" max="2" value="1" step="0.1">
+                </div>
+            </div>
+
+            <!-- Camera Controls -->
+            <div class="section">
+                <h3>View Controls</h3>
+                <div class="button-group">
+                    <button id="reset-camera">Reset View</button>
+                    <button id="view-360">360° View</button>
+                    <button id="tour-360-inside">🔄 Inside 360° Tour</button>
+                    <button id="top-view">Top View</button>
+                    <button id="front-view">Front View</button>
+                    <button id="angle-view">Angle View</button>
+                </div>
+            </div>
+
+            <!-- Actions -->
+            <div class="section">
+                <h3>Actions</h3>
+                <button id="screenshot" style="width: 100%;">📥 Download Design</button>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Three.js Library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/TransformControls.js"></script>
+    <script>
+        console.log('🚀 Tiles3D v2.1 - Interactive Furniture Loaded');
+
+        // Three.js Scene Setup (Globals)
+        // --- Global Furniture Materials ---
+        const furnitureMaterials = {
+            wood: new THREE.MeshStandardMaterial({ color: 0x3d2b1f, roughness: 0.8 }),
+            oak: new THREE.MeshStandardMaterial({ color: 0xd6c0a6, roughness: 0.6 }),
+            fabric: new THREE.MeshStandardMaterial({ color: 0xf5f5dc, roughness: 1.0, bumpScale: 0.02 }),
+            metal: new THREE.MeshStandardMaterial({ color: 0x111111, roughness: 0.3, metalness: 0.8 }),
+            accent: new THREE.MeshStandardMaterial({ color: 0xd4af37, roughness: 0.2, metalness: 1 }), // Gold
+            marble: new THREE.MeshStandardMaterial({ color: 0x2b1d14, roughness: 0.05, metalness: 0.1, envMapIntensity: 1.2 }),
+            mirror: new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.0, metalness: 1.0, envMapIntensity: 2.0 }),
+            curtain: new THREE.MeshStandardMaterial({ color: 0xfcfbf9, roughness: 1.0, side: THREE.DoubleSide })
+        };
+        let scene, camera, renderer, floor, tiles = [];
+        let controls, transformControl; // Orbit & Transform
+        let raycaster = new THREE.Raycaster();
+        let kitchenMaterials = {}; // refs set in buildFurniture for customization
+        let mouse = new THREE.Vector2();
+        let selectedObject = null;
+
+        let cameraPosition = { theta: Math.PI / 2, phi: 1.47, radius: 18 };
+        let cameraTarget = new THREE.Vector3(0, 2.0, -4);
+        let textureLoader = new THREE.TextureLoader();
+        let loadedTextures = {};
+        let gltfLoader = null; // GLTFLoader for realistic .glb/.gltf models
+
+        // Animation globals
+        let animatingObjects = [];
+        let clock = new THREE.Clock();
+        let camera360Touring = false;
+        const CAMERA_360_DURATION = 10; // seconds for one full round
+
+        // Lights & Fan controls (refs set in setupLighting / buildFurniture)
+        let sceneLightRefs = { ambient: null, ambientDefault: 0.45, allLights: [], mainLightGroup: null, mainLightStyles: {} };
+        let fanBladeGroup = null;
+        let lightsOn = true;
+        let fanOn = true;
+        let currentLightStyle = 'recessed';
+
+        // --- Interaction Logic ---
+        function clampObjectToRoom(obj) {
+            if (!obj) return;
+            obj.updateMatrixWorld(true);
+            var bbox = new THREE.Box3().setFromObject(obj);
+            var margin = 0.02;
+            var minX = -roomLength / 2 + margin, maxX = roomLength / 2 - margin;
+            var minZ = -roomWidth / 2 + margin, maxZ = roomWidth / 2 - margin;
+            var minY = 0;
+            // Clamp position so bounding box stays inside room
+            if (bbox.min.x < minX) obj.position.x += (minX - bbox.min.x);
+            if (bbox.max.x > maxX) obj.position.x -= (bbox.max.x - maxX);
+            if (bbox.min.z < minZ) obj.position.z += (minZ - bbox.min.z);
+            if (bbox.max.z > maxZ) obj.position.z -= (bbox.max.z - maxZ);
+            if (bbox.min.y < minY) obj.position.y += (minY - bbox.min.y);
+        }
+
+        function setupInteraction() {
+            transformControl = new THREE.TransformControls(camera, renderer.domElement);
+            transformControl.setSize(0.6); // smaller gizmo, stays close to object
+            transformControl.addEventListener('dragging-changed', function (event) {
+                if (controls) controls.enabled = !event.value;
+                if (!event.value && transformControl.object) {
+                    var o = transformControl.object;
+                    // Clamp kitchen_design1 objects inside the room box
+                    clampObjectToRoom(o);
+                    o.updateMatrixWorld(true);
+                    var pos = new THREE.Vector3(), quat = new THREE.Quaternion(), scale = new THREE.Vector3();
+                    o.matrixWorld.decompose(pos, quat, scale);
+                    console.log('📍 OBJECT MOVED — name: "' + o.name + '", position: { x: ' + o.position.x.toFixed(4) + ', y: ' + o.position.y.toFixed(4) + ', z: ' + o.position.z.toFixed(4) + ' }, rotation: { x: ' + o.rotation.x.toFixed(4) + ', y: ' + o.rotation.y.toFixed(4) + ', z: ' + o.rotation.z.toFixed(4) + ' }, scale: { x: ' + o.scale.x.toFixed(4) + ', y: ' + o.scale.y.toFixed(4) + ', z: ' + o.scale.z.toFixed(4) + ' }');
+                }
+            });
+            // Also clamp on every change (while dragging)
+            transformControl.addEventListener('change', function () {
+                if (transformControl.object && transformControl.dragging) {
+                    clampObjectToRoom(transformControl.object);
+                }
+            });
+            scene.add(transformControl);
+
+            // Key events for TransformControls
+            window.addEventListener('keydown', function (event) {
+                switch (event.key) {
+                    case 't': // Translate
+                        transformControl.setMode('translate');
+                        break;
+                    case 'r': // Rotate
+                        transformControl.setMode('rotate');
+                        break;
+                    case 'Delete': // Delete
+                    case 'Backspace':
+                        if (selectedObject) deleteSelectedObject();
+                        break;
+                }
+            });
+
+            // Raycasting for selection
+            const canvas = document.getElementById('three-canvas');
+            canvas.addEventListener('click', onCanvasClick);
+        }
+
+        function setupDecorControls() {
+            const panel = document.getElementById('decor-panel');
+            const toggleBtn = document.getElementById('toggle-decor-panel');
+            const closeBtn = document.getElementById('close-decor');
+
+            if (toggleBtn) {
+                toggleBtn.addEventListener('click', () => {
+                    panel.classList.remove('hidden');
+                });
+            }
+
+            if (closeBtn) {
+                closeBtn.addEventListener('click', () => {
+                    panel.classList.add('hidden');
+                });
+            }
+
+            // Toggle Logic Helper
+            const setupToggle = (id, infoName) => {
+                const el = document.getElementById(id);
+                if (!el) return;
+
+                el.addEventListener('change', (e) => {
+                    const isVisible = e.target.checked;
+                    scene.traverse(obj => {
+                        if (obj.userData.decorType === infoName) {
+                            obj.visible = isVisible;
+                        }
+                    });
+                });
+            };
+
+            setupToggle('toggle-curtains', 'curtains');
+            setupToggle('toggle-mirror', 'mirror');
+            setupToggle('toggle-centerpieces', 'centerpieces');
+            setupToggle('toggle-plates', 'plates');
+            setupToggle('toggle-sideboard', 'sideboard');
+            setupToggle('toggle-kitchen', 'kitchen');
+
+            // Setup Advanced Customization
+            setupCustomization();
+        }
+
+        function setupCustomization() {
+            // 1. Wall Decor Selector
+            const decorSelect = document.getElementById('wall-decor-style');
+            if (decorSelect) {
+                decorSelect.addEventListener('change', (e) => {
+                    updateWallDecor(e.target.value);
+                });
+            }
+
+            // 2. Color Pickers
+            const bindColor = (id, matName) => {
+                const picker = document.getElementById(id);
+                if (!picker) return;
+                picker.addEventListener('input', (e) => {
+                    if (furnitureMaterials[matName]) {
+                        furnitureMaterials[matName].color.set(e.target.value);
+                    }
+                });
+            };
+
+            bindColor('color-wood', 'wood');
+            bindColor('color-fabric', 'fabric');
+            bindColor('color-accent', 'metal');
+
+            const bindKitchenColor = (id, key) => {
+                const picker = document.getElementById(id);
+                if (!picker) return;
+                picker.addEventListener('input', (e) => {
+                    if (kitchenMaterials[key]) kitchenMaterials[key].color.set(e.target.value);
+                });
+            };
+            bindKitchenColor('color-kitchen-cabinet', 'cabinet');
+            bindKitchenColor('color-kitchen-counter', 'counter');
+            bindKitchenColor('color-kitchen-backsplash', 'backsplash');
+        }
+
+        function updateWallDecor(type) {
+            // Find existing wall decor group
+            let decorGroup = scene.getObjectByName("WallDecorGroup");
+
+            // Remove previous items
+            if (decorGroup) {
+                // Clear children
+                while (decorGroup.children.length > 0) {
+                    decorGroup.remove(decorGroup.children[0]);
+                }
+            } else {
+                // Create new if missing
+                decorGroup = new THREE.Group();
+                decorGroup.name = "WallDecorGroup";
+                decorGroup.userData.decorType = 'plates'; // Re-use this ID for toggle consistency or update it
+                // Note: The toggle ID is 'plates', so let's keep that for visibility
+                // But we are changing the CONTENT of 'plates' basically.
+                scene.add(decorGroup);
+            }
+
+            // Build based on type
+            const matFrame = furnitureMaterials.accent; // Gold/Metal
+            const matArt = new THREE.MeshStandardMaterial({ color: 0x334455, roughness: 0.8 });
+
+            if (type === 'plates') {
+                const plateGeo = new THREE.CylinderGeometry(0.15, 0.1, 0.02, 32);
+                plateGeo.rotateX(Math.PI / 2);
+
+                const p1 = new THREE.Mesh(plateGeo, new THREE.MeshStandardMaterial({ color: 0x336699 }));
+                p1.position.set(2.45, 1.8, 0); // Wall Right
+                p1.rotation.y = -Math.PI / 2;
+                decorGroup.add(p1);
+
+                const p2 = new THREE.Mesh(plateGeo, new THREE.MeshStandardMaterial({ color: 0x339966 }));
+                p2.position.set(2.45, 1.8, 0.5);
+                p2.rotation.y = -Math.PI / 2;
+                decorGroup.add(p2);
+            }
+            else if (type === 'art') {
+                // Large Abstract Canvas
+                const canvas = new THREE.Mesh(new THREE.BoxGeometry(0.05, 1.2, 0.9), matArt);
+                canvas.position.set(2.45, 1.6, 0);
+                decorGroup.add(canvas);
+
+                // Frame
+                const frame = new THREE.Mesh(new THREE.BoxGeometry(0.06, 1.22, 0.92), matFrame);
+                frame.position.set(2.45, 1.6, 0);
+                decorGroup.add(frame);
+            }
+            else if (type === 'clock') {
+                // Minimalist Clock
+                const clockFace = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 0.02, 32), new THREE.MeshStandardMaterial({ color: 0xeeeeee }));
+                clockFace.rotateZ(Math.PI / 2);
+                clockFace.position.set(2.45, 1.8, 0);
+                clockFace.rotation.y = -Math.PI / 2;
+                decorGroup.add(clockFace);
+
+                // Hands
+                const hand1 = new THREE.Mesh(new THREE.BoxGeometry(0.01, 0.2, 0.01), matFrame);
+                hand1.position.set(2.43, 1.8, 0);
+                decorGroup.add(hand1);
+                const hand2 = new THREE.Mesh(new THREE.BoxGeometry(0.01, 0.15, 0.01), matFrame);
+                hand2.position.set(2.43, 1.8, 0);
+                hand2.rotation.x = Math.PI / 2;
+                decorGroup.add(hand2);
+            }
+            else if (type === 'shelves') {
+                // Hexagon Shelves
+                const createHex = (y, z) => {
+                    const hex = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.25, 0.1, 6), furnitureMaterials.wood);
+                    hex.rotateX(Math.PI / 2);
+                    hex.position.set(2.45, y, z);
+                    hex.rotation.y = -Math.PI / 2;
+                    decorGroup.add(hex);
+                };
+                createHex(1.8, 0);
+                createHex(1.5, -0.3);
+                createHex(1.5, 0.3);
+            }
+
+            // Ensure visibility matches toggle state
+            const toggle = document.getElementById('toggle-plates');
+            if (toggle) decorGroup.visible = toggle.checked;
+
+            // Re-render
+            renderer.render(scene, camera);
+        }
+
+        // Load a realistic 3D model (GLB/GLTF) and add to scene. Put .glb files in object/models/
+        function loadRealisticModel(url, options) {
+            if (!gltfLoader) return;
+            const parent = options.parent || scene;
+            gltfLoader.load(url, (gltf) => {
+                const model = gltf.scene;
+                model.name = options.name || 'Model';
+                model.userData.isFurniture = true;
+                if (options.position) {
+                    model.position.set(options.position.x || 0, options.position.y || 0, options.position.z || 0);
+                }
+                if (options.scale != null) model.scale.setScalar(options.scale);
+                if (options.rotationY != null) model.rotation.y = options.rotationY;
+                model.traverse((child) => { if (child.isMesh) child.castShadow = true; child.receiveShadow = true; });
+                parent.add(model);
+                console.log('✅ Loaded model:', url);
+            }, undefined, (err) => console.warn('Model not found or failed:', url, err));
+        }
+
+        const TILEABLE_SURFACES = ['floor', 'wall-front', 'wall-back', 'wall-left', 'wall-right', 'ceiling'];
+
+        // Default tiles on page load (match by name/ID). Set to currently applied tiles as default.
+        const DEFAULT_TILES = {
+            floor: { name: '1hvr78eao8bkfkgtd1rbc1efi18' },
+            'wall-front': { name: '1hvr78eao12vd1p3m1ebb1bpv' },
+            'wall-back': { name: '1hvr78eao1g259qmlkp1ueo8i81e' },
+            'wall-left': { name: '1hvr78eaopbv1fel100n1ef710i10' },
+            'wall-right': { name: '1hvr78eaokplu00thqqoja1416' },
+            ceiling: { name: '1hvr78eaokplu00thqqoja1416' }
+        };
+
+        function getSurfaceFromHit(object) {
+            let obj = object;
+            while (obj) {
+                if (obj.userData && obj.userData.surface && TILEABLE_SURFACES.indexOf(obj.userData.surface) !== -1)
+                    return obj.userData.surface;
+                obj = obj.parent;
+            }
+            return null;
+        }
+
+        function selectSurfaceForTiles(surface, openDropdown) {
+            if (openDropdown === undefined) openDropdown = true;
+            activeSurfaces[surface] = true;
+            const btn = document.querySelector('.surface-toggle[data-surface="' + surface + '"]');
+            if (btn) {
+                document.querySelectorAll('.surface-toggle').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+            }
+            createTiles();
+            const dropdownEl = document.getElementById('tile-dropdown-' + surface);
+            if (dropdownEl) {
+                dropdownEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                if (openDropdown) {
+                    document.querySelectorAll('.tile-dropdown').forEach(d => {
+                        d.classList.remove('open');
+                        d.querySelector('.tile-dropdown-trigger')?.setAttribute('aria-expanded', 'false');
+                    });
+                    dropdownEl.classList.add('open');
+                    dropdownEl.querySelector('.tile-dropdown-trigger')?.setAttribute('aria-expanded', 'true');
+                }
+            }
+            if (openDropdown) showSurfaceSelectedHint(surface);
+        }
+
+        function showSurfaceSelectedHint(surface) {
+            const names = { floor: 'Floor', 'wall-front': 'Front Wall', 'wall-back': 'Back Wall', 'wall-left': 'Left Wall', 'wall-right': 'Right Wall', ceiling: 'Ceiling' };
+            let el = document.getElementById('surface-selected-hint');
+            if (!el) {
+                el = document.createElement('div');
+                el.id = 'surface-selected-hint';
+                el.style.cssText = 'position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:rgba(102,126,234,0.95);color:#fff;padding:10px 20px;border-radius:8px;font-size:14px;font-weight:600;z-index:999;pointer-events:none;transition:opacity 0.3s;';
+                document.body.appendChild(el);
+            }
+            el.textContent = 'Selected: ' + (names[surface] || surface) + ' — choose tile from dropdown';
+            el.style.opacity = '1';
+            clearTimeout(el._hide);
+            el._hide = setTimeout(function () { el.style.opacity = '0'; }, 2500);
+        }
+
+        function onCanvasClick(event) {
+            if (transformControl.dragging) return;
+            const rect = renderer.domElement.getBoundingClientRect();
+            mouse.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+            mouse.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
+            raycaster.setFromCamera(mouse, camera);
+            const intersects = raycaster.intersectObjects(scene.children, true);
+            // No click-to-select for surfaces — use panel checkboxes only (so move/transform is not interrupted)
+            let pickedObject = null;
+            for (let i = 0; i < intersects.length; i++) {
+                const hit = intersects[i].object;
+                let obj = hit;
+                while (obj) {
+                    if (obj.userData && obj.userData.isFurniture) {
+                        if (kitchenGroup && kitchenGroup.children.indexOf(obj) !== -1) {
+                            pickedObject = obj;
+                        } else {
+                            var root = hit;
+                            while (root && root.parent && root.parent !== scene) {
+                                if (root.parent === kitchenGroup) break;
+                                root = root.parent;
+                            }
+                            pickedObject = (root && root.parent === kitchenGroup) ? root : (hit.isMesh ? hit : obj);
+                        }
+                        break;
+                    }
+                    obj = obj.parent;
+                }
+                if (pickedObject) break;
+            }
+            if (pickedObject) selectObject(pickedObject);
+            else deselectObject();
+        }
+
+        function selectObject(object) {
+            selectedObject = object;
+            transformControl.attach(object);
+            showSelectionUI(true);
+        }
+
+        function deselectObject() {
+            selectedObject = null;
+            transformControl.detach();
+            showSelectionUI(false);
+        }
+
+        function deleteSelectedObject() {
+            if (selectedObject) {
+                scene.remove(selectedObject);
+                deselectObject();
+            }
+        }
+
+        // Add Selection UI
+        function showSelectionUI(show) {
+            let panel = document.getElementById('selection-panel');
+            if (!panel) {
+                panel = document.createElement('div');
+                panel.id = 'selection-panel';
+                panel.style.cssText = 'position: absolute; bottom: 80px; left: 50%; transform: translateX(-50%); background: white; padding: 10px 20px; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.15); display: none; gap: 10px; z-index: 1000;';
+
+                panel.innerHTML = `
+                    <button onclick="window.transformControl.setMode('translate')" style="padding: 6px 12px; border: 1px solid #ccc; border-radius: 4px; background: #f9f9f9; cursor: pointer;">Move (T)</button>
+                    <button onclick="window.transformControl.setMode('rotate')" style="padding: 6px 12px; border: 1px solid #ccc; border-radius: 4px; background: #f9f9f9; cursor: pointer;">Rotate (R)</button>
+                    <button onclick="window.deleteSelectedObject()" style="padding: 6px 12px; border: 1px solid #ffcccc; border-radius: 4px; background: #fff0f0; color: #d00; cursor: pointer;">Delete (Del)</button>
+                `;
+                document.body.appendChild(panel);
+
+                // Expose function globally for button onclick
+                window.transformControl = transformControl;
+                window.deleteSelectedObject = deleteSelectedObject;
+            }
+            panel.style.display = show ? 'flex' : 'none';
+        }
+
+
+        // Tile configurations - will be populated dynamically from server
+        let tileTypes = {};
+        let currentTileType = null;
+        let currentFloorTileType = null; // Separate tile type for floor
+        let currentWallTileType = null; // Separate tile type for walls
+        // Individual tile types for each wall
+        let currentWallFrontTileType = null;
+        let currentWallBackTileType = null;
+        let currentWallLeftTileType = null;
+        let currentWallRightTileType = null;
+        let currentCeilingTileType = null;
+        let currentTableTopTileType = null;
+        let currentChairsTileType = null;
+        let availableTiles = []; // Store loaded tile information
+        let customTile = null; // { path: objectURL, name: 'My Custom Tile' } when user uploads
+        let tileSize = 0.6; // 60cm in meters
+        let groutWidth = 0; // 0mm - seamless tiles by default (no grout lines)
+        let groutColor = 0xcccccc; // Light gray grout
+        let brightness = 1.0;
+
+        // Room dimensions (10x10 units, centered at 0,0,0)
+        let roomLength = 20; // units
+        let roomWidth = 20; // units
+        let roomHeight = 8; // meters
+
+        // View mode
+        let viewMode = 'outside'; // 'outside' or 'inside'
+
+        // Active surfaces - track which surfaces have tiles (tick in panel to select)
+        let activeSurfaces = {
+            floor: true,
+            'wall-front': false,
+            'wall-back': false,
+            'wall-left': false,
+            'wall-right': false,
+            'ceiling': false,
+            'kitchenCounter': false,
+            'backsplash': false,
+            'tableTop': false,
+            'chairs': false
+        };
+
+        // Tile groups for each surface
+        let surfaceTileGroups = {};
+
+        // Room objects
+        let roomGroup, roomWalls = {};
+        let kitchenGroup = null;
+        let currentKitchenModel = 'default';
+        let fanGroup = null;
+
+        // Load available tiles from server
+        async function loadAvailableTiles() {
+            try {
+                const response = await fetch('../api/get_tiles.php');
+                const data = await response.json();
+
+                availableTiles = data.tiles;
+                console.log(`📦 Loaded ${data.count} tile images`);
+
+                // Generate tileTypes configuration from loaded tiles
+                availableTiles.forEach((tile, index) => {
+                    const tileId = tile.filename.replace(/\.(jpg|jpeg|png|gif|webp)$/i, '').toLowerCase().replace(/[^a-z0-9]/g, '-');
+
+                    // Calculate tile size based on aspect ratio
+                    let sizeX, sizeY;
+                    if (tile.isSquare) {
+                        // Square tiles - use standard size
+                        sizeX = 0.6; // 60cm
+                        sizeY = 0.6; // 60cm
+                    } else {
+                        // Rectangular tiles - maintain aspect ratio
+                        if (tile.aspectRatio > 1) {
+                            // Wider than tall
+                            sizeX = 1.2; // 120cm
+                            sizeY = 1.2 / tile.aspectRatio;
+                        } else {
+                            // Taller than wide
+                            sizeY = 1.2; // 120cm
+                            sizeX = 1.2 * tile.aspectRatio;
+                        }
+                    }
+
+                    tileTypes[tileId] = {
+                        texture: tile.path,
+                        color: 0xe8d5c4,
+                        roughness: 0.3,
+                        metalness: 0.1,
+                        sizeX: sizeX,
+                        sizeY: sizeY,
+                        preserveAspect: true,
+                        name: tile.name,
+                        imageWidth: tile.width,
+                        imageHeight: tile.height
+                    };
+
+                    // Set first tile as default
+                    if (index === 0) {
+                        currentTileType = tileId;
+                    }
+                });
+
+                // Populate tile dropdowns (one per surface)
+                populateTileDropdowns();
+
+            } catch (error) {
+                console.error('Error loading tiles:', error);
+                availableTiles = [];
+                const wrap = document.getElementById('tile-dropdown-floor');
+                if (wrap) {
+                    const lbl = wrap.querySelector('.tile-dropdown-label');
+                    if (lbl) lbl.textContent = 'Error loading tiles. Check tiles folder.';
+                }
+            }
+        }
+
+        // Custom tile upload: add to tileTypes and refresh all dropdowns
+        const customTileInput = document.getElementById('custom-tile-upload');
+        if (customTileInput) {
+            customTileInput.addEventListener('change', function (e) {
+                const file = e.target.files && e.target.files[0];
+                if (!file || !file.type.match(/^image\/(jpeg|png|webp|gif)$/i)) {
+                    if (customTile) { URL.revokeObjectURL(customTile.path); customTile = null; }
+                    document.getElementById('custom-tile-preview-wrap').style.display = 'none';
+                    populateTileDropdowns();
+                    return;
+                }
+                if (customTile) URL.revokeObjectURL(customTile.path);
+                const path = URL.createObjectURL(file);
+                customTile = { path: path, name: 'My Custom Tile' };
+                tileTypes['custom'] = {
+                    texture: path,
+                    color: 0xe8d5c4,
+                    roughness: 0.3,
+                    metalness: 0.1,
+                    sizeX: 0.6,
+                    sizeY: 0.6,
+                    preserveAspect: true,
+                    name: customTile.name,
+                    imageWidth: 512,
+                    imageHeight: 512
+                };
+                document.getElementById('custom-tile-preview-wrap').style.display = 'block';
+                document.getElementById('custom-tile-preview').style.backgroundImage = "url('" + path + "')";
+                populateTileDropdowns();
+            });
+        }
+
+        // Close all tile dropdown panels when clicking outside
+        document.addEventListener('click', function (e) {
+            if (e.target.closest('.tile-dropdown')) return;
+            document.querySelectorAll('.tile-dropdown.open').forEach(d => d.classList.remove('open'));
+        });
+
+        // Populate image dropdown for each surface; select by picture
+        function populateTileDropdowns() {
+            const surfaces = ['floor', 'wall-front', 'wall-back', 'wall-left', 'wall-right', 'ceiling', 'kitchenCounter', 'backsplash'];
+
+            function applyTileForSurface(surfaceType, tileId) {
+                if (surfaceType === 'floor') { currentFloorTileType = tileId; createTiles(); }
+                else if (surfaceType === 'wall-front') { currentWallFrontTileType = tileId; createTiles(); }
+                else if (surfaceType === 'wall-back') { currentWallBackTileType = tileId; createTiles(); }
+                else if (surfaceType === 'wall-left') { currentWallLeftTileType = tileId; createTiles(); }
+                else if (surfaceType === 'wall-right') { currentWallRightTileType = tileId; createTiles(); }
+                else if (surfaceType === 'ceiling') { currentCeilingTileType = tileId; createTiles(); }
+                else if (surfaceType === 'kitchenCounter' || surfaceType === 'backsplash') applyKitchenSurfaceTexture(surfaceType, tileId);
+            }
+
+            surfaces.forEach(surfaceType => {
+                const dropdown = document.getElementById('tile-dropdown-' + surfaceType);
+                if (!dropdown) return;
+
+                const trigger = dropdown.querySelector('.tile-dropdown-trigger');
+                const preview = dropdown.querySelector('.tile-dropdown-preview');
+                const label = dropdown.querySelector('.tile-dropdown-label');
+                const panel = dropdown.querySelector('.tile-dropdown-panel');
+                if (!trigger || !preview || !label || !panel) return;
+
+                panel.innerHTML = '';
+                const tilesToShow = [];
+                if (customTile) {
+                    tilesToShow.push({ tileId: 'custom', path: customTile.path, name: customTile.name, isCustom: true });
+                }
+                availableTiles.forEach((tile) => {
+                    const tileId = tile.filename.replace(/\.(jpg|jpeg|png|gif|webp)$/i, '').toLowerCase().replace(/[^a-z0-9]/g, '-');
+                    tilesToShow.push({ tileId, path: tile.path, name: tile.name, isCustom: false });
+                });
+                if (tilesToShow.length === 0) {
+                    label.textContent = 'No tiles available. Upload a custom tile or add images in object/tiles.';
+                    return;
+                }
+
+                tilesToShow.forEach((tile, index) => {
+                    const tileId = tile.tileId;
+                    const item = document.createElement('div');
+                    item.className = 'tile-dropdown-item' + (index === 0 ? ' selected' : '');
+                    item.style.backgroundImage = "url('" + tile.path + "')";
+                    item.dataset.tileId = tileId;
+                    item.dataset.tileName = tile.name;
+                    item.title = tile.name;
+                    item.addEventListener('click', function (ev) {
+                        ev.stopPropagation();
+                        panel.querySelectorAll('.tile-dropdown-item').forEach(i => i.classList.remove('selected'));
+                        item.classList.add('selected');
+                        preview.style.backgroundImage = "url('" + tile.path + "')";
+                        preview.classList.remove('empty');
+                        label.textContent = tile.name;
+                        dropdown.classList.remove('open');
+                        trigger.setAttribute('aria-expanded', 'false');
+                        applyTileForSurface(surfaceType, tileId);
+                    });
+                    panel.appendChild(item);
+                });
+
+                // Default: first tile from tilesToShow, or from DEFAULT_TILES if set for this surface
+                const first = tilesToShow[0];
+                const firstTileId = first.tileId;
+                let tileIdToUse = firstTileId;
+                const def = DEFAULT_TILES[surfaceType];
+                if (def && (def.name || def.areaPerTile > 0)) {
+                    const match = tilesToShow.find(t => {
+                        const id = t.tileId;
+                        const cfg = tileTypes[id];
+                        if (!cfg) return false;
+                        const area = (cfg.sizeX || 0) * (cfg.sizeY || 0);
+                        if (def.name && (t.name || '').toLowerCase().trim() === (def.name || '').toLowerCase().trim()) return true;
+                        if (def.name && (id || '').indexOf((def.name || '').toLowerCase().replace(/[^a-z0-9]/g, '')) !== -1) return true;
+                        if (def.areaPerTile > 0 && Math.abs(area - def.areaPerTile) < 0.001) return true;
+                        return false;
+                    });
+                    if (match) {
+                        tileIdToUse = match.tileId;
+                        const idx = tilesToShow.indexOf(match);
+                        panel.querySelectorAll('.tile-dropdown-item').forEach((it, i) => { it.classList.toggle('selected', i === idx); });
+                        preview.style.backgroundImage = "url('" + match.path + "')";
+                        preview.classList.remove('empty');
+                        label.textContent = match.name;
+                    }
+                } else {
+                    preview.style.backgroundImage = "url('" + first.path + "')";
+                    preview.classList.remove('empty');
+                    label.textContent = first.name;
+                }
+                if (surfaceType === 'floor') currentFloorTileType = tileIdToUse;
+                else if (surfaceType === 'wall-front') currentWallFrontTileType = tileIdToUse;
+                else if (surfaceType === 'wall-back') currentWallBackTileType = tileIdToUse;
+                else if (surfaceType === 'wall-left') currentWallLeftTileType = tileIdToUse;
+                else if (surfaceType === 'wall-right') currentWallRightTileType = tileIdToUse;
+                else if (surfaceType === 'ceiling') currentCeilingTileType = tileIdToUse;
+                if (surfaceType === 'kitchenCounter' || surfaceType === 'backsplash') applyKitchenSurfaceTexture(surfaceType, tileIdToUse);
+
+                trigger.addEventListener('click', function (ev) {
+                    ev.stopPropagation();
+                    const isOpen = dropdown.classList.toggle('open');
+                    trigger.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+                    document.querySelectorAll('.tile-dropdown').forEach(d => {
+                        if (d !== dropdown) { d.classList.remove('open'); d.querySelector('.tile-dropdown-trigger')?.setAttribute('aria-expanded', 'false'); }
+                    });
+                });
+            });
+
+            if (typeof scene !== 'undefined') createTiles();
+            console.log(`✅ Tile image dropdowns populated with ${availableTiles.length} tiles`);
+        }
+
+        function applyKitchenSurfaceTexture(surfaceType, tileId) {
+            const tileConfig = tileTypes[tileId];
+            if (!tileConfig || !tileConfig.texture) return;
+            const mat = surfaceType === 'kitchenCounter' ? kitchenMaterials.counter : kitchenMaterials.backsplash;
+            if (!mat) return;
+            if (loadedTextures[tileConfig.texture]) {
+                mat.map = loadedTextures[tileConfig.texture];
+                mat.map.wrapS = mat.map.wrapT = THREE.RepeatWrapping;
+                mat.map.repeat.set(3, 3);
+                mat.needsUpdate = true;
+                return;
+            }
+            textureLoader.load(tileConfig.texture, function (tex) {
+                loadedTextures[tileConfig.texture] = tex;
+                tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+                tex.repeat.set(3, 3);
+                mat.map = tex;
+                mat.needsUpdate = true;
+            });
+        }
+
+        function init() {
+            // Create scene
+            scene = new THREE.Scene();
+            scene.background = new THREE.Color(0xf5f5f5); // Light gray background
+            // Remove fog for better visibility
+            // scene.fog = new THREE.Fog(0x1a1a2e, 10, 50);
+
+            // Create camera (human-eye POV: ~1.6m height, FOV 50, slight downward angle)
+            camera = new THREE.PerspectiveCamera(
+                50,
+                window.innerWidth / window.innerHeight,
+                0.1,
+                1000
+            );
+            cameraTarget.set(0, 2.0, -4);
+            cameraPosition.theta = Math.PI / 2;  // camera in front of room (positive Z)
+            cameraPosition.phi = 1.47;            // eye height ~1.6
+            cameraPosition.radius = 18;
+            updateCameraPosition();
+
+            // Create renderer
+            const canvas = document.getElementById('three-canvas');
+            renderer = new THREE.WebGLRenderer({
+                canvas,
+                antialias: true,
+                alpha: false,
+                preserveDrawingBuffer: true
+            });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(window.devicePixelRatio);
+            renderer.setClearColor(0xf5f5f5, 1.0);
+
+            // Enable Shadows
+            renderer.shadowMap.enabled = true;
+            renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+            renderer.toneMapping = THREE.ACESFilmicToneMapping;
+            renderer.toneMappingExposure = 1.0;
+            if (typeof THREE.SRGBColorSpace !== 'undefined') renderer.outputColorSpace = THREE.SRGBColorSpace;
+            else renderer.outputEncoding = THREE.sRGBEncoding;
+
+            // Setup Lighting
+            setupLighting();
+
+            // Create room with tiles
+            createRoom();
+
+            // Build kitchen from GLB assets only
+            buildFurniture();
+
+            createTiles();
+
+            // Ground plane removed - not needed without shadows
+
+            // Setup controls
+            setupControls();
+
+            // Setup TransformControls (Interaction)
+            setupInteraction();
+
+            // Start animation
+            animate();
+
+            // Hide loading screen
+            setTimeout(() => {
+                document.getElementById('loading').classList.add('hidden');
+            }, 500);
+        }
+
+        // --- Kitchen layouts: each option in "Select layout" can use different GLB assets ---
+        // Add new designs by adding GLB files in assets/ and a new entry in KITCHEN_LAYOUTS.
+        // When user changes dropdown, buildFurniture() loads the assets for that layout.
+        const KITCHEN_LAYOUTS = {
+            default: [
+                { url: 'assets/kitchen_design2.glb', name: 'kitchen_design2', type: 'glb', fixedPosition: { x: -49.5248, y: 0.0029, z: -0.4860 }, fixedRotation: { x: 0, y: 0, z: 0 }, fixedScale: { x: 0.9, y: 0.25, z: 0.8 } }
+            ],
+            premium: [
+                { url: 'assets/kitchen_design2.glb', name: 'kitchen_design2', type: 'glb', fixedPosition: { x: -49.5248, y: 0.0029, z: -0.4860 }, fixedRotation: { x: 0, y: 0, z: 0 }, fixedScale: { x: 0.9, y: 0.25, z: 0.8 } }
+            ],
+            'modern-l': [
+                { url: 'assets/kitchen_design2.glb', name: 'kitchen_design2', type: 'glb', fixedPosition: { x: -49.5248, y: 0.0029, z: -0.4860 }, fixedRotation: { x: 0, y: 0, z: 0 }, fixedScale: { x: 0.9, y: 0.25, z: 0.8 } }
+            ],
+            compact: [
+                { url: 'assets/kitchen_design2.glb', name: 'kitchen_design2', type: 'glb', fixedPosition: { x: -49.5248, y: 0.0029, z: -0.4860 }, fixedRotation: { x: 0, y: 0, z: 0 }, fixedScale: { x: 0.9, y: 0.25, z: 0.8 } }
+            ]
+        };
+        const LAYOUT_GAP = 0.15; // gap between models
+
+        function applyPBRTweak(mat) {
+            if (!mat) return;
+            if (mat.roughness !== undefined) mat.roughness = Math.min(0.85, (mat.roughness || 0.5) * 1.1);
+            if (mat.metalness !== undefined) mat.metalness = Math.max(0, (mat.metalness || 0) * 0.85);
+        }
+
+        function buildFurniture() {
+            animatingObjects = [];
+            if (typeof THREE.GLTFLoader === 'undefined') return;
+            if (!gltfLoader) gltfLoader = new THREE.GLTFLoader();
+
+            if (kitchenGroup) {
+                scene.remove(kitchenGroup);
+                kitchenGroup = null;
+            }
+            kitchenGroup = new THREE.Group();
+            kitchenGroup.name = 'Kitchen';
+            kitchenGroup.userData.isFurniture = true;
+            kitchenGroup.position.set(0, 0, 0);
+            scene.add(kitchenGroup);
+
+            const backWallZ = -roomWidth / 2;   // z = -5
+            const backWallLeftX = -roomLength / 2;  // x = -5
+            const backWallRightX = roomLength / 2;   // x = 5
+            const rightWallX = roomLength / 2;      // x = 5
+            const rightWallBottomZ = -roomWidth / 2; // z = -5
+            const rightWallTopZ = roomWidth / 2;     // z = 5
+
+            const assets = KITCHEN_LAYOUTS[currentKitchenModel] || KITCHEN_LAYOUTS.default;
+            let backWallCursorX = backWallLeftX;
+            let rightWallCursorZ = rightWallBottomZ;
+            let useBackWall = true;
+            const bbox = new THREE.Box3();
+            const bboxSize = new THREE.Vector3();
+
+            function placeNext(index) {
+                if (index >= assets.length) return;
+                const cfg = assets[index];
+                gltfLoader.load(cfg.url, (gltf) => {
+                    const model = gltf.scene;
+                    model.name = cfg.name;
+                    model.userData.isFurniture = true;
+                    model.traverse((child) => {
+                        if (child.isMesh) {
+                            child.castShadow = true;
+                            child.receiveShadow = true;
+                            if (child.material) {
+                                const m = child.material;
+                                if (Array.isArray(m)) m.forEach(mat => applyPBRTweak(mat));
+                                else applyPBRTweak(m);
+                            }
+                        }
+                    });
+                    model.position.set(0, 0, 0);
+                    if (cfg.defaultScale != null) model.scale.setScalar(cfg.defaultScale);
+
+                    if (cfg.fixedPosition) {
+                        model.position.set(cfg.fixedPosition.x, cfg.fixedPosition.y, cfg.fixedPosition.z);
+                        if (cfg.fixedRotation) model.rotation.set(cfg.fixedRotation.x, cfg.fixedRotation.y, cfg.fixedRotation.z);
+                        if (cfg.fixedScale) model.scale.set(cfg.fixedScale.x, cfg.fixedScale.y, cfg.fixedScale.z);
+                        kitchenGroup.add(model);
+                        // (Fixed position log removed)
+                        placeNext(index + 1);
+                        return;
+                    }
+
+                    if (useBackWall) {
+                        model.rotation.y = 0;
+                        model.updateMatrixWorld(true);
+                        bbox.setFromObject(model);
+                        bbox.getSize(bboxSize);
+                        const widthAlongWall = bboxSize.x;
+                        const depth = bboxSize.z;
+                        const halfW = widthAlongWall / 2;
+                        const fitsBackWall = (backWallCursorX + widthAlongWall <= backWallRightX);
+                        if (!fitsBackWall) {
+                            useBackWall = false;
+                            model.rotation.y = -Math.PI / 2;
+                            model.updateMatrixWorld(true);
+                            bbox.setFromObject(model);
+                            bbox.getSize(bboxSize);
+                            const rwWidth = bboxSize.z;
+                            const rwDepth = bboxSize.x;
+                            const rwHalfW = rwWidth / 2;
+                            if (rightWallCursorZ + rwWidth <= rightWallTopZ) {
+                                model.position.x = rightWallX - rwDepth / 2;
+                                model.position.z = Math.max(rightWallBottomZ + rwHalfW, Math.min(rightWallTopZ - rwHalfW, rightWallCursorZ + rwHalfW));
+                                model.position.y = -bbox.min.y;
+                                rightWallCursorZ += rwWidth + LAYOUT_GAP;
+                                kitchenGroup.add(model);
+                            } else {
+                                model.position.x = rightWallX - rwDepth / 2;
+                                model.position.z = 0;
+                                model.position.y = -bbox.min.y;
+                                const scale = (rightWallTopZ - rightWallBottomZ) / rwWidth;
+                                model.scale.setScalar(Math.min(1, Math.max(0.3, scale)));
+                                kitchenGroup.add(model);
+                            }
+                        } else {
+                            model.position.x = Math.max(backWallLeftX + halfW, Math.min(backWallRightX - halfW, backWallCursorX + halfW));
+                            model.position.z = backWallZ + depth / 2;
+                            model.position.y = -bbox.min.y;
+                            backWallCursorX += widthAlongWall + LAYOUT_GAP;
+                            kitchenGroup.add(model);
+                        }
+                    } else {
+                        model.rotation.y = -Math.PI / 2;
+                        model.updateMatrixWorld(true);
+                        bbox.setFromObject(model);
+                        bbox.getSize(bboxSize);
+                        const rwWidth = bboxSize.z;
+                        const rwDepth = bboxSize.x;
+                        const rwHalfW = rwWidth / 2;
+                        if (rightWallCursorZ + rwWidth <= rightWallTopZ) {
+                            model.position.x = rightWallX - rwDepth / 2;
+                            model.position.z = Math.max(rightWallBottomZ + rwHalfW, Math.min(rightWallTopZ - rwHalfW, rightWallCursorZ + rwHalfW));
+                            model.position.y = -bbox.min.y;
+                            rightWallCursorZ += rwWidth + LAYOUT_GAP;
+                            kitchenGroup.add(model);
+                        } else {
+                            model.position.x = rightWallX - rwDepth / 2;
+                            model.position.z = 0;
+                            model.position.y = -bbox.min.y;
+                            const scale = (rightWallTopZ - rightWallBottomZ) / rwWidth;
+                            model.scale.setScalar(Math.min(1, Math.max(0.3, scale)));
+                            kitchenGroup.add(model);
+                        }
+                    }
+
+                    if (model.parent === kitchenGroup) {
+                        model.updateMatrixWorld(true);
+                        bbox.setFromObject(model);
+                        const margin = 0.02;
+                        const minX = -roomLength / 2 + margin, maxX = roomLength / 2 - margin;
+                        const minZ = -roomWidth / 2 + margin, maxZ = roomWidth / 2 - margin;
+                        const dx = bbox.max.x - bbox.min.x, dz = bbox.max.z - bbox.min.z;
+                        if (dx > 0 && dz > 0 && (bbox.min.x < minX || bbox.max.x > maxX || bbox.min.z < minZ || bbox.max.z > maxZ)) {
+                            const sx = (maxX - minX) / dx;
+                            const sz = (maxZ - minZ) / dz;
+                            const s = Math.min(model.scale.x, Math.max(0.25, sx, sz));
+                            model.scale.setScalar(s);
+                            model.position.x = Math.max(minX + dx * s / 2, Math.min(maxX - dx * s / 2, model.position.x));
+                            model.position.z = Math.max(minZ + dz * s / 2, Math.min(maxZ - dz * s / 2, model.position.z));
+                        }
+                        console.log('✅ Auto-layout:', cfg.name, model.position.toArray());
+                    } else console.warn('Skipped (no room):', cfg.name);
+                    placeNext(index + 1);
+                }, undefined, (err) => {
+                    console.warn('Failed to load:', cfg.url, err);
+                    placeNext(index + 1);
+                });
+            }
+
+            placeNext(0);
+        }
+
+        function setupLighting() {
+            // Soft ambient fill (low intensity for realism)
+            const ambient = new THREE.AmbientLight(0xfff5e6, 0.25);
+            scene.add(ambient);
+            sceneLightRefs.ambient = ambient;
+
+            // Sun / directional from window side (front wall z = +5) — main light source (height fixed at 4.5)
+            const sunLight = new THREE.DirectionalLight(0xfffaf0, 1.2);
+            sunLight.position.set(0, 4.5, 12);
+            sunLight.target.position.set(0, 0, -3);
+            scene.add(sunLight.target);
+            sunLight.castShadow = true;
+            sunLight.shadow.mapSize.width = 2048;
+            sunLight.shadow.mapSize.height = 2048;
+            sunLight.shadow.camera.near = 0.5;
+            sunLight.shadow.camera.far = 40;
+            sunLight.shadow.camera.left = -10;
+            sunLight.shadow.camera.right = 10;
+            sunLight.shadow.camera.top = 10;
+            sunLight.shadow.camera.bottom = -10;
+            sunLight.shadow.bias = -0.0001;
+            scene.add(sunLight);
+
+            // Under-cabinet style fill (subtle) — along back and right wall at cabinet height
+            const underCabinetPositions = [
+                { x: -2.5, y: 1.0, z: -4.7 },
+                { x: 0, y: 1.0, z: -4.7 },
+                { x: 2.5, y: 1.0, z: -4.7 },
+                { x: 4.6, y: 1.0, z: -2 },
+                { x: 4.6, y: 1.0, z: 0 }
+            ];
+            underCabinetPositions.forEach(pos => {
+                const under = new THREE.PointLight(0xffeedd, 0.15, 4, 1.5);
+                under.position.set(pos.x, pos.y, pos.z);
+                under.castShadow = false;
+                scene.add(under);
+            });
+        }
+
+        function createTiles() {
+            // Remove existing tile groups
+            Object.values(surfaceTileGroups).forEach(group => {
+                if (group) {
+                    scene.remove(group);
+                    group.children.forEach(child => {
+                        if (child.geometry) child.geometry.dispose();
+                        if (child.material) child.material.dispose();
+                    });
+                }
+            });
+            surfaceTileGroups = {};
+            tiles = [];
+
+            // Track tile counts per surface
+            const tileCounts = {
+                floor: 0,
+                'wall-front': 0,
+                'wall-back': 0,
+                'wall-left': 0,
+                'wall-right': 0,
+                ceiling: 0
+            };
+
+            // Create tiles for each active surface
+            if (activeSurfaces.floor) {
+                tileCounts.floor = createSurfaceTiles('floor');
+            }
+            if (activeSurfaces['wall-front']) {
+                tileCounts['wall-front'] = createSurfaceTiles('wall-front');
+            }
+            if (activeSurfaces['wall-back']) {
+                tileCounts['wall-back'] = createSurfaceTiles('wall-back');
+            }
+            if (activeSurfaces['wall-left']) {
+                tileCounts['wall-left'] = createSurfaceTiles('wall-left');
+            }
+            if (activeSurfaces['wall-right']) {
+                tileCounts['wall-right'] = createSurfaceTiles('wall-right');
+            }
+            if (activeSurfaces.ceiling) {
+                tileCounts.ceiling = createSurfaceTiles('ceiling');
+            }
+
+            // Update tile information display
+            updateTilesInfo(tileCounts);
+        }
+
+        function updateFurnitureMaterial(surfaceType) {
+            let tileId;
+            if (surfaceType === 'tableTop') tileId = currentTableTopTileType;
+            if (surfaceType === 'chairs') tileId = currentChairsTileType;
+            if (!tileId) return;
+
+            const tileConfig = tileTypes[tileId];
+            if (!tileConfig) return;
+
+            const applyTexture = (texture) => {
+                scene.traverse((obj) => {
+                    if (obj.isMesh && obj.userData.surface === surfaceType) {
+                        if (!obj.userData.originalMaterial) {
+                            obj.userData.originalMaterial = obj.material.clone();
+                        }
+
+                        const newMat = obj.userData.originalMaterial.clone();
+                        newMat.map = texture;
+                        // Adjust repeat for furniture? 
+                        // Simple 2x2 repeat for now to ensure visibility
+                        texture.wrapS = THREE.RepeatWrapping;
+                        texture.wrapT = THREE.RepeatWrapping;
+                        texture.repeat.set(2, 2);
+
+                        newMat.needsUpdate = true;
+                        obj.material = newMat;
+                    }
+                });
+            };
+
+            if (tileConfig.texture) {
+                if (!loadedTextures[tileConfig.texture]) {
+                    const tex = textureLoader.load(tileConfig.texture, (loadedTex) => {
+                        loadedTextures[tileConfig.texture] = loadedTex;
+                        applyTexture(loadedTex);
+                    });
+                } else {
+                    applyTexture(loadedTextures[tileConfig.texture]);
+                }
+            }
+        }
+
+        function createSurfaceTiles(surfaceType) {
+            const tileGroup = new THREE.Group();
+
+            // Select tile type based on specific surface
+            let selectedTileType;
+            if (surfaceType === 'floor') {
+                selectedTileType = currentFloorTileType;
+            } else if (surfaceType === 'wall-front') {
+                selectedTileType = currentWallFrontTileType;
+            } else if (surfaceType === 'wall-back') {
+                selectedTileType = currentWallBackTileType;
+            } else if (surfaceType === 'wall-left') {
+                selectedTileType = currentWallLeftTileType;
+            } else if (surfaceType === 'wall-right') {
+                selectedTileType = currentWallRightTileType;
+            } else if (surfaceType === 'ceiling') {
+                selectedTileType = currentCeilingTileType;
+            }
+
+            const tileConfig = tileTypes[selectedTileType];
+
+            if (!tileConfig) {
+                console.error(`Tile config not found for: ${selectedTileType} on ${surfaceType}`);
+                return 0;
+            }
+
+            const isFloor = surfaceType === 'floor';
+            const isCeiling = surfaceType === 'ceiling';
+
+            // Get actual tile dimensions (use specific tile size if available, otherwise global)
+            const actualTileSizeX = tileConfig.sizeX || tileSize;
+            const actualTileSizeY = tileConfig.sizeY || tileSize;
+
+            // Calculate dimensions based on surface type
+            let tilesX, tilesY, startX, startY, startZ;
+
+            // Helper to calculate tile count and centered start position
+            function calcTileLayout(wallSize, tileSizeVal) {
+                const count = Math.floor(wallSize / tileSizeVal);
+                const totalTileSize = count * tileSizeVal;
+                const gap = wallSize - totalTileSize;
+                const offset = gap / 2; // Center tiles on the wall
+                return { count, offset };
+            }
+
+            if (isFloor || isCeiling) {
+                const layoutX = calcTileLayout(roomLength, actualTileSizeX);
+                const layoutZ = calcTileLayout(roomWidth, actualTileSizeY);
+                tilesX = layoutX.count;
+                tilesY = layoutZ.count;
+                startX = -roomLength / 2 + layoutX.offset;
+                startZ = -roomWidth / 2 + layoutZ.offset;
+            } else {
+                switch (surfaceType) {
+                    case 'wall-front':
+                    case 'wall-back': {
+                        const layoutX = calcTileLayout(roomLength, actualTileSizeX);
+                        const layoutY = calcTileLayout(roomHeight, actualTileSizeY);
+                        tilesX = layoutX.count;
+                        tilesY = layoutY.count;
+                        startX = -roomLength / 2 + layoutX.offset;
+                        startY = layoutY.offset;
+                        break;
+                    }
+                    case 'wall-left':
+                    case 'wall-right': {
+                        const layoutX = calcTileLayout(roomWidth, actualTileSizeX);
+                        const layoutY = calcTileLayout(roomHeight, actualTileSizeY);
+                        tilesX = layoutX.count;
+                        tilesY = layoutY.count;
+                        startZ = -roomWidth / 2 + layoutX.offset;
+                        startY = layoutY.offset;
+                        break;
+                    }
+                }
+            }
+
+            // Load texture if available
+            const createTile = (i, j) => {
+                // Use PlaneGeometry with specific tile dimensions
+                const tileSizeX = groutWidth > 0 ? (actualTileSizeX - groutWidth) : actualTileSizeX;
+                const tileSizeY = groutWidth > 0 ? (actualTileSizeY - groutWidth) : actualTileSizeY;
+
+                let geometry = new THREE.PlaneGeometry(tileSizeX, tileSizeY);
+
+                // Create material
+                let material;
+
+                // Apply texture if available
+                if (tileConfig.texture) {
+                    if (!loadedTextures[tileConfig.texture]) {
+                        // Load texture
+                        const tex = textureLoader.load(tileConfig.texture, (loadedTex) => {
+                            // Once texture loads, calculate proper aspect ratio
+                            const imgAspect = loadedTex.image.width / loadedTex.image.height;
+                            const tileAspect = tileSizeX / tileSizeY;
+
+                            // Adjust texture repeat to maintain image proportions
+                            if (tileConfig.preserveAspect) {
+                                if (imgAspect > tileAspect) {
+                                    // Image is wider - fit to height
+                                    loadedTex.repeat.set(tileAspect / imgAspect, 1);
+                                } else {
+                                    // Image is taller - fit to width
+                                    loadedTex.repeat.set(1, imgAspect / tileAspect);
+                                }
+                                loadedTex.offset.set(
+                                    (1 - loadedTex.repeat.x) / 2,
+                                    (1 - loadedTex.repeat.y) / 2
+                                );
+                            }
+                            // Update all tiles using this texture
+                            tiles.forEach(t => {
+                                if (t.userData.tileType === currentTileType) {
+                                    t.material.needsUpdate = true;
+                                }
+                            });
+                        });
+                        tex.wrapS = THREE.ClampToEdgeWrapping;
+                        tex.wrapT = THREE.ClampToEdgeWrapping;
+                        if (!tileConfig.preserveAspect) {
+                            tex.repeat.set(1, 1);
+                        }
+                        loadedTextures[tileConfig.texture] = tex;
+                    }
+
+                    // Use MeshBasicMaterial - doesn't need lights, just shows texture
+                    // For walls, always use DoubleSide so tiles are visible from inside and outside
+                    material = new THREE.MeshBasicMaterial({
+                        map: loadedTextures[tileConfig.texture],
+                        side: (isFloor || isCeiling) ? THREE.FrontSide : THREE.DoubleSide,
+                        transparent: false,
+                        depthWrite: true,
+                        depthTest: true
+                    });
+                } else {
+                    // No texture, use color
+                    const colorVariation = Math.random() * 0.05 - 0.025;
+                    const color = new THREE.Color(tileConfig.color);
+                    color.offsetHSL(0, 0, colorVariation);
+
+                    material = new THREE.MeshBasicMaterial({
+                        color: color,
+                        side: (isFloor || isCeiling) ? THREE.FrontSide : THREE.DoubleSide,
+                        transparent: false,
+                        depthWrite: true,
+                        depthTest: true
+                    });
+                }
+
+                const tile = new THREE.Mesh(geometry, material);
+
+                // Position tiles based on surface type
+                if (isFloor) {
+                    // Floor tiles - rotate to face upward
+                    tile.rotation.x = -Math.PI / 2; // Face upward
+                    tile.position.x = startX + i * actualTileSizeX + actualTileSizeX / 2;
+                    tile.position.y = 0.02;
+                    tile.position.z = startZ + j * actualTileSizeY + actualTileSizeY / 2;
+                } else if (isCeiling) {
+                    // Ceiling tiles - at roomHeight, face downward (visible from inside)
+                    tile.rotation.x = Math.PI / 2; // Face downward
+                    tile.position.x = startX + i * actualTileSizeX + actualTileSizeX / 2;
+                    tile.position.y = roomHeight - 0.02; // Slightly below ceiling plane
+                    tile.position.z = startZ + j * actualTileSizeY + actualTileSizeY / 2;
+                } else {
+                    // Wall placement - INSIDE mode puts tiles on inner walls (gray surfaces visible from inside)
+
+                    if (viewMode === 'inside') {
+                        // INSIDE VIEW - Tiles SLIGHTLY inside from wall surface (visible from room center)
+                        switch (surfaceType) {
+                            case 'wall-front':
+                                tile.position.x = startX + i * actualTileSizeX + actualTileSizeX / 2;
+                                tile.position.y = startY + j * actualTileSizeY + actualTileSizeY / 2;
+                                tile.position.z = (roomWidth / 2) - 0.001; // Tiny offset inside (toward room center)
+                                tile.rotation.y = Math.PI; // Face inward (-Z direction)
+                                break;
+                            case 'wall-back':
+                                tile.position.x = startX + i * actualTileSizeX + actualTileSizeX / 2;
+                                tile.position.y = startY + j * actualTileSizeY + actualTileSizeY / 2;
+                                tile.position.z = (-roomWidth / 2) + 0.001; // Tiny offset inside
+                                tile.rotation.y = 0; // Face inward (+Z direction)
+                                break;
+                            case 'wall-left':
+                                tile.position.x = (-roomLength / 2) + 0.001; // Tiny offset inside
+                                tile.position.y = startY + j * actualTileSizeY + actualTileSizeY / 2;
+                                tile.position.z = startZ + i * actualTileSizeX + actualTileSizeX / 2;
+                                tile.rotation.y = -Math.PI / 2; // Face inward (+X direction)
+                                break;
+                            case 'wall-right':
+                                tile.position.x = (roomLength / 2) - 0.001; // Tiny offset inside
+                                tile.position.y = startY + j * actualTileSizeY + actualTileSizeY / 2;
+                                tile.position.z = startZ + i * actualTileSizeX + actualTileSizeX / 2;
+                                tile.rotation.y = Math.PI / 2; // Face inward (-X direction)
+                                break;
+                        }
+                    } else {
+                        // OUTSIDE VIEW - Tiles on outer wall surfaces
+                        switch (surfaceType) {
+                            case 'wall-front':
+                                tile.position.x = startX + i * actualTileSizeX + actualTileSizeX / 2;
+                                tile.position.y = startY + j * actualTileSizeY + actualTileSizeY / 2;
+                                tile.position.z = (roomWidth / 2) + 0.01;
+                                tile.rotation.y = 0;
+                                break;
+                            case 'wall-back':
+                                tile.position.x = startX + i * actualTileSizeX + actualTileSizeX / 2;
+                                tile.position.y = startY + j * actualTileSizeY + actualTileSizeY / 2;
+                                tile.position.z = (-roomWidth / 2) - 0.01;
+                                tile.rotation.y = Math.PI;
+                                break;
+                            case 'wall-left':
+                                tile.position.x = (-roomLength / 2) - 0.01;
+                                tile.position.y = startY + j * actualTileSizeY + actualTileSizeY / 2;
+                                tile.position.z = startZ + i * actualTileSizeX + actualTileSizeX / 2;
+                                tile.rotation.y = Math.PI / 2;
+                                break;
+                            case 'wall-right':
+                                tile.position.x = (roomLength / 2) + 0.01;
+                                tile.position.y = startY + j * actualTileSizeY + actualTileSizeY / 2;
+                                tile.position.z = startZ + i * actualTileSizeX + actualTileSizeX / 2;
+                                tile.rotation.y = -Math.PI / 2;
+                                break;
+                        }
+                    }
+                }
+
+                tile.castShadow = false;
+                tile.receiveShadow = true; // Enable shadow reception
+                tile.userData.tileType = currentTileType;
+                tile.userData.surface = surfaceType;
+                tile.visible = true; // Ensure tile is visible
+                tile.renderOrder = 1; // Render after walls
+
+                tileGroup.add(tile);
+                tiles.push(tile);
+
+                // (First-tile debug log removed to reduce console noise)
+            };
+
+            // Create grout base if grout width is set
+            if (groutWidth > 0) {
+                const groutMaterial = new THREE.MeshBasicMaterial({
+                    color: groutColor,
+                    side: (isFloor || isCeiling) ? THREE.FrontSide : THREE.DoubleSide
+                });
+
+                if (isFloor) {
+                    // Floor grout base
+                    const groutGeometry = new THREE.PlaneGeometry(
+                        tilesX * actualTileSizeX,
+                        tilesY * actualTileSizeY
+                    );
+                    const groutBase = new THREE.Mesh(groutGeometry, groutMaterial);
+                    groutBase.rotation.x = -Math.PI / 2;
+                    groutBase.position.x = startX + (tilesX * actualTileSizeX) / 2;
+                    groutBase.position.y = 0.01; // Slightly below tiles
+                    groutBase.position.z = startZ + (tilesY * actualTileSizeY) / 2;
+                    tileGroup.add(groutBase);
+                } else if (isCeiling) {
+                    // Ceiling grout base
+                    const groutGeometry = new THREE.PlaneGeometry(
+                        tilesX * actualTileSizeX,
+                        tilesY * actualTileSizeY
+                    );
+                    const groutBase = new THREE.Mesh(groutGeometry, groutMaterial);
+                    groutBase.rotation.x = Math.PI / 2;
+                    groutBase.position.x = startX + (tilesX * actualTileSizeX) / 2;
+                    groutBase.position.y = roomHeight - 0.01;
+                    groutBase.position.z = startZ + (tilesY * actualTileSizeY) / 2;
+                    tileGroup.add(groutBase);
+                } else {
+                    // Wall grout base - match tile positioning for inside/outside
+                    let groutGeometry, groutBase;
+
+                    groutGeometry = new THREE.PlaneGeometry(
+                        tilesX * actualTileSizeX,
+                        tilesY * actualTileSizeY
+                    );
+                    groutBase = new THREE.Mesh(groutGeometry, groutMaterial);
+
+                    if (viewMode === 'inside') {
+                        // INSIDE VIEW - Grout at wall surface (slightly behind tiles)
+                        switch (surfaceType) {
+                            case 'wall-front':
+                                groutBase.position.x = startX + (tilesX * actualTileSizeX) / 2;
+                                groutBase.position.y = startY + (tilesY * actualTileSizeY) / 2;
+                                groutBase.position.z = (roomWidth / 2) - 0.001; // Slightly behind tiles
+                                groutBase.rotation.y = Math.PI; // Face inward
+                                break;
+                            case 'wall-back':
+                                groutBase.position.x = startX + (tilesX * actualTileSizeX) / 2;
+                                groutBase.position.y = startY + (tilesY * actualTileSizeY) / 2;
+                                groutBase.position.z = (-roomWidth / 2) + 0.001;
+                                groutBase.rotation.y = 0; // Face inward
+                                break;
+                            case 'wall-left':
+                                groutBase.position.x = (-roomLength / 2) + 0.001;
+                                groutBase.position.y = startY + (tilesY * actualTileSizeY) / 2;
+                                groutBase.position.z = startZ + (tilesX * actualTileSizeX) / 2;
+                                groutBase.rotation.y = -Math.PI / 2; // Face inward
+                                break;
+                            case 'wall-right':
+                                groutBase.position.x = (roomLength / 2) - 0.001;
+                                groutBase.position.y = startY + (tilesY * actualTileSizeY) / 2;
+                                groutBase.position.z = startZ + (tilesX * actualTileSizeX) / 2;
+                                groutBase.rotation.y = Math.PI / 2; // Face inward
+                                break;
+                        }
+                    } else {
+                        // OUTSIDE VIEW - Grout on outer wall surfaces
+                        switch (surfaceType) {
+                            case 'wall-front':
+                                groutBase.position.x = startX + (tilesX * actualTileSizeX) / 2;
+                                groutBase.position.y = startY + (tilesY * actualTileSizeY) / 2;
+                                groutBase.position.z = (roomWidth / 2);
+                                groutBase.rotation.y = 0;
+                                break;
+                            case 'wall-back':
+                                groutBase.position.x = startX + (tilesX * actualTileSizeX) / 2;
+                                groutBase.position.y = startY + (tilesY * actualTileSizeY) / 2;
+                                groutBase.position.z = (-roomWidth / 2);
+                                groutBase.rotation.y = Math.PI;
+                                break;
+                            case 'wall-left':
+                                groutBase.position.x = (-roomLength / 2);
+                                groutBase.position.y = startY + (tilesY * actualTileSizeY) / 2;
+                                groutBase.position.z = startZ + (tilesX * actualTileSizeX) / 2;
+                                groutBase.rotation.y = Math.PI / 2;
+                                break;
+                            case 'wall-right':
+                                groutBase.position.x = (roomLength / 2);
+                                groutBase.position.y = startY + (tilesY * actualTileSizeY) / 2;
+                                groutBase.position.z = startZ + (tilesX * actualTileSizeX) / 2;
+                                groutBase.rotation.y = -Math.PI / 2;
+                                break;
+                        }
+                    }
+
+                    if (groutBase) {
+                        tileGroup.add(groutBase);
+                    }
+                }
+            }
+
+            // Create all tiles
+            for (let i = 0; i < tilesX; i++) {
+                for (let j = 0; j < tilesY; j++) {
+                    createTile(i, j);
+                }
+            }
+            const tileCount = tilesX * tilesY;
+
+            // Add the tile group to the scene
+            surfaceTileGroups[surfaceType] = tileGroup;
+            tileGroup.visible = true; // Ensure group is visible
+            scene.add(tileGroup);
+
+            // (Tile-count log removed to reduce console noise)
+
+            // Return the count of tiles created
+            return tileCount;
+        }
+
+        function updateTilesInfo(tileCounts) {
+            const tileConfig = tileTypes[currentTileType];
+            const actualTileSizeX = tileConfig.sizeX || tileSize;
+            const actualTileSizeY = tileConfig.sizeY || tileSize;
+
+            // Update tile size display with actual dimensions
+            const tileSizeXcm = Math.round(actualTileSizeX * 100);
+            const tileSizeYcm = Math.round(actualTileSizeY * 100);
+
+            if (tileSizeXcm === tileSizeYcm) {
+                document.getElementById('info-tile-size').textContent = `${tileSizeXcm}cm × ${tileSizeYcm}cm (Square)`;
+            } else {
+                document.getElementById('info-tile-size').textContent = `${tileSizeXcm}cm × ${tileSizeYcm}cm (Rectangle)`;
+            }
+
+            // Calculate area per tile
+            const areaPerTile = actualTileSizeX * actualTileSizeY;
+            document.getElementById('info-tile-area').textContent = `${areaPerTile.toFixed(3)}m²`;
+
+            // Show calculation details for floor
+            if (activeSurfaces.floor) {
+                const tilesAlongLength = Math.floor(roomLength / actualTileSizeX);
+                const tilesAlongWidth = Math.floor(roomWidth / actualTileSizeY);
+                const floorTileCount = tilesAlongLength * tilesAlongWidth;
+
+                document.getElementById('info-floor-tiles').innerHTML = `• Floor: <span style="color: #f093fb;">${floorTileCount} tiles</span> (${tilesAlongLength} × ${tilesAlongWidth})`;
+                document.getElementById('info-floor-tiles').style.display = 'block';
+            } else {
+                document.getElementById('info-floor-tiles').style.display = 'none';
+            }
+
+            // Update wall counts
+            if (activeSurfaces['wall-front']) {
+                const tilesAlongLength = Math.floor(roomLength / actualTileSizeX);
+                const tilesAlongHeight = Math.floor(roomHeight / actualTileSizeY);
+                const wallCount = tilesAlongLength * tilesAlongHeight;
+                document.getElementById('info-wall-front-tiles').innerHTML = `• Front Wall: <span style="color: #f093fb;">${wallCount} tiles</span> (${tilesAlongLength} × ${tilesAlongHeight})`;
+                document.getElementById('info-wall-front-tiles').style.display = 'block';
+            } else {
+                document.getElementById('info-wall-front-tiles').style.display = 'none';
+            }
+
+            if (activeSurfaces['wall-back']) {
+                const tilesAlongLength = Math.floor(roomLength / actualTileSizeX);
+                const tilesAlongHeight = Math.floor(roomHeight / actualTileSizeY);
+                const wallCount = tilesAlongLength * tilesAlongHeight;
+                document.getElementById('info-wall-back-tiles').innerHTML = `• Back Wall: <span style="color: #f093fb;">${wallCount} tiles</span> (${tilesAlongLength} × ${tilesAlongHeight})`;
+                document.getElementById('info-wall-back-tiles').style.display = 'block';
+            } else {
+                document.getElementById('info-wall-back-tiles').style.display = 'none';
+            }
+
+            if (activeSurfaces['wall-left']) {
+                const tilesAlongWidth = Math.floor(roomWidth / actualTileSizeX);
+                const tilesAlongHeight = Math.floor(roomHeight / actualTileSizeY);
+                const wallCount = tilesAlongWidth * tilesAlongHeight;
+                document.getElementById('info-wall-left-tiles').innerHTML = `• Left Wall: <span style="color: #f093fb;">${wallCount} tiles</span> (${tilesAlongWidth} × ${tilesAlongHeight})`;
+                document.getElementById('info-wall-left-tiles').style.display = 'block';
+            } else {
+                document.getElementById('info-wall-left-tiles').style.display = 'none';
+            }
+
+            if (activeSurfaces['wall-right']) {
+                const tilesAlongWidth = Math.floor(roomWidth / actualTileSizeX);
+                const tilesAlongHeight = Math.floor(roomHeight / actualTileSizeY);
+                const wallCount = tilesAlongWidth * tilesAlongHeight;
+                document.getElementById('info-wall-right-tiles').innerHTML = `• Right Wall: <span style="color: #f093fb;">${wallCount} tiles</span> (${tilesAlongWidth} × ${tilesAlongHeight})`;
+                document.getElementById('info-wall-right-tiles').style.display = 'block';
+            } else {
+                document.getElementById('info-wall-right-tiles').style.display = 'none';
+            }
+
+            if (activeSurfaces.ceiling) {
+                const tilesAlongLength = Math.floor(roomLength / actualTileSizeX);
+                const tilesAlongWidth = Math.floor(roomWidth / actualTileSizeY);
+                const ceilingCount = tilesAlongLength * tilesAlongWidth;
+                const el = document.getElementById('info-ceiling-tiles');
+                if (el) {
+                    el.innerHTML = `• Ceiling: <span style="color: #f093fb;">${ceilingCount} tiles</span> (${tilesAlongLength} × ${tilesAlongWidth})`;
+                    el.style.display = 'block';
+                }
+            } else {
+                const el = document.getElementById('info-ceiling-tiles');
+                if (el) el.style.display = 'none';
+            }
+
+            // Console: floor tile name and area (for you to copy and set as default)
+            const floorCfg = tileTypes[currentFloorTileType];
+            if (activeSurfaces.floor && floorCfg) {
+                const areaPerTileFloor = (floorCfg.sizeX || tileSize) * (floorCfg.sizeY || tileSize);
+                console.log('📍 Floor tile — name: "' + (floorCfg.name || currentFloorTileType) + '", areaPerTile: ' + areaPerTileFloor.toFixed(4) + 'm²');
+            }
+
+            // Calculate and display total
+            const totalTiles = (tileCounts.floor || 0) + (tileCounts['wall-front'] || 0) + (tileCounts['wall-back'] || 0) +
+                (tileCounts['wall-left'] || 0) + (tileCounts['wall-right'] || 0) + (tileCounts.ceiling || 0);
+            document.getElementById('info-total-tiles').textContent = totalTiles;
+
+            // Calculate total coverage area
+            const totalArea = totalTiles * areaPerTile;
+            document.getElementById('info-total-area').textContent = `${totalArea.toFixed(2)}m²`;
+        }
+
+        function createRoom() {
+            // Remove existing room
+            if (roomGroup) {
+                scene.remove(roomGroup);
+                Object.values(roomWalls).forEach(wall => {
+                    wall.geometry.dispose();
+                    wall.material.dispose();
+                });
+                roomWalls = {};
+            }
+
+            roomGroup = new THREE.Group();
+
+            const wallMaterial = new THREE.MeshStandardMaterial({
+                color: 0xd0d0d0, // Neutral gray walls (blends with tile edges)
+                roughness: 0.9,
+                side: THREE.DoubleSide
+            });
+
+            // Front wall
+            const frontWallGeometry = new THREE.PlaneGeometry(roomLength, roomHeight);
+            const frontWallMat = wallMaterial.clone();
+            frontWallMat.side = THREE.DoubleSide;
+            roomWalls.front = new THREE.Mesh(frontWallGeometry, frontWallMat);
+            roomWalls.front.position.z = roomWidth / 2;
+            roomWalls.front.position.y = roomHeight / 2;
+            roomWalls.front.receiveShadow = true;
+            roomWalls.front.userData.surface = 'wall-front';
+            roomWalls.front.userData.clickSelectSurface = true;
+            roomGroup.add(roomWalls.front);
+
+            // Back wall
+            const backWallGeometry = new THREE.PlaneGeometry(roomLength, roomHeight);
+            const backWallMat = wallMaterial.clone();
+            backWallMat.side = THREE.DoubleSide;
+            roomWalls.back = new THREE.Mesh(backWallGeometry, backWallMat);
+            roomWalls.back.position.z = -roomWidth / 2;
+            roomWalls.back.position.y = roomHeight / 2;
+            roomWalls.back.receiveShadow = true;
+            roomWalls.back.userData.surface = 'wall-back';
+            roomWalls.back.userData.clickSelectSurface = true;
+            roomGroup.add(roomWalls.back);
+
+            // Left wall
+            const leftWallGeometry = new THREE.PlaneGeometry(roomWidth, roomHeight);
+            const leftWallMat = wallMaterial.clone();
+            leftWallMat.side = THREE.DoubleSide;
+            roomWalls.left = new THREE.Mesh(leftWallGeometry, leftWallMat);
+            roomWalls.left.position.x = -roomLength / 2;
+            roomWalls.left.position.y = roomHeight / 2;
+            roomWalls.left.rotation.y = Math.PI / 2;
+            roomWalls.left.receiveShadow = true;
+            roomWalls.left.userData.surface = 'wall-left';
+            roomWalls.left.userData.clickSelectSurface = true;
+            roomGroup.add(roomWalls.left);
+
+            // Right wall
+            const rightWallGeometry = new THREE.PlaneGeometry(roomWidth, roomHeight);
+            const rightWallMat = wallMaterial.clone();
+            rightWallMat.side = THREE.DoubleSide;
+            roomWalls.right = new THREE.Mesh(rightWallGeometry, rightWallMat);
+            roomWalls.right.position.x = roomLength / 2;
+            roomWalls.right.position.y = roomHeight / 2;
+            roomWalls.right.rotation.y = -Math.PI / 2;
+            roomWalls.right.receiveShadow = true;
+            roomWalls.right.userData.surface = 'wall-right';
+            roomWalls.right.userData.clickSelectSurface = true;
+            roomGroup.add(roomWalls.right);
+
+            // Ceiling (proper room enclosure)
+            const ceilingGeometry = new THREE.PlaneGeometry(roomLength, roomWidth);
+            const ceilingMat = wallMaterial.clone();
+            ceilingMat.side = THREE.DoubleSide;
+            roomWalls.ceiling = new THREE.Mesh(ceilingGeometry, ceilingMat);
+            roomWalls.ceiling.rotation.x = Math.PI / 2;
+            roomWalls.ceiling.position.y = roomHeight;
+            roomWalls.ceiling.receiveShadow = true;
+            roomWalls.ceiling.userData.surface = 'ceiling';
+            roomWalls.ceiling.userData.clickSelectSurface = true;
+            roomGroup.add(roomWalls.ceiling);
+
+            // Window opening on front wall (light source side) — plane slightly in front of wall
+            const windowW = 2.5, windowH = 1.6;
+            const windowGeometry = new THREE.PlaneGeometry(windowW, windowH);
+            const windowMat = new THREE.MeshStandardMaterial({
+                color: 0xaaccff,
+                emissive: 0x334466,
+                emissiveIntensity: 0.15,
+                roughness: 0.1,
+                metalness: 0,
+                side: THREE.DoubleSide,
+                transparent: true,
+                opacity: 0.92
+            });
+            roomWalls.window = new THREE.Mesh(windowGeometry, windowMat);
+            roomWalls.window.position.set(0, roomHeight / 2 + 0.2, roomWidth / 2 + 0.01);
+            roomWalls.window.receiveShadow = true;
+            roomGroup.add(roomWalls.window);
+
+            // Floor base (only visible when no tiles on floor)
+            const floorGeometry = new THREE.PlaneGeometry(roomLength, roomWidth);
+            const floorMaterial = wallMaterial.clone();
+            floorMaterial.side = THREE.FrontSide; // Only visible from top
+            roomWalls.floor = new THREE.Mesh(floorGeometry, floorMaterial);
+            roomWalls.floor.rotation.x = -Math.PI / 2; // Face upward
+            roomWalls.floor.position.y = 0; // Floor at y = 0
+            roomWalls.floor.receiveShadow = true;
+            roomWalls.floor.userData.surface = 'floor';
+            roomWalls.floor.userData.clickSelectSurface = true;
+            roomGroup.add(roomWalls.floor);
+
+            scene.add(roomGroup);
+            syncRoomDimensionsToUI();
+            updateWallVisibility();
+            updateKitchenToRoomSize();
+        }
+
+        function syncRoomDimensionsToUI() {
+            const lenEl = document.getElementById('room-length');
+            const widEl = document.getElementById('room-width');
+            const hgtEl = document.getElementById('room-height');
+            if (lenEl) { lenEl.value = roomLength; }
+            if (widEl) { widEl.value = roomWidth; }
+            if (hgtEl) { hgtEl.value = roomHeight; }
+            const lenVal = document.getElementById('room-length-value');
+            const widVal = document.getElementById('room-width-value');
+            const hgtVal = document.getElementById('room-height-value');
+            if (lenVal) lenVal.textContent = roomLength + 'm';
+            if (widVal) widVal.textContent = roomWidth + 'm';
+            if (hgtVal) hgtVal.textContent = roomHeight + 'm';
+        }
+
+        function updateKitchenToRoomSize() {
+            if (kitchenGroup) {
+                kitchenGroup.position.set(0, 0, 0);
+                kitchenGroup.scale.set(1, 1, 1);
+            }
+        }
+
+        function updateWallVisibility() {
+            if (!roomWalls.front) {
+                console.log('Room walls not yet created');
+                return;
+            }
+
+            // (Wall visibility log removed)
+
+            // Floor visibility - show behind tiles to fill edge gaps
+            if (activeSurfaces.floor) {
+                roomWalls.floor.visible = true;
+                roomWalls.floor.material.transparent = false;
+                roomWalls.floor.material.opacity = 1.0;
+                roomWalls.floor.renderOrder = -1;
+            } else {
+                roomWalls.floor.visible = true;
+                roomWalls.floor.material.transparent = false;
+                roomWalls.floor.material.opacity = 1.0;
+                roomWalls.floor.renderOrder = 0;
+            }
+
+            // Wall visibility - hide wall plane if has tiles, keep visible otherwise
+            const wallConfig = [
+                { wall: roomWalls.front, surface: 'wall-front' },
+                { wall: roomWalls.back, surface: 'wall-back' },
+                { wall: roomWalls.left, surface: 'wall-left' },
+                { wall: roomWalls.right, surface: 'wall-right' }
+            ];
+
+            // Check if ANY walls have tiles
+            const anyWallHasTiles = activeSurfaces['wall-front'] || activeSurfaces['wall-back'] ||
+                activeSurfaces['wall-left'] || activeSurfaces['wall-right'];
+
+            // No ceiling to adjust
+
+            wallConfig.forEach(({ wall, surface }) => {
+                // Inside view: show all 4 walls so user sees full interior 360 (floor to ceiling)
+                if (viewMode === 'inside') {
+                    wall.visible = true;
+                    if (activeSurfaces[surface]) {
+                        wall.material.transparent = false;
+                        wall.material.opacity = 1.0;
+                    } else {
+                        wall.material.transparent = true;
+                        wall.material.opacity = 0.5;
+                    }
+                    wall.material.side = THREE.DoubleSide;
+                    wall.renderOrder = activeSurfaces[surface] ? -1 : 0;
+                    return;
+                }
+                // Outside view: hide front wall so we see into room
+                if (surface === 'wall-front') {
+                    wall.visible = false;
+                    return;
+                }
+                if (activeSurfaces[surface]) {
+                    wall.visible = true;
+                    wall.material.transparent = false;
+                    wall.material.opacity = 1.0;
+                    wall.material.side = THREE.DoubleSide;
+                    wall.renderOrder = -1;
+                } else {
+                    wall.visible = anyWallHasTiles;
+                    if (wall.visible) {
+                        wall.material.transparent = true;
+                        wall.material.opacity = 0.6;
+                        wall.material.side = THREE.DoubleSide;
+                        wall.renderOrder = 0;
+                    }
+                }
+            });
+        }
+
+        function updateCameraPosition() {
+            camera.position.x = cameraTarget.x + cameraPosition.radius * Math.sin(cameraPosition.phi) * Math.cos(cameraPosition.theta);
+            camera.position.y = cameraTarget.y + cameraPosition.radius * Math.cos(cameraPosition.phi);
+            camera.position.z = cameraTarget.z + cameraPosition.radius * Math.sin(cameraPosition.phi) * Math.sin(cameraPosition.theta);
+            camera.lookAt(cameraTarget);
+        }
+
+        function setupControls() {
+            const canvas = document.getElementById('three-canvas');
+
+            // OrbitControls
+            controls = new THREE.OrbitControls(camera, renderer.domElement);
+            controls.enableDamping = true;
+            controls.dampingFactor = 0.05;
+            controls.minPolarAngle = 0.3;
+            controls.maxPolarAngle = Math.PI / 2.05;
+            controls.minDistance = 2;
+            controls.maxDistance = 60;
+
+            // UI Controls
+
+            // Room dimension inputs
+            document.getElementById('room-length').addEventListener('input', (e) => {
+                const value = parseFloat(e.target.value);
+                document.getElementById('room-length-value').textContent = value + 'm';
+            });
+
+            document.getElementById('room-width').addEventListener('input', (e) => {
+                const value = parseFloat(e.target.value);
+                document.getElementById('room-width-value').textContent = value + 'm';
+            });
+
+            // The rest of the setupControls function uses addEventListener directly on canvas for custom controls
+            // Since we switched to standard OrbitControls + TransformControls, we can remove the manual mouse/touch listeners
+            // that were essentially implementing a custom orbit control.
+
+            // We'll keep the UI event listeners
+
+
+            document.getElementById('room-height').addEventListener('input', (e) => {
+                const value = parseFloat(e.target.value);
+                document.getElementById('room-height-value').textContent = value + 'm';
+            });
+
+            // Generate room button
+            const genBtn = document.getElementById('generate-room-btn');
+            if (genBtn) {
+                genBtn.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    const len = parseFloat(document.getElementById('room-length').value);
+                    const wid = parseFloat(document.getElementById('room-width').value);
+                    const hgt = parseFloat(document.getElementById('room-height').value);
+                    roomLength = Number.isFinite(len) ? Math.max(2, Math.min(15, len)) : roomLength;
+                    roomWidth = Number.isFinite(wid) ? Math.max(2, Math.min(15, wid)) : roomWidth;
+                    roomHeight = Number.isFinite(hgt) ? Math.max(2, Math.min(6, hgt)) : roomHeight;
+                    document.getElementById('room-length').value = roomLength;
+                    document.getElementById('room-width').value = roomWidth;
+                    document.getElementById('room-height').value = roomHeight;
+                    document.getElementById('room-length-value').textContent = roomLength + 'm';
+                    document.getElementById('room-width-value').textContent = roomWidth + 'm';
+                    document.getElementById('room-height-value').textContent = roomHeight + 'm';
+                    // Remove old furniture so kitchen/fan/decor rebuild correctly for new room size
+                    if (kitchenGroup) { scene.remove(kitchenGroup); kitchenGroup = null; }
+                    const dining = scene.getObjectByName('DiningSet'); if (dining) scene.remove(dining);
+                    const cg = scene.getObjectByName('Curtains'); if (cg) scene.remove(cg);
+                    const mg = scene.getObjectByName('Mirror'); if (mg) scene.remove(mg);
+                    const dg = scene.getObjectByName('Centerpieces'); if (dg) scene.remove(dg);
+                    const wdg = scene.getObjectByName('WallDecorGroup'); if (wdg) scene.remove(wdg);
+                    createRoom();
+                    buildFurniture();
+                    createTiles();
+                    updateKitchenToRoomSize();
+                });
+            }
+
+            // Kitchen model dropdown — change layout
+            const kitchenModelEl = document.getElementById('kitchen-model');
+            if (kitchenModelEl) {
+                kitchenModelEl.addEventListener('change', function () {
+                    currentKitchenModel = this.value;
+                    if (kitchenGroup) { scene.remove(kitchenGroup); kitchenGroup = null; }
+                    buildFurniture();
+                    updateKitchenToRoomSize();
+                });
+            }
+
+            // View Mode Toggle
+            document.querySelectorAll('.view-mode-toggle').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const view = btn.dataset.view;
+
+                    // Update active state
+                    document.querySelectorAll('.view-mode-toggle').forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+
+                    // Update view mode
+                    viewMode = view;
+                    // (View mode log removed)
+
+                    // Recreate tiles with correct positioning for inside/outside
+                    createTiles();
+
+                    // Adjust camera for inside/outside view
+                    if (viewMode === 'inside') {
+                        // Inside view — camera clearly inside room, see all walls floor to ceiling
+                        cameraPosition.radius = Math.min(roomLength, roomWidth) * 0.32;
+                        cameraPosition.phi = 1.2;
+                        cameraTarget.set(0, roomHeight * 0.5, 0);
+                    } else {
+                        // Outside view - camera outside the room
+                        const radius = Math.max(10, Math.max(roomLength, roomWidth) * 1.5);
+                        cameraPosition.radius = radius;
+                        cameraTarget.set(0, roomHeight / 3, 0);
+                    }
+
+                    updateCameraPosition();
+                    updateWallVisibility();
+                });
+            });
+
+            // Surface toggle buttons (tick to select) — sync to viewport pop-up checkboxes
+            document.querySelectorAll('.surface-toggle').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const surface = btn.dataset.surface;
+                    btn.classList.toggle('active');
+                    activeSurfaces[surface] = btn.classList.contains('active');
+                    const vpCb = document.getElementById('view-surface-' + surface);
+                    if (vpCb) vpCb.checked = activeSurfaces[surface];
+                    createTiles();
+                    updateWallVisibility();
+                    if (activeSurfaces[surface]) {
+                        const dropdownEl = document.getElementById('tile-dropdown-' + surface);
+                        if (dropdownEl) dropdownEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                    }
+                });
+            });
+
+            // Viewport surface panel: draggable + close button
+            (function () {
+                const panel = document.getElementById('viewport-surface-panel');
+                const handle = document.getElementById('viewport-surface-drag-handle');
+                const closeBtn = document.getElementById('viewport-surface-close');
+                const toggleBtn = document.getElementById('viewport-surface-toggle-btn');
+                const viewport = document.getElementById('viewport');
+                if (!panel || !handle || !viewport) return;
+
+                closeBtn.addEventListener('click', function () {
+                    panel.classList.add('hidden');
+                    if (toggleBtn) toggleBtn.classList.add('visible');
+                });
+                if (toggleBtn) {
+                    toggleBtn.addEventListener('click', function () {
+                        panel.classList.remove('hidden');
+                        toggleBtn.classList.remove('visible');
+                    });
+                }
+
+                let drag = { active: false, startX: 0, startY: 0, startLeft: 0, startTop: 0 };
+                handle.addEventListener('mousedown', function (e) {
+                    if (e.button !== 0) return;
+                    const rect = panel.getBoundingClientRect();
+                    const vp = viewport.getBoundingClientRect();
+                    drag = { active: true, startX: e.clientX, startY: e.clientY, startLeft: rect.left - vp.left, startTop: rect.top - vp.top };
+                    e.preventDefault();
+                });
+                document.addEventListener('mousemove', function (e) {
+                    if (!drag.active) return;
+                    const vp = viewport.getBoundingClientRect();
+                    let left = drag.startLeft + (e.clientX - drag.startX);
+                    let top = drag.startTop + (e.clientY - drag.startY);
+                    left = Math.max(0, Math.min(vp.width - panel.offsetWidth, left));
+                    top = Math.max(0, Math.min(vp.height - panel.offsetHeight, top));
+                    panel.style.left = left + 'px';
+                    panel.style.top = top + 'px';
+                    panel.style.transform = 'none';
+                });
+                document.addEventListener('mouseup', function () { drag.active = false; });
+            })();
+
+            // Viewport surface checkboxes ↔ sidebar "Apply Tiles To" two-way sync: tick in pop-up = tiles on that surface, and vice versa
+            document.querySelectorAll('.view-surface-cb').forEach(cb => {
+                cb.addEventListener('change', function () {
+                    const surface = this.dataset.surface;
+                    activeSurfaces[surface] = this.checked;
+                    const sidebarBtn = document.querySelector('.surface-toggle[data-surface="' + surface + '"]');
+                    if (sidebarBtn) sidebarBtn.classList.toggle('active', this.checked);
+                    createTiles();
+                    updateWallVisibility();
+                    document.querySelectorAll('.tile-dropdown.open').forEach(d => {
+                        d.classList.remove('open');
+                        d.querySelector('.tile-dropdown-trigger')?.setAttribute('aria-expanded', 'false');
+                    });
+                    if (this.checked) {
+                        const controlsPanel = document.getElementById('controls');
+                        const toggleRightBtn = document.getElementById('toggle-right-panel');
+                        if (controlsPanel && controlsPanel.classList.contains('hidden')) {
+                            controlsPanel.classList.remove('hidden');
+                            if (toggleRightBtn) {
+                                toggleRightBtn.classList.remove('panel-hidden');
+                                toggleRightBtn.setAttribute('data-tooltip', 'Hide Controls Panel (Press C)');
+                                toggleRightBtn.querySelector('.toggle-icon').textContent = '◀';
+                            }
+                        }
+                        const dropdownEl = document.getElementById('tile-dropdown-' + surface);
+                        if (dropdownEl) dropdownEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    }
+                });
+            });
+            // Initial sync: viewport checkboxes match sidebar / activeSurfaces
+            document.querySelectorAll('.view-surface-cb').forEach(cb => {
+                cb.checked = !!activeSurfaces[cb.dataset.surface];
+            });
+
+            // Tile selection is now handled dynamically in populateTileGallery()
+
+            // Panel Toggle Buttons
+            const toggleLeftBtn = document.getElementById('toggle-left-panels');
+            const toggleRightBtn = document.getElementById('toggle-right-panel');
+            const controlsPanel = document.getElementById('controls');
+            const infoOverlay = document.querySelector('.info-overlay');
+            const tilesInfoOverlay = document.querySelector('.tiles-info-overlay');
+
+            let leftPanelsVisible = false;
+            let rightPanelVisible = false;
+
+            // Start with both sidebars closed (user can press H / I / C or click toggle to open)
+            if (infoOverlay) infoOverlay.classList.add('hidden');
+            if (tilesInfoOverlay) tilesInfoOverlay.classList.add('hidden');
+            if (controlsPanel) controlsPanel.classList.add('hidden');
+            if (toggleLeftBtn) {
+                toggleLeftBtn.classList.add('panels-hidden');
+                toggleLeftBtn.setAttribute('data-tooltip', 'Show Info Panels (Press I)');
+                toggleLeftBtn.querySelector('.toggle-icon').textContent = '▶';
+            }
+            if (toggleRightBtn) {
+                toggleRightBtn.classList.add('panel-hidden');
+                toggleRightBtn.setAttribute('data-tooltip', 'Show Controls Panel (Press C)');
+                toggleRightBtn.querySelector('.toggle-icon').textContent = '◀';
+            }
+
+            toggleLeftBtn.addEventListener('click', () => {
+                leftPanelsVisible = !leftPanelsVisible;
+
+                if (leftPanelsVisible) {
+                    infoOverlay.classList.remove('hidden');
+                    tilesInfoOverlay.classList.remove('hidden');
+                    toggleLeftBtn.classList.remove('panels-hidden');
+                    toggleLeftBtn.setAttribute('data-tooltip', 'Hide Info Panels (Press I)');
+                    toggleLeftBtn.querySelector('.toggle-icon').textContent = '◀';
+                } else {
+                    infoOverlay.classList.add('hidden');
+                    tilesInfoOverlay.classList.add('hidden');
+                    toggleLeftBtn.classList.add('panels-hidden');
+                    toggleLeftBtn.setAttribute('data-tooltip', 'Show Info Panels (Press I)');
+                    toggleLeftBtn.querySelector('.toggle-icon').textContent = '▶';
+                }
+            });
+
+            toggleRightBtn.addEventListener('click', () => {
+                rightPanelVisible = !rightPanelVisible;
+
+                if (rightPanelVisible) {
+                    controlsPanel.classList.remove('hidden');
+                    toggleRightBtn.classList.remove('panel-hidden');
+                    toggleRightBtn.setAttribute('data-tooltip', 'Hide Controls Panel (Press C)');
+                    toggleRightBtn.querySelector('.toggle-icon').textContent = '▶';
+                } else {
+                    controlsPanel.classList.add('hidden');
+                    toggleRightBtn.classList.add('panel-hidden');
+                    toggleRightBtn.setAttribute('data-tooltip', 'Show Controls Panel (Press C)');
+                    toggleRightBtn.querySelector('.toggle-icon').textContent = '◀';
+                }
+            });
+
+            // Keyboard shortcuts for panels
+            document.addEventListener('keydown', (e) => {
+                // Press 'H' to toggle all panels (fullscreen mode)
+                if (e.key === 'h' || e.key === 'H') {
+                    const allHidden = !leftPanelsVisible && !rightPanelVisible;
+
+                    if (allHidden) {
+                        // Show all panels
+                        toggleLeftBtn.click();
+                        toggleRightBtn.click();
+                    } else {
+                        // Hide all panels
+                        if (leftPanelsVisible) toggleLeftBtn.click();
+                        if (rightPanelVisible) toggleRightBtn.click();
+                    }
+                }
+                // Press 'I' to toggle info panels only
+                else if (e.key === 'i' || e.key === 'I') {
+                    toggleLeftBtn.click();
+                }
+                // Press 'C' to toggle controls panel only
+                else if (e.key === 'c' || e.key === 'C') {
+                    toggleRightBtn.click();
+                }
+            });
+
+            document.getElementById('tile-size').addEventListener('input', (e) => {
+                const newSizeCm = parseFloat(e.target.value);
+                tileSize = newSizeCm / 100; // Convert cm to meters
+                document.getElementById('size-value').textContent = newSizeCm + 'cm';
+                createTiles(); // This will automatically update the info display
+            });
+
+            document.getElementById('grout-width').addEventListener('input', (e) => {
+                groutWidth = parseFloat(e.target.value) / 1000; // Convert mm to meters
+                document.getElementById('grout-value').textContent = e.target.value + 'mm';
+                createTiles();
+            });
+
+            document.getElementById('grout-color').addEventListener('input', (e) => {
+                groutColor = parseInt(e.target.value.replace('#', '0x'));
+                createTiles();
+            });
+
+            document.getElementById('brightness').addEventListener('input', (e) => {
+                brightness = parseFloat(e.target.value);
+                document.getElementById('brightness-value').textContent = e.target.value;
+                // Update ambient light instead of tile emissive
+                scene.children.forEach(child => {
+                    if (child.isAmbientLight) {
+                        child.intensity = 1.2 * brightness;
+                    }
+                });
+            });
+
+            // Camera preset buttons
+            document.getElementById('reset-camera').addEventListener('click', () => {
+                cameraPosition = { theta: Math.PI / 2, phi: 1.47, radius: 18 };
+                cameraTarget.set(0, 2.0, -4);
+                updateCameraPosition();
+            });
+
+            document.getElementById('view-360').addEventListener('click', () => {
+                if (kitchenGroup) {
+                    const bbox = new THREE.Box3().setFromObject(kitchenGroup);
+                    const center = new THREE.Vector3();
+                    bbox.getCenter(center);
+                    kitchenGroup.position.x -= center.x;
+                    kitchenGroup.position.y -= center.y;
+                    kitchenGroup.position.z -= center.z;
+                }
+
+                camera.position.set(8, 5, 10);
+                if (controls) {
+                    controls.target.set(0, 1.5, 0);
+                    controls.update();
+                }
+            });
+
+            // Inside 360° Tour — camera inside room
+            document.getElementById('tour-360-inside').addEventListener('click', () => {
+                if (camera360Touring) return;
+                viewMode = 'inside';
+                document.querySelectorAll('.view-mode-toggle').forEach(b => b.classList.remove('active'));
+                const insideBtn = document.getElementById('view-inside');
+                if (insideBtn) insideBtn.classList.add('active');
+                createTiles();
+                updateWallVisibility();
+                camera360Touring = true;
+                if (controls) controls.enabled = false;
+
+                // Target specifically at floor center
+                cameraTarget.set(0, 0, 0);
+                // Camera elevated near ceiling, looking almost straight down while circling
+                cameraPosition.radius = 8;
+                cameraPosition.phi = 0.4; // 0 is straight down, 0.4 is a slight angle from top
+                cameraPosition.theta = 0;
+                updateCameraPosition();
+            });
+
+            document.getElementById('top-view').addEventListener('click', () => {
+                const radius = Math.max(12, Math.max(roomLength, roomWidth) * 1.2);
+                cameraPosition = { theta: Math.PI / 2, phi: 0.35, radius: radius };
+                cameraTarget.set(0, 0.5, -2);
+                updateCameraPosition();
+            });
+
+            document.getElementById('front-view').addEventListener('click', () => {
+                const radius = Math.max(12, Math.max(roomLength, roomWidth) * 1.2);
+                cameraPosition = { theta: Math.PI / 2, phi: 1.4, radius: radius };
+                cameraTarget.set(0, 2.0, 0);
+                updateCameraPosition();
+            });
+
+            document.getElementById('angle-view').addEventListener('click', () => {
+                cameraTarget.set(0, 2.0, 0);
+                if (viewMode === 'inside') {
+                    cameraPosition.radius = Math.min(roomLength, roomWidth) * 0.45; // ~9
+                    cameraPosition.phi = 1.3;
+                    cameraPosition.theta = Math.PI / 4; // Angle view 45 degrees
+                } else {
+                    cameraPosition.radius = Math.max(10, Math.max(roomLength, roomWidth) * 1.2); // ~24
+                    cameraPosition.phi = 1.25;
+                    cameraPosition.theta = Math.PI / 4; // Angle view 45 degrees
+                }
+                updateCameraPosition();
+            });
+
+            // Download design (screenshot) — render once then capture so image is not black
+            document.getElementById('screenshot').addEventListener('click', () => {
+                renderer.render(scene, camera);
+                const link = document.createElement('a');
+                link.download = `kitchen-design-${Date.now()}.png`;
+                link.href = renderer.domElement.toDataURL('image/png');
+                link.click();
+            });
+        }
+
+        function animate() {
+            requestAnimationFrame(animate);
+
+            const delta = clock.getDelta();
+
+            if (camera360Touring) {
+                cameraPosition.theta += (2 * Math.PI / CAMERA_360_DURATION) * delta;
+                if (cameraPosition.theta >= 2 * Math.PI) {
+                    camera360Touring = false;
+                    cameraPosition.theta = 2 * Math.PI;
+                    if (controls) controls.enabled = true;
+                }
+                updateCameraPosition();
+            }
+
+            if (animatingObjects && animatingObjects.length > 0) {
+                animatingObjects.forEach(obj => {
+                    if (obj.visible) obj.rotation.y -= 2 * delta;
+                });
+            }
+
+            if (controls) controls.update(); // Update OrbitControls (required for damping)
+
+            renderer.render(scene, camera);
+        }
+
+        // Handle window resize
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        // Initialize when page loads — always hide loading even if init fails
+        window.addEventListener('load', async () => {
+            try {
+                await loadAvailableTiles();
+                init();
+            } catch (e) {
+                console.error('Init error:', e);
+            } finally {
+                const loadingEl = document.getElementById('loading');
+                if (loadingEl) loadingEl.classList.add('hidden');
+            }
+        });
+
+    </script>
+</body>
+
+</html>

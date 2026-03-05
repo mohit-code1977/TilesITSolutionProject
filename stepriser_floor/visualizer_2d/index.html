@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TileVisualizer 2D | Professional Suite</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600&family=Titillium+Web:wght@400;600;700&display=swap"
+        rel="stylesheet">
+</head>
+
+<body>
+
+    <div class="app-container">
+        <!-- Sidebar: Assets & Selection -->
+        <aside class="sidebar">
+            <div class="brand">
+                <div class="logo-icon">TV</div>
+                <h1>TileVisualizer</h1>
+            </div>
+
+            <nav class="sidebar-tabs">
+                <button class="tab-btn active" data-tab="rooms">Rooms</button>
+                <button class="tab-btn" data-tab="tiles">Tiles</button>
+            </nav>
+
+            <div class="sidebar-content">
+                <!-- Room Selection Panel -->
+                <div id="panel-rooms" class="panel active">
+                    <div class="category-filter">
+                        <select id="room-category">
+                            <option value="living">Living Room</option>
+                            <option value="kitchen">Kitchen</option>
+                            <option value="bathroom">Bathroom</option>
+                            <option value="bedroom">Bedroom</option>
+                            <option value="commercial">Commercial</option>
+                            <option value="outdoor">Outdoor</option>
+                        </select>
+                    </div>
+                    <div class="grid-container" id="rooms-grid">
+                        <!-- Rooms populated by JS -->
+                        <div class="loading-spinner">Loading Rooms...</div>
+                    </div>
+                </div>
+
+                <!-- Tile Selection Panel -->
+                <div id="panel-tiles" class="panel">
+                    <div class="upload-section">
+                        <label class="upload-btn">
+                            <input type="file" id="tile-upload" accept="image/*" hidden>
+                            <span>+ Upload Custom Tile</span>
+                        </label>
+                    </div>
+                    <div class="grid-container" id="tiles-grid">
+                        <!-- Tiles populated by JS -->
+                    </div>
+                </div>
+            </div>
+
+            <div class="sidebar-footer">
+                <button id="reset-btn" class="secondary-btn">Reset</button>
+                <button id="export-btn" class="primary-btn">Download Image</button>
+            </div>
+        </aside>
+
+        <!-- Main Workspace -->
+        <main class="workspace">
+            <div class="canvas-wrapper">
+                <canvas id="visualizer-canvas"></canvas>
+
+                <!-- Overlay Helper Text -->
+                <div id="canvas-overlay" class="overlay-text">
+                    Select a Room to Begin
+                </div>
+            </div>
+
+            <!-- Contextual Controls (Floating/Bottom) -->
+            <div class="controls-bar">
+                <div class="control-group">
+                    <label>Surface</label>
+                    <div class="toggle-group" id="surface-toggles">
+                        <button class="toggle-btn active" data-surface="floor">Floor</button>
+                        <button class="toggle-btn" data-surface="wall">Wall</button>
+                    </div>
+                </div>
+
+                <div class="separator"></div>
+
+                <div class="control-group">
+                    <label>Pattern</label>
+                    <select id="pattern-select">
+                        <option value="grid">Grid (Straight)</option>
+                        <option value="brick">Brick</option>
+                        <option value="herringbone">Herringbone</option>
+                        <option value="diagonal">Diagonal</option>
+                    </select>
+                </div>
+
+                <div class="separator"></div>
+
+                <div class="control-group">
+                    <label>Scale</label>
+                    <input type="range" id="scale-slider" min="0.5" max="3" step="0.1" value="1">
+                </div>
+
+                <div class="control-group">
+                    <label>Rotation</label>
+                    <input type="range" id="rotate-slider" min="0" max="90" step="1" value="0">
+                </div>
+
+                <div class="separator"></div>
+
+                <div class="control-group">
+                    <label>Grout</label>
+                    <input type="range" id="grout-slider" min="0" max="10" step="0.5" value="1">
+                    <input type="color" id="grout-color" value="#cccccc">
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Scripts -->
+    <script src="js/utils.js"></script>
+    <script src="js/data.js"></script>
+    <script src="js/state.js"></script>
+    <script src="js/renderer.js"></script>
+    <script src="js/interaction.js"></script>
+    <script src="js/main.js"></script>
+</body>
+
+</html>

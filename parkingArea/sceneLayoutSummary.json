@@ -1,0 +1,196 @@
+{
+  "description": "3D parking area scene layout – accurate positions and features for vehicle placement prompts. All coordinates in meters; origin (0,0,0) is center of floor. Y is up.",
+  "defaultDimensions": {
+    "roomLength": 5,
+    "roomWidth": 5,
+    "roomHeight": 3,
+    "unit": "meters"
+  },
+  "axes": {
+    "x": "positive = right (toward street), negative = left (toward house side)",
+    "z": "positive = front (open sky), negative = back (house/shed side)",
+    "y": "up"
+  },
+  "floor": {
+    "name": "floor",
+    "bounds": {
+      "x": [-2.5, 2.5],
+      "z": [-2.5, 2.5],
+      "y": -0.01
+    },
+    "size": { "length": "roomLength", "width": "roomWidth" },
+    "features": ["tileable", "receives shadows", "border curb around edges"]
+  },
+  "borderCurb": {
+    "height": 0.06,
+    "width": 0.12,
+    "depth": 0.08,
+    "segments": [
+      { "side": "back", "position": [0, 0.03, -2.5 - 0.04], "length": "roomLength + 0.24" },
+      { "side": "front", "position": [0, 0.03, 2.5 + 0.04], "length": "roomLength + 0.24" },
+      { "side": "left", "position": [-2.5 - 0.04, 0.03, 0], "length": "roomWidth" },
+      { "side": "right", "position": [2.5 + 0.04, 0.03, 0], "length": "roomWidth" }
+    ]
+  },
+  "house": {
+    "name": "HouseCorner",
+    "location": "back-right corner (positive X, negative Z)",
+    "wallThickness": 0.35,
+    "wallColor": "#f1e6d6",
+    "parts": [
+      {
+        "id": "backWall",
+        "type": "wall",
+        "size": { "x": 2.75, "y": 3, "z": 0.35 },
+        "position": [1.125, 1.5, -2.5 - 0.175],
+        "centerX": 1.125,
+        "centerZ": -2.675
+      },
+      {
+        "id": "rightWall",
+        "type": "wall",
+        "size": { "x": 0.35, "y": 3, "z": 2.5 },
+        "position": [2.5 + 0.175, 1.5, -2.5 + 1.25],
+        "centerX": 2.675,
+        "centerZ": -1.25
+      },
+      {
+        "id": "door",
+        "type": "door",
+        "size": { "x": 0.068, "y": 1.0, "z": 0.85 },
+        "position": [2.5 - 0.6, 0.52, -2.5 + 0.15],
+        "centerX": 1.9,
+        "centerZ": -2.35
+      },
+      {
+        "id": "window",
+        "type": "window",
+        "frameSize": { "x": 0.8, "y": 0.65, "z": 0.06 },
+        "glassSize": { "x": 0.7, "y": 0.55 },
+        "position": [2.5 - 1.75, 1.74, -2.5 + 1.5],
+        "centerX": 0.75,
+        "centerZ": -1.0
+      },
+      {
+        "id": "roofOverhang",
+        "type": "roof",
+        "size": { "x": 3.55, "y": 0.12, "z": 3.3 },
+        "position": [1.125, 3.06, -2.5 + 1.25],
+        "centerY": 3.06
+      }
+    ],
+    "boundsApprox": {
+      "x": [0.4, 2.85],
+      "z": [-2.68, -1.0]
+    }
+  },
+  "shed": {
+    "name": "ParkingShed",
+    "description": "Full-length roof covering back half of parking; half lot under shed, half open sky",
+    "shedDepth": 2.5,
+    "shedLength": 5,
+    "roof": {
+      "size": { "x": 5, "y": 0.12, "z": 2.5 },
+      "position": [0, 1.65, -2.5 + 1.25],
+      "center": [0, 1.65, -1.25],
+      "color": "#b5b0a8"
+    },
+    "pillars": {
+      "count": 4,
+      "size": { "x": 0.2, "y": 1.65, "z": 0.2 },
+      "height": 1.65,
+      "insetFromEdges": 0.25,
+      "color": "#f5f2ec",
+      "formulaX": "px = -roomLength/2 + inset + (i+1)/(numPillars+1) * (roomLength - 2*inset), i=0..3",
+      "positionsZ": -1.25,
+      "positionsX_for_5m": [-1.35, -0.45, 0.45, 1.35]
+    }
+  },
+  "pillarPositionsExact_5m": [
+    { "index": 0, "x": -1.35, "z": -1.25 },
+    { "index": 1, "x": -0.45, "z": -1.25 },
+    { "index": 2, "x": 0.45, "z": -1.25 },
+    { "index": 3, "x": 1.35, "z": -1.25 }
+  ],
+  "zones": {
+    "underShed": {
+      "zRange": [-2.5, 0],
+      "xRange": [-2.5, 2.5],
+      "description": "Covered by shed roof; pillars at z = -1.25"
+    },
+    "openSky": {
+      "zRange": [0, 2.5],
+      "xRange": [-2.5, 2.5],
+      "description": "No roof; open to sky"
+    },
+    "houseOccupied": {
+      "xRange": [0.4, 2.85],
+      "zRange": [-2.68, -1.0],
+      "description": "Do not place vehicles; house L-shape and overhang"
+    }
+  },
+  "parkingMarkings": {
+    "carSlots": {
+      "count": "4 to 6 (depends on roomLength)",
+      "orientation": "lines run along Z (front-back)",
+      "slotWidth": 0.06,
+      "linePositionsX": " -roomLength/2 + (i+0.5)*slotLen for i=0..numCarSlots",
+      "approxX": [-1.75, -0.75, 0.25, 1.25, 2.25],
+      "zCenter": -1.75
+    },
+    "bikeSlots": {
+      "count": 3,
+      "positions": [
+        { "x": -2.5 + 1.0, "z": -2.5 + 0.6 },
+        { "x": -2.5 + 2.25, "z": -2.5 + 0.6 },
+        { "x": -2.5 + 3.5, "z": -2.5 + 0.6 }
+      ]
+    },
+    "arrows": [
+      { "x": 1.25, "z": 0 },
+      { "x": -1.25, "z": 0 }
+    ]
+  },
+  "existingVehicles": {
+    "car": {
+      "name": "ParkingCar",
+      "position": { "x": 0, "y": 0, "z": -2.5 + 1.4 },
+      "centerZ": -1.1,
+      "rotationY": 0.02,
+      "zone": "underShed",
+      "size": { "length": 1.5, "width": 0.7, "height": 0.6 }
+    },
+    "bike": {
+      "name": "ParkingBike",
+      "position": { "x": -2.5 + 1.1, "y": 0, "z": -2.5 + 0.9 },
+      "centerX": -1.4,
+      "centerZ": -1.6,
+      "rotationY": 0.1,
+      "zone": "near house / back",
+      "size": { "length": 0.55, "width": 0.36, "height": 0.5 }
+    }
+  },
+  "trees": {
+    "name": "Trees",
+    "count": 5,
+    "positions": [
+      { "x": -2.5 + 0.4, "z": 0.75 },
+      { "x": -2.5 + 1.75, "z": 2.5 - 0.4 },
+      { "x": 0.75, "z": 2.5 - 0.6 },
+      { "x": 2.5 - 0.4, "z": 0.75 },
+      { "x": 2.5 - 1.4, "z": 2.5 - 0.4 }
+    ],
+    "avoidForVehicles": "Leave small margin; trees are along open-half and edges"
+  },
+  "vehiclePlacementRules": {
+    "doNotPlace": [
+      "Inside house bounds (x 0.4 to 2.85, z -2.68 to -1.0)",
+      "On top of pillars (four pillars at z = -1.25, x = -1.35, -0.45, 0.45, 1.35)",
+      "Outside floor bounds (x ±2.5, z ±2.5)"
+    ],
+    "underShed": "z from -2.5 to 0; avoid pillar x positions (for 5m): -1.35, -0.45, 0.45, 1.35 (each pillar 0.2m wide)",
+    "openSky": "z from 0 to 2.5; avoid tree positions at edges",
+    "clearance": "Pillar cross-section 0.2m x 0.2m; keep vehicle bounds at least 0.1m from pillar centers"
+  },
+  "promptForVehiclePlacement": "Residential driveway parking scene (5m x 5m floor, Y up). Origin center. X: right positive; Z: front (open sky) positive, back (house/shed) negative. House: L-shaped in back-right, wall bounds x 0.4 to 2.85, z -2.68 to -1.0 — do not place vehicles there. Shed: full width, covers back half (z -2.5 to 0); flat roof at y 1.65; 4 pillars at z = -1.25, x = -1.35, -0.45, 0.45, 1.35 (each 0.2m x 0.2m). Under-shed zone: z in [-2.5, 0], x in [-2.5, 2.5], avoid pillar x. Open-sky zone: z in [0, 2.5]. Border curb around floor edges (do not place on curb). Trees at (-2.1, 0.75), (-0.75, 2.1), (0.75, 1.9), (2.1, 0.75), (1.1, 2.1) — leave margin. Place vehicles only on flat floor; keep 0.1m clearance from pillars and house."
+}
