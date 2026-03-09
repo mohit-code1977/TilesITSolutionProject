@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Best Room Visualizer | TilesView</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #fff;
+            color: #1a1a1a;
+            min-height: 100vh
+        }
+
+        .main-wrap {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px 24px
+        }
+
+        .two-col {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 48px;
+            margin-bottom: 48px
+        }
+
+        @media(max-width:900px) {
+            .two-col {
+                grid-template-columns: 1fr
+            }
+        }
+
+        .left-panel h1 {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 24px
+        }
+
+        .btn-upload {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            background: #2d2d2d;
+            color: #fff;
+            border: none;
+            padding: 16px 32px;
+            font-size: 16px;
+            font-weight: 600;
+            border-radius: 10px;
+            cursor: pointer;
+            max-width: 280px
+        }
+
+        .btn-upload:hover {
+            background: #1a1a1a
+        }
+
+        .right-panel {
+            background: #f3f4f6;
+            border-radius: 12px;
+            overflow: hidden;
+            aspect-ratio: 16/10;
+            max-height: 380px
+        }
+
+        .right-panel video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover
+        }
+
+        .video-placeholder {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            background: #e5e7eb;
+            color: #4b5563;
+            height: 100%
+        }
+
+        .video-placeholder.hidden {
+            display: none
+        }
+
+        .right-panel video.hidden {
+            display: none
+        }
+
+        .demo-section {
+            margin-top: 32px
+        }
+
+        .tabs-row {
+            display: flex;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #e5e7eb
+        }
+
+        .tab-btn {
+            padding: 10px 20px;
+            font-size: 15px;
+            background: none;
+            border: none;
+            color: #6b7280;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            margin-bottom: -2px
+        }
+
+        .tab-btn.active {
+            color: #1a1a1a;
+            border-bottom-color: #1a1a1a
+        }
+
+        .categories-row {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 20px
+        }
+
+        .cat-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 16px;
+            font-size: 14px;
+            border: none;
+            border-radius: 8px;
+            background: #e5e7eb;
+            color: #374151;
+            cursor: pointer
+        }
+
+        .cat-btn.active {
+            background: #1a1a1a;
+            color: #fff
+        }
+
+        .gallery-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px
+        }
+
+        .thumb {
+            width: 220px;
+            min-height: 160px;
+            border-radius: 8px;
+            background: #e5e7eb;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column
+        }
+
+        .thumb img {
+            width: 100%;
+            height: 140px;
+            object-fit: cover;
+            background: #e5e7eb
+        }
+
+        .thumb--link {
+            display: block;
+            text-decoration: none;
+            color: inherit
+        }
+
+        .thumb-label {
+            font-size: 12px;
+            color: #374151;
+            text-align: center;
+            padding: 8px;
+            background: #f9fafb
+        }
+
+        .thumb:hover {
+            transform: scale(1.02);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, .15)
+        }
+
+        .section-heading {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 16px
+        }
+
+        .content-3d {
+            display: none
+        }
+
+        .tabs-row[data-mode="3d"]~.demo-section-content .content-2d {
+            display: none
+        }
+
+        .tabs-row[data-mode="3d"]~.demo-section-content .content-3d {
+            display: block
+        }
+
+        .cat-btn-3d {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 16px;
+            font-size: 14px;
+            border: none;
+            border-radius: 8px;
+            background: #e5e7eb;
+            color: #374151;
+            cursor: pointer
+        }
+
+        .cat-btn-3d.active {
+            background: #1a1a1a;
+            color: #fff
+        }
+    </style>
+</head>
+
+<body>
+    <div class="main-wrap">
+        <div class="two-col">
+            <div class="left-panel">
+                <h1>Select a room for upgradation</h1>
+                <p style="margin-bottom:16px;color:#333">Upload a picture of your room or try our products in your room.
+                </p>
+                <div style="position:relative;margin-bottom:16px">
+                    <span
+                        style="position:absolute;top:-8px;left:12px;background:#f59e0b;color:#fff;font-size:10px;font-weight:700;padding:3px 8px;border-radius:4px">Beta</span>
+                    <input type="file" id="uploadFileInput" accept="image/jpeg,image/png,image/jpg"
+                        style="display:none">
+                    <button type="button" class="btn-upload" id="btnUpload"><i class="fas fa-camera"></i>
+                        Upload</button>
+                </div>
+                <button type="button"
+                    style="background:#e5e7eb;color:#374151;border:none;padding:12px 20px;font-size:14px;border-radius:10px;cursor:pointer"><i
+                        class="fas fa-qrcode"></i> Or scan QR to upload</button>
+                <p style="margin-top:24px;font-size:14px;color:#6b7280">No picture? Try our demo rooms below.</p>
+            </div>
+            <div class="right-panel">
+                <div class="video-placeholder" id="video_placeholder"><i class="fas fa-video"
+                        style="font-size:48px;margin-bottom:12px"></i><strong>Video</strong><span>Place
+                        Tilesview_video.mp4 in assets folder</span></div>
+                <video id="Tileview_video" playsinline muted loop autoplay style="display:none">
+                    <source src="assets/Tilesview_video.mp4" type="video/mp4">
+                </video>
+            </div>
+        </div>
+        <section class="demo-section">
+            <h2 class="section-heading">Try our preset 360 rooms</h2>
+            <div class="tabs-row" id="mode_tabs" data-mode="2d">
+                <button type="button" class="tab-btn active" data-mode="2d"
+                    onclick="location.href='2D_SURENDRA_FINAL_2D/controller/index.html'">2D</button>
+                <button type="button" class="tab-btn" data-mode="3d">3D</button>
+            </div>
+            <div class="demo-section-content">
+                <div class="content-2d">
+                    <div class="categories-row" id="categories_2d">
+                        <button type="button" class="cat-btn active"><i class="fas fa-home"></i> Living Room
+                            (14)</button>
+                        <button type="button" class="cat-btn"><i class="fas fa-utensils"></i> Kitchen (19)</button>
+                        <button type="button" class="cat-btn"><i class="fas fa-bath"></i> Bathroom (21)</button>
+                        <button type="button" class="cat-btn"><i class="fas fa-tree"></i> Outdoor (23)</button>
+                        <button type="button" class="cat-btn"><i class="fas fa-bed"></i> Bedroom (22)</button>
+                        <button type="button" class="cat-btn"><i class="fas fa-building"></i> Commercial (16)</button>
+                        <button type="button" class="cat-btn"><i class="fas fa-stairs"></i> Step-Riser (5)</button>
+                    </div>
+                    <div class="gallery-row" id="gallery_2d">
+                        <a href="2D_SURENDRA_FINAL_2D/controller/index.html?room=image6" class="thumb thumb--link"><img
+                                src="2D_SURENDRA_FINAL_2D/2d_surendra_tile_final_manaul_done/dist/room/thumb/image6.jpg"
+                                alt="Modern Living" width="220" height="140" loading="lazy" decoding="async"
+                                fetchpriority="low"><span class="thumb-label">Modern Living</span></a>
+                        <a href="2D_SURENDRA_FINAL_2D/controller/index.html?room=image3" class="thumb thumb--link"><img
+                                src="2D_SURENDRA_FINAL_2D/2d_surendra_tile_final_manaul_done/dist/room/thumb/image3.jpg"
+                                alt="Cozy Lounge" width="220" height="140" loading="lazy" decoding="async"
+                                fetchpriority="low"><span class="thumb-label">Cozy Lounge</span></a>
+                        <a href="2D_SURENDRA_FINAL_2D/controller/index.html?room=image4" class="thumb thumb--link"><img
+                                src="2D_SURENDRA_FINAL_2D/2d_surendra_tile_final_manaul_done/dist/room/thumb/image4.jpg"
+                                alt="Elegant Space" width="220" height="140" loading="lazy" decoding="async"
+                                fetchpriority="low"><span class="thumb-label">Elegant Space</span></a>
+                        <a href="2D_SURENDRA_FINAL_2D/controller/index.html?room=image5" class="thumb thumb--link"><img
+                                src="2D_SURENDRA_FINAL_2D/2d_surendra_tile_final_manaul_done/dist/room/thumb/image5.jpg"
+                                alt="Sunlit Conservatory" width="220" height="140" loading="lazy" decoding="async"
+                                fetchpriority="low"><span class="thumb-label">Sunlit Conservatory</span></a>
+                        <a href="2D_SURENDRA_FINAL_2D/controller/index.html?room=image2" class="thumb thumb--link"><img
+                                src="2D_SURENDRA_FINAL_2D/2d_surendra_tile_final_manaul_done/dist/room/thumb/image2.jpg"
+                                alt="Minimal Bedroom" width="220" height="140" loading="lazy" decoding="async"
+                                fetchpriority="low"><span class="thumb-label">Minimal Bedroom</span></a>
+                        <a href="2D_SURENDRA_FINAL_2D/controller/index.html?room=image7" class="thumb thumb--link"><img
+                                src="2D_SURENDRA_FINAL_2D/2d_surendra_tile_final_manaul_done/dist/room/thumb/image7.jpg"
+                                alt="Traditional Living" width="220" height="140" loading="lazy" decoding="async"
+                                fetchpriority="low"><span class="thumb-label">Traditional Living</span></a>
+                        <a href="2D_SURENDRA_FINAL_2D/controller/index.html?room=image8" class="thumb thumb--link"><img
+                                src="2D_SURENDRA_FINAL_2D/2d_surendra_tile_final_manaul_done/dist/room/thumb/image8.jpg"
+                                alt="Wooden Floor Studio" width="220" height="140" loading="lazy" decoding="async"
+                                fetchpriority="low"><span class="thumb-label">Wooden Floor Studio</span></a>
+                        <a href="2D_SURENDRA_FINAL_2D/controller/index.html?room=image9" class="thumb thumb--link"><img
+                                src="2D_SURENDRA_FINAL_2D/2d_surendra_tile_final_manaul_done/dist/room/thumb/image9.jpg"
+                                alt="Chandelier Hall" width="220" height="140" loading="lazy" decoding="async"
+                                fetchpriority="low"><span class="thumb-label">Chandelier Hall</span></a>
+                        <a href="2D_SURENDRA_FINAL_2D/controller/index.html?room=image10" class="thumb thumb--link"><img
+                                src="2D_SURENDRA_FINAL_2D/2d_surendra_tile_final_manaul_done/dist/room/thumb/image10.jpg"
+                                alt="Compact View" width="220" height="140" loading="lazy" decoding="async"
+                                fetchpriority="low"><span class="thumb-label">Compact View</span></a>
+                        <a href="2D_SURENDRA_FINAL_2D/controller/index.html?room=new" class="thumb thumb--link"><img
+                                src="2D_SURENDRA_FINAL_2D/2d_surendra_tile_final_manaul_done/dist/room/thumb/new.jpg"
+                                alt="Blank Canvas" width="220" height="140" loading="lazy" decoding="async"
+                                fetchpriority="low"><span class="thumb-label">Blank Canvas</span></a>
+                    </div>
+                </div>
+                <div class="content-3d">
+                    <div class="categories-row" id="categories_3d">
+                        <button type="button" class="cat-btn-3d active" data-slug="Living_Room"
+                            data-design="living_room/living_room.html"><i class="fas fa-couch"></i> Living Room</button>
+                        <button type="button" class="cat-btn-3d" data-slug="Kitchen"
+                            data-design="Kitchen/design_converted4.html"><i class="fas fa-utensils"></i>
+                            Kitchen</button>
+                        <button type="button" class="cat-btn-3d" data-slug="Master_Bedroom"
+                            data-design="MasterBadroom/bedroom_v27.html"><i class="fas fa-bed"></i> Master
+                            Bedroom</button>
+                        <button type="button" class="cat-btn-3d" data-slug="Bathroom"
+                            data-design="bathroom1/tiles_3d/bathroom_converted4.html"><i class="fas fa-bath"></i>
+                            Bathroom</button>
+                        <button type="button" class="cat-btn-3d" data-slug="StepRiser"
+                            data-design="stepriser_floor/stepriser_converted4.html"><i class="fas fa-stairs"></i>
+                            StepRiser</button>
+                        <button type="button" class="cat-btn-3d" data-slug="Parking_Area"
+                            data-design="parkingArea/parkingArea_converted4.html"><i class="fas fa-car"></i> Parking
+                            Area</button>
+                        <button type="button" class="cat-btn-3d" data-slug="Dining_Area"
+                            data-design="halldining/dining_room.html"><i class="fas fa-utensils"></i> Dining
+                            Area</button>
+                    </div>
+                    <div class="gallery-row" id="gallery_3d"></div>
+                </div>
+            </div>
+        </section>
+    </div>
+    <script>
+        document.getElementById('btnUpload').onclick = function () { document.getElementById('uploadFileInput').click() };
+        document.getElementById('uploadFileInput').onchange = function () { var f = this.files[0]; if (!f) return; var r = new FileReader(); r.onload = function () { sessionStorage.setItem('_uploadImg', r.result); sessionStorage.setItem('_uploadName', f.name); location.href = '2D_SURENDRA_FINAL_2D/app.html' + (f.size > 3500000 ? '' : '?hasFile=1') }; r.readAsDataURL(f) };
+        var modeTabs = document.getElementById('mode_tabs'), tabBtns = document.querySelectorAll('.tab-btn');
+        tabBtns.forEach(function (b) { b.onclick = function () { tabBtns.forEach(function (x) { x.classList.remove('active') }); this.classList.add('active'); modeTabs.setAttribute('data-mode', this.getAttribute('data-mode')); if (this.getAttribute('data-mode') === '3d') document.querySelector('.cat-btn-3d.active') && document.querySelector('.cat-btn-3d.active').click() } });
+        document.querySelectorAll('#categories_2d .cat-btn').forEach(function (b) { b.onclick = function () { document.querySelectorAll('#categories_2d .cat-btn').forEach(function (x) { x.classList.remove('active') }); this.classList.add('active') } });
+        var gallery3d = document.getElementById('gallery_3d'), currentDesignUrl = '', optionImagePath = { Living_Room: 'assets/Living_Room.webp', Kitchen: 'assets/Kitchen.webp', Master_Bedroom: 'assets/Master_Bedroom.webp', Bathroom: 'assets/Bathroom.webp', StepRiser: 'assets/stepriser.webp', Parking_Area: 'assets/parking_area.webp', Dining_Area: 'assets/dining_area.webp' };
+        function addThumb(src, alt) { var t = document.createElement('div'); t.className = 'thumb'; var i = document.createElement('img'); i.src = src; i.alt = alt; i.loading = 'lazy'; t.appendChild(i); t.onclick = function () { if (currentDesignUrl) window.open(currentDesignUrl, '_blank') }; gallery3d.appendChild(t) }
+        function render3d(slug, url) { gallery3d.innerHTML = ''; currentDesignUrl = url || ''; var s = optionImagePath[slug]; if (s) addThumb(s, slug); else { gallery3d.innerHTML = '<p style="color:#9ca3af;padding:16px">Add asset for ' + slug + '</p>' } }
+        document.querySelectorAll('.cat-btn-3d').forEach(function (b) { b.onclick = function () { document.querySelectorAll('.cat-btn-3d').forEach(function (x) { x.classList.remove('active') }); this.classList.add('active'); render3d(this.getAttribute('data-slug'), this.getAttribute('data-design')) } });
+        var v = document.getElementById('Tileview_video'), p = document.getElementById('video_placeholder');
+        if (v && p) { v.onloadeddata = function () { v.style.display = 'block'; p.classList.add('hidden') }; v.onerror = function () { v.style.display = 'none'; p.classList.remove('hidden') }; if (v.readyState >= 2) { v.style.display = 'block'; p.classList.add('hidden') } }
+    </script>
+</body>
+
+</html>
