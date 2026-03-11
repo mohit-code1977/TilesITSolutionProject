@@ -732,24 +732,24 @@
 
         #toggle-right-panel {
             top: 50%;
-            right: 410px;
+            right: 20px;
             transform: translateY(-50%);
-            transition: right var(--transition), transform var(--transition);
+            transition: right 0.35s cubic-bezier(0.4, 0, 0.2, 1), transform 0.35s cubic-bezier(0.4, 0, 0.2, 1), background var(--transition), color var(--transition);
         }
 
         #toggle-right-panel:hover {
             transform: translateY(-50%) scale(1.1);
         }
 
-        #toggle-right-panel.panel-hidden {
-            right: 20px;
+        body.right-panel-open #toggle-right-panel {
+            right: 410px;
         }
 
         #toggle-left-panels {
             top: 50%;
             left: 340px;
             transform: translateY(-50%);
-            transition: left var(--transition), transform var(--transition);
+            transition: left 0.35s cubic-bezier(0.4, 0, 0.2, 1), transform 0.35s cubic-bezier(0.4, 0, 0.2, 1), background var(--transition), color var(--transition);
         }
 
         #toggle-left-panels:hover {
@@ -769,25 +769,19 @@
         }
 
         #toggle-left-panels::after {
-            left: 58px;
-            top: 50%;
-            transform: translateY(-50%) translateX(-5px);
+            display: none;
         }
 
         #toggle-left-panels:hover::after {
-            opacity: 1;
-            transform: translateY(-50%) translateX(0);
+            display: none;
         }
 
         #toggle-right-panel::after {
-            right: 58px;
-            top: 50%;
-            transform: translateY(-50%) translateX(5px);
+            display: none;
         }
 
         #toggle-right-panel:hover::after {
-            opacity: 1;
-            transform: translateY(-50%) translateX(0);
+            display: none;
         }
 
         @keyframes pulse-hint {
@@ -2329,6 +2323,7 @@
             z-index: 500;
             display: flex;
             flex-direction: column;
+            padding-top: 16px;
             box-shadow: -8px 0 40px rgba(99, 102, 241, 0.18), -2px 0 8px rgba(0, 0, 0, 0.08);
             border-left: 1px solid rgba(99, 102, 241, 0.12);
             transform: translateX(100%);
@@ -2393,7 +2388,7 @@
             background: #fafbff;
             border-bottom: 1px solid #e8eaf0;
             flex-shrink: 0;
-        }
+        }  
 
         .rtp-surface-btn {
             flex: 1;
@@ -3036,7 +3031,7 @@
 
         <!-- Header -->
         <div id="rtp-header">
-            <span id="rtp-title">🏠 Interior Studio – Smart 3D Room Configurator</span>
+
         </div>
 
         <!-- Inside / Outside view toggle — now lives inside the tile panel -->
@@ -3145,12 +3140,12 @@
             <!-- ═══════════════════════════════════════════════════════ -->
 
             <!-- Toggle Buttons -->
-            <button class="panel-toggle panels-hidden" id="toggle-left-panels" data-tooltip="Hide Info Panels (Press I)">
-                <span class="toggle-icon">◀</span>
+            <button class="panel-toggle" id="toggle-left-panels">
+                <span class="toggle-icon">▶</span>
             </button>
 
-            <button class="panel-toggle panel-hidden" id="toggle-right-panel" data-tooltip="Hide Controls Panel (Press C)">
-                <span class="toggle-icon">▶</span>
+            <button class="panel-toggle" id="toggle-right-panel">
+                <span class="toggle-icon">◀</span>
             </button>
 
             <!-- Info Overlay -->
@@ -5134,40 +5129,66 @@
                 showToast('Room resized: ' + roomLength + 'm × ' + roomWidth + 'm × ' + roomHeight + 'm');
             });
 
+            // ── helper: set camera and UI for "Inside" view ─────────
+            function setInsideView() {
+                viewMode = 'inside';
+                console.log(`📍 View Mode: INSIDE`);
+
+                // Update UI buttons
+                document.querySelectorAll('.view-mode-toggle').forEach(b => b.classList.toggle('active', b.dataset.view === 'inside'));
+                if (typeof _syncRtpViewBtns === 'function') _syncRtpViewBtns();
+
+                // Flush surface-specific cache
+                Object.keys(loadedTextures).forEach(k => {
+                    if (k.includes('::')) delete loadedTextures[k];
+                });
+                createTiles();
+
+                // Set camera target
+                if (typeof _camTarget !== 'undefined') {
+                    _camTarget.radius = Math.min(roomLength, roomWidth) * 0.4;
+                    _camTargetPos.x = 0; _camTargetPos.y = roomHeight / 2; _camTargetPos.z = 0;
+                    cameraPosition.radius = _camTarget.radius;
+                }
+
+                updateCameraPosition();
+                updateWallVisibility();
+            }
+            window.setInsideView = setInsideView;
+
+            // ── helper: set camera and UI for "Outside" view ────────
+            function setOutsideView() {
+                viewMode = 'outside';
+                console.log(`📍 View Mode: OUTSIDE`);
+
+                // Update UI buttons
+                document.querySelectorAll('.view-mode-toggle').forEach(b => b.classList.toggle('active', b.dataset.view === 'outside'));
+                if (typeof _syncRtpViewBtns === 'function') _syncRtpViewBtns();
+
+                // Flush surface-specific cache
+                Object.keys(loadedTextures).forEach(k => {
+                    if (k.includes('::')) delete loadedTextures[k];
+                });
+                createTiles();
+
+                // Set camera target
+                if (typeof _camTarget !== 'undefined') {
+                    _camTarget.radius = Math.max(10, Math.max(roomLength, roomWidth) * 1.5);
+                    _camTargetPos.x = 0; _camTargetPos.y = roomHeight / 3; _camTargetPos.z = 0;
+                    cameraPosition.radius = _camTarget.radius;
+                }
+
+                updateCameraPosition();
+                updateWallVisibility();
+            }
+            window.setOutsideView = setOutsideView;
+
             // View Mode Toggle
             document.querySelectorAll('.view-mode-toggle').forEach(btn => {
                 btn.addEventListener('click', () => {
                     const view = btn.dataset.view;
-
-                    // Update active state
-                    document.querySelectorAll('.view-mode-toggle').forEach(b => b.classList.remove('active'));
-                    btn.classList.add('active');
-
-                    // Update view mode
-                    viewMode = view;
-                    console.log(`📍 View Mode Changed: ${viewMode.toUpperCase()}`);
-
-                    // Recreate tiles — flush surface-specific cache so orientations update
-                    Object.keys(loadedTextures).forEach(k => {
-                        if (k.includes('::')) delete loadedTextures[k];
-                    });
-                    createTiles();
-
-                    // Adjust camera for inside/outside view
-                    if (viewMode === 'inside') {
-                        // Inside view - camera inside the room
-                        _camTarget.radius = Math.min(roomLength, roomWidth) * 0.4;
-                        _camTargetPos.x = 0; _camTargetPos.y = roomHeight / 2; _camTargetPos.z = 0;
-                    } else {
-                        // Outside view - camera outside the room
-                        _camTarget.radius = Math.max(10, Math.max(roomLength, roomWidth) * 1.5);
-                        _camTargetPos.x = 0; _camTargetPos.y = roomHeight / 3; _camTargetPos.z = 0;
-                    }
-                    // Sync raw position so damping starts from correct point
-                    cameraPosition.radius = _camTarget.radius;
-
-                    updateCameraPosition();
-                    updateWallVisibility();
+                    if (view === 'inside') setInsideView();
+                    else setOutsideView();
                 });
             });
 
@@ -5206,17 +5227,17 @@
             toggleLeftBtn.addEventListener('click', () => {
                 leftPanelsVisible = !leftPanelsVisible;
 
+                // Hide all left overlays first to prevent stacking
+                if (infoOverlay) infoOverlay.classList.add('hidden');
+                if (tilesInfoOverlay) tilesInfoOverlay.classList.add('hidden');
+
                 if (leftPanelsVisible) {
-                    /* Clicking left-toggle now shows Controls Guide */
-                    if (typeof switchFeaturePanel === 'function') switchFeaturePanel('controls-guide');
+                    // Force only the default infoOverlay to be visible
+                    if (infoOverlay) infoOverlay.classList.remove('hidden');
                     toggleLeftBtn.classList.remove('panels-hidden');
-                    toggleLeftBtn.setAttribute('data-tooltip', 'Hide Info Panels (Press I)');
                     toggleLeftBtn.querySelector('.toggle-icon').textContent = '◀';
                 } else {
-                    if (infoOverlay) infoOverlay.classList.add('hidden');
-                    if (tilesInfoOverlay) tilesInfoOverlay.classList.add('hidden');
                     toggleLeftBtn.classList.add('panels-hidden');
-                    toggleLeftBtn.setAttribute('data-tooltip', 'Show Info Panels (Press I)');
                     toggleLeftBtn.querySelector('.toggle-icon').textContent = '▶';
                 }
             });
@@ -5226,20 +5247,16 @@
                 var rtPanel = document.getElementById('right-tile-panel');
 
                 if (rightPanelVisible) {
-                    /* Restore whichever panel was active */
-                    if (typeof switchFeaturePanel === 'function') {
-                        switchFeaturePanel(window._currentFeaturePanel || 'tiles');
-                    } else {
-                        controlsPanel.classList.remove('hidden');
-                    }
-                    toggleRightBtn.classList.remove('panel-hidden');
-                    toggleRightBtn.setAttribute('data-tooltip', 'Hide Controls Panel (Press C)');
+                    controlsPanel.classList.remove('hidden');
+                    if (rtPanel) { rtPanel.classList.add('rtp-open'); }
+                    document.body.classList.add('right-panel-open');
+                    // Force the tiles panel to be the default view
+                    if (typeof switchFeaturePanel === 'function') switchFeaturePanel('tiles');
                     toggleRightBtn.querySelector('.toggle-icon').textContent = '▶';
                 } else {
                     controlsPanel.classList.add('hidden');
                     if (rtPanel) { rtPanel.classList.remove('rtp-open'); }
-                    toggleRightBtn.classList.add('panel-hidden');
-                    toggleRightBtn.setAttribute('data-tooltip', 'Show Controls Panel (Press C)');
+                    document.body.classList.remove('right-panel-open');
                     toggleRightBtn.querySelector('.toggle-icon').textContent = '◀';
                 }
             });
@@ -11013,18 +11030,20 @@
                 if (dimsSection) dimsSection.classList.add('dims-locked');
 
                 // ── v18: move camera INSIDE the room and sync UI ──
-                viewMode = 'inside';
-                // Place camera inside: small radius (1/4 of shorter wall), eye-level target
-                cameraPosition.theta = Math.PI * 0.75; // corner angle — see two walls
-                cameraPosition.phi = Math.PI / 2.1;  // near-horizontal, eye-level
-                cameraPosition.radius = Math.min(roomLength, roomWidth) * 0.35;
-                cameraTarget.set(0, roomHeight * 0.45, 0);
-                updateCameraPosition();
-                updateWallVisibility();
-                // Sync the view-mode toggle buttons in the sidebar
-                document.querySelectorAll('.view-mode-toggle').forEach(b => b.classList.remove('active'));
-                const insideBtn = document.getElementById('view-inside');
-                if (insideBtn) insideBtn.classList.add('active');
+                if (typeof setInsideView === 'function') {
+                    setInsideView();
+                } else {
+                    viewMode = 'inside';
+                    cameraPosition.theta = Math.PI * 0.75;
+                    cameraPosition.phi = Math.PI / 2.1;
+                    cameraPosition.radius = Math.min(roomLength, roomWidth) * 0.35;
+                    cameraTarget.set(0, roomHeight * 0.45, 0);
+                    updateCameraPosition();
+                    updateWallVisibility();
+                    document.querySelectorAll('.view-mode-toggle').forEach(b => b.classList.remove('active'));
+                    const insideBtn = document.getElementById('view-inside');
+                    if (insideBtn) insideBtn.classList.add('active');
+                }
                 // Mark active preset in the viewport bar
                 _vpSetActive('luxury');
 
@@ -11080,17 +11099,20 @@
             if (scene) { createRoom(); createTiles(); }
 
             // 6. Reset camera to default outside view
-            viewMode = 'outside';
-            cameraPosition.theta = Math.PI / 4;
-            cameraPosition.phi = Math.PI / 3.5;
-            cameraPosition.radius = 12;
-            cameraTarget.set(0, 1, 0);
-            if (typeof updateCameraPosition === 'function') updateCameraPosition();
-            if (typeof updateWallVisibility === 'function') updateWallVisibility();
-            // Sync sidebar view-mode buttons
-            document.querySelectorAll('.view-mode-toggle').forEach(b => b.classList.remove('active'));
-            const outsideBtn = document.getElementById('view-outside');
-            if (outsideBtn) outsideBtn.classList.add('active');
+                if (typeof setOutsideView === 'function') {
+                    setOutsideView();
+                } else {
+                    viewMode = 'outside';
+                    cameraPosition.theta = Math.PI / 4;
+                    cameraPosition.phi = Math.PI / 3.5;
+                    cameraPosition.radius = 12;
+                    cameraTarget.set(0, 1, 0);
+                    if (typeof updateCameraPosition === 'function') updateCameraPosition();
+                    if (typeof updateWallVisibility === 'function') updateWallVisibility();
+                    document.querySelectorAll('.view-mode-toggle').forEach(b => b.classList.remove('active'));
+                    const outsideBtn = document.getElementById('view-outside');
+                    if (outsideBtn) outsideBtn.classList.add('active');
+                }
             // Clear active highlight in viewport bar
             _vpSetActive('');
 
@@ -13056,11 +13078,28 @@
                 /* Hide #controls sidebar initially — tile panel is default */
                 var controlsPanel = document.getElementById('controls');
                 if (controlsPanel) controlsPanel.classList.add('hidden');
+                
+                var rtpPanel = document.getElementById('right-tile-panel');
+                if (rtpPanel) rtpPanel.classList.remove('rtp-open');
+
                 /* Hide overlay panels initially */
                 var infoOverlay = document.querySelector('.info-overlay');
                 var tilesOverlay = document.querySelector('.tiles-info-overlay');
                 if (infoOverlay) infoOverlay.classList.add('hidden');
                 if (tilesOverlay) tilesOverlay.classList.add('hidden');
+
+                // Initialize Toggle Buttons
+                var leftToggle = document.getElementById('toggle-left-panels');
+                if (leftToggle) {
+                    leftToggle.classList.add('panels-hidden');
+                    leftToggle.querySelector('.toggle-icon').textContent = '▶';
+                }
+
+                var rightToggle = document.getElementById('toggle-right-panel');
+                if (rightToggle) {
+                    rightToggle.classList.add('panel-hidden');
+                    rightToggle.querySelector('.toggle-icon').textContent = '◀';
+                }
                 /* Init Choose Design grid: room-card click → loadRoomPreset or activateCustomDesignMode */
                 var designGrid = document.getElementById('design-room-grid');
                 if (designGrid) {
@@ -13081,14 +13120,16 @@
                 }
                 /* Start view button sync */
                 _syncRtpViewBtns();
+                
+                /* Force Inside View on Load */
+                if (typeof setInsideView === 'function') {
+                    setInsideView();
+                } else if (typeof document.getElementById('view-inside').click === 'function') {
+                    document.getElementById('view-inside').click();
+                }
             });
 
-            /* ── Auto-open tile panel after page load ───────────────── */
-            window.addEventListener('load', function () {
-                setTimeout(function () {
-                    switchFeaturePanel('tiles');
-                }, 800);
-            });
+            /* ── Removed Auto-open tile panel after page load ───────────────── */
 
         }());
     </script>
@@ -13117,14 +13158,13 @@
                 var rw = (typeof roomWidth !== 'undefined' ? roomWidth : 5);
                 var rh = (typeof roomHeight !== 'undefined' ? roomHeight : 3);
 
-                /* Front-facing outside view — matches the screenshot angle:
-                   camera centred in front of room, slightly elevated, showing all interior walls */
-                var radius = Math.max(10, Math.max(rl, rw) * 1.5);
+                /* Inside view — matching the "🚪 Inside" button click */
+                var radius = Math.min(rl, rw) * 0.35;
 
-                cameraPosition.theta = Math.PI / 2;       /* directly in front (along +Z axis) */
-                cameraPosition.phi = Math.PI / 2.5;     /* ~72° from top — slightly elevated, walls dominate */
+                cameraPosition.theta = Math.PI * 0.75; // corner angle — see two walls
+                cameraPosition.phi = Math.PI / 2.1;  // near-horizontal, eye-level
                 cameraPosition.radius = radius;
-                cameraTarget.set(0, rh * 0.3, 0);          /* look at lower-third of room */
+                cameraTarget.set(0, rh * 0.45, 0);
 
                 /* Sync the internal lerp target so there is no drift */
                 if (typeof _camTarget !== 'undefined') {
@@ -13138,20 +13178,24 @@
                    raycaster so the user can double-click them to apply tiles.
                    handleOutsideView() opens the front wall automatically based on camera
                    position, independently of viewMode. */
-                if (typeof viewMode !== 'undefined') {
-                    viewMode = 'inside';
-                }
-                if (typeof updateWallVisibility === 'function') {
-                    updateWallVisibility();
-                }
-                /* Sync the view-mode toggle buttons */
-                document.querySelectorAll('.view-mode-toggle').forEach(function (b) {
-                    b.classList.remove('active');
-                });
-                var insideBtn = document.getElementById('view-inside');
-                if (insideBtn) insideBtn.classList.add('active');
+                if (typeof setInsideView === 'function') {
+                    setInsideView();
+                } else {
+                    if (typeof viewMode !== 'undefined') {
+                        viewMode = 'inside';
+                    }
+                    if (typeof updateWallVisibility === 'function') {
+                        updateWallVisibility();
+                    }
+                    /* Sync the view-mode toggle buttons */
+                    document.querySelectorAll('.view-mode-toggle').forEach(function (b) {
+                        b.classList.remove('active');
+                    });
+                    var insideBtn = document.getElementById('view-inside');
+                    if (insideBtn) insideBtn.classList.add('active');
 
-                updateCameraPosition();
+                    updateCameraPosition();
+                }
                 return true;
             }
 
