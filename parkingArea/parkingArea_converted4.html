@@ -22,26 +22,186 @@
             padding: 0;
             padding-top: 50px;
         }
-        .top-design-navbar { position: fixed; top: 0; left: 0; right: 0; height: 50px; display: flex; align-items: center; padding: 0 12px; gap: 12px; background: rgba(255,255,255,0.98); backdrop-filter: blur(12px); border-bottom: 1px solid rgba(99,102,241,0.15); box-shadow: 0 2px 12px rgba(0,0,0,0.06); z-index: 700; }
-        .top-design-navbar .hamburger-btn { width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; background: transparent; border: none; border-radius: 10px; cursor: pointer; color: #475569; font-size: 1.4rem; flex-shrink: 0; transition: background 0.2s, color 0.2s; }
-        .top-design-navbar .hamburger-btn:hover { background: #f1f5f9; color: #6366f1; }
-        .top-design-navbar .design-links { display: flex; align-items: center; justify-content: space-evenly; flex: 1; min-width: 0; width: 100%; gap: 4px; padding: 0 8px; }
-        .top-design-navbar .design-links a { display: inline-flex; align-items: center; justify-content: center; gap: 6px; flex: 1; min-width: 0; max-width: 140px; padding: 10px 12px; font-size: 0.78rem; font-weight: 600; color: #475569; text-decoration: none; border-radius: 8px; white-space: nowrap; transition: background 0.2s, color 0.2s; }
-        .top-design-navbar .design-links a .nav-icon { font-size: 1rem; flex-shrink: 0; line-height: 1; }
-        .top-design-navbar .design-links a:hover { background: #f1f5f9; color: #6366f1; }
-        .top-design-navbar .design-links a.active-design { background: linear-gradient(135deg, #6366f1, #8b5cf6); color: #fff; }
-        @media (max-width: 900px) { .top-design-navbar .design-links a { font-size: 0.7rem; padding: 8px 6px; max-width: none; } .top-design-navbar .design-links a .nav-icon { font-size: 0.9rem; } }
-        .sidebar-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.35); z-index: 698; opacity: 0; pointer-events: none; transition: opacity 0.25s ease; }
-        .sidebar-overlay.open { opacity: 1; pointer-events: all; }
-        .left-app-sidebar { position: fixed; top: 50px; left: 0; width: 280px; max-width: 85vw; height: calc(100vh - 50px); background: #fff; box-shadow: 4px 0 24px rgba(0,0,0,0.12); z-index: 699; transform: translateX(-100%); transition: transform 0.28s cubic-bezier(0.4,0,0.2,1); overflow-y: auto; display: flex; flex-direction: column; padding: 16px 0; }
-        .left-app-sidebar.open { transform: translateX(0); }
-        .left-app-sidebar .sidebar-title { padding: 0 20px 12px; font-size: 0.75rem; font-weight: 700; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.06em; }
-        .left-app-sidebar .feat-btn { margin: 4px 12px; text-align: left; padding: 10px 16px !important; border-radius: 10px !important; }
-        .left-app-sidebar .sidebar-footer { margin-top: auto; padding: 16px 20px; border-top: 1px solid #e2e8f0; }
-        .left-app-sidebar .sidebar-footer a { display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; font-size: 0.85rem; font-weight: 600; color: #64748b; text-decoration: none; border-radius: 10px; transition: background 0.2s, color 0.2s; }
-        .left-app-sidebar .sidebar-footer a:hover { background: #f1f5f9; color: #6366f1; }
-        #top-feature-bar { display: none !important; }
-        #back-to-dashboard { display: none !important; }
+
+        .top-design-navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            padding: 0 12px;
+            gap: 12px;
+            background: rgba(255, 255, 255, 0.98);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(99, 102, 241, 0.15);
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+            z-index: 700;
+        }
+
+        .top-design-navbar .hamburger-btn {
+            width: 44px;
+            height: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: transparent;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            color: #475569;
+            font-size: 1.4rem;
+            flex-shrink: 0;
+            transition: background 0.2s, color 0.2s;
+        }
+
+        .top-design-navbar .hamburger-btn:hover {
+            background: #f1f5f9;
+            color: #6366f1;
+        }
+
+        .top-design-navbar .design-links {
+            display: flex;
+            align-items: center;
+            justify-content: space-evenly;
+            flex: 1;
+            min-width: 0;
+            width: 100%;
+            gap: 4px;
+            padding: 0 8px;
+        }
+
+        .top-design-navbar .design-links a {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            flex: 1;
+            min-width: 0;
+            max-width: 140px;
+            padding: 10px 12px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: #475569;
+            text-decoration: none;
+            border-radius: 8px;
+            white-space: nowrap;
+            transition: background 0.2s, color 0.2s;
+        }
+
+        .top-design-navbar .design-links a .nav-icon {
+            font-size: 1rem;
+            flex-shrink: 0;
+            line-height: 1;
+        }
+
+        .top-design-navbar .design-links a:hover {
+            background: #f1f5f9;
+            color: #6366f1;
+        }
+
+        .top-design-navbar .design-links a.active-design {
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            color: #fff;
+        }
+
+        @media (max-width: 900px) {
+            .top-design-navbar .design-links a {
+                font-size: 0.7rem;
+                padding: 8px 6px;
+                max-width: none;
+            }
+
+            .top-design-navbar .design-links a .nav-icon {
+                font-size: 0.9rem;
+            }
+        }
+
+        .sidebar-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.35);
+            z-index: 698;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.25s ease;
+        }
+
+        .sidebar-overlay.open {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .left-app-sidebar {
+            position: fixed;
+            top: 50px;
+            left: 0;
+            width: 280px;
+            max-width: 85vw;
+            height: calc(100vh - 50px);
+            background: #fff;
+            box-shadow: 4px 0 24px rgba(0, 0, 0, 0.12);
+            z-index: 699;
+            transform: translateX(-100%);
+            transition: transform 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            padding: 16px 0;
+        }
+
+        .left-app-sidebar.open {
+            transform: translateX(0);
+        }
+
+        .left-app-sidebar .sidebar-title {
+            padding: 0 20px 12px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: #94a3b8;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+        }
+
+        .left-app-sidebar .feat-btn {
+            margin: 4px 12px;
+            text-align: left;
+            padding: 10px 16px !important;
+            border-radius: 10px !important;
+        }
+
+        .left-app-sidebar .sidebar-footer {
+            margin-top: auto;
+            padding: 16px 20px;
+            border-top: 1px solid #e2e8f0;
+        }
+
+        .left-app-sidebar .sidebar-footer a {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 16px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #64748b;
+            text-decoration: none;
+            border-radius: 10px;
+            transition: background 0.2s, color 0.2s;
+        }
+
+        .left-app-sidebar .sidebar-footer a:hover {
+            background: #f1f5f9;
+            color: #6366f1;
+        }
+
+        #top-feature-bar {
+            display: none !important;
+        }
+
+        #back-to-dashboard {
+            display: none !important;
+        }
 
         #app {
             display: flex;
@@ -161,6 +321,7 @@
             grid-template-columns: repeat(3, 1fr);
             gap: 8px;
         }
+
         .room-card {
             padding: 12px 6px;
             background: #fafafa;
@@ -169,20 +330,34 @@
             cursor: pointer;
             text-align: center;
             transition: all 0.2s ease;
-            box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
         }
+
         .room-card:hover {
             transform: translateY(-2px);
             border-color: #667eea;
-            box-shadow: 0 4px 12px rgba(102,126,234,0.15);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.15);
         }
+
         .room-card.active {
             border-color: #667eea;
             background: #ffffff;
-            box-shadow: 0 0 0 3px rgba(102,126,234,0.12);
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.12);
         }
-        .room-card .icon { font-size: 1.4rem; display: block; margin-bottom: 4px; }
-        .room-card .label { font-size: 0.72rem; font-weight: 700; color: #424242; text-transform: uppercase; letter-spacing: 0.04em; }
+
+        .room-card .icon {
+            font-size: 1.4rem;
+            display: block;
+            margin-bottom: 4px;
+        }
+
+        .room-card .label {
+            font-size: 0.72rem;
+            font-weight: 700;
+            color: #424242;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
 
         /* Tile Gallery */
         .tile-gallery {
@@ -912,200 +1087,432 @@
         input:checked+.slider:before {
             transform: translateX(20px);
         }
-    
+
         /* ══════════════════════════════════════════════════
            RIGHT TILE PANEL — v22 style slide-in overlay
         ══════════════════════════════════════════════════ */
         #right-tile-panel {
             position: fixed;
-            top: 0; right: 0;
-            width: 400px; height: 100vh;
+            top: 0;
+            right: 0;
+            width: 400px;
+            height: 100vh;
             background: #fff;
             z-index: 500;
-            display: flex; flex-direction: column;
-            box-shadow: -8px 0 40px rgba(99,102,241,0.18), -2px 0 8px rgba(0,0,0,0.08);
-            border-left: 1px solid rgba(99,102,241,0.12);
+            display: flex;
+            flex-direction: column;
+            box-shadow: -8px 0 40px rgba(99, 102, 241, 0.18), -2px 0 8px rgba(0, 0, 0, 0.08);
+            border-left: 1px solid rgba(99, 102, 241, 0.12);
             transform: translateX(100%);
-            transition: transform 0.35s cubic-bezier(0.4,0,0.2,1), opacity 0.35s ease;
-            opacity: 0; pointer-events: none;
+            transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.35s ease;
+            opacity: 0;
+            pointer-events: none;
         }
+
         #right-tile-panel.rtp-open {
-            transform: translateX(0); opacity: 1; pointer-events: all;
+            transform: translateX(0);
+            opacity: 1;
+            pointer-events: all;
         }
+
         #rtp-header {
-            display: flex; align-items: center; justify-content: space-between;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
             padding: 16px 18px 14px;
             background: linear-gradient(135deg, #eef2ff 0%, #f5f3ff 100%);
-            border-bottom: 1px solid rgba(99,102,241,0.14); flex-shrink: 0;
+            border-bottom: 1px solid rgba(99, 102, 241, 0.14);
+            flex-shrink: 0;
         }
+
         #rtp-title {
-            font-size: 0.95rem; font-weight: 800;
+            font-size: 0.95rem;
+            font-weight: 800;
             background: linear-gradient(135deg, #6366f1, #8b5cf6);
-            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-            background-clip: text; letter-spacing: -0.02em;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: -0.02em;
         }
+
         #rtp-close-btn {
             background: linear-gradient(135deg, #f43f5e, #ec4899) !important;
-            color: white !important; border: none !important;
-            padding: 7px 14px !important; border-radius: 20px !important;
-            font-size: 0.75rem !important; font-weight: 700 !important;
-            cursor: pointer !important; box-shadow: 0 2px 10px rgba(244,63,94,0.3) !important;
-            transition: all 0.2s ease !important; letter-spacing: 0.02em;
+            color: white !important;
+            border: none !important;
+            padding: 7px 14px !important;
+            border-radius: 20px !important;
+            font-size: 0.75rem !important;
+            font-weight: 700 !important;
+            cursor: pointer !important;
+            box-shadow: 0 2px 10px rgba(244, 63, 94, 0.3) !important;
+            transition: all 0.2s ease !important;
+            letter-spacing: 0.02em;
         }
-        #rtp-close-btn:hover { transform: translateY(-1px) !important; filter: brightness(1.08) !important; }
-        #rtp-view-toggle { display:flex; gap:6px; padding:8px 14px 0; background:#fafbff; }
+
+        #rtp-close-btn:hover {
+            transform: translateY(-1px) !important;
+            filter: brightness(1.08) !important;
+        }
+
+        #rtp-view-toggle {
+            display: flex;
+            gap: 6px;
+            padding: 8px 14px 0;
+            background: #fafbff;
+        }
+
         #rtp-surface-tabs {
-            display: flex; flex-wrap: wrap; gap: 6px;
-            padding: 12px 14px; background: #fafbff;
-            border-bottom: 1px solid #e8eaf0; flex-shrink: 0;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            padding: 12px 14px;
+            background: #fafbff;
+            border-bottom: 1px solid #e8eaf0;
+            flex-shrink: 0;
         }
+
         .rtp-surface-btn {
-            flex: 1; min-width: calc(33% - 4px);
-            padding: 7px 6px !important; font-size: 0.68rem !important; font-weight: 700 !important;
-            background: #fff !important; border: 1.5px solid #e2e8f0 !important;
-            border-radius: 8px !important; color: #64748b !important;
-            cursor: pointer !important; transition: all 0.2s ease !important;
-            text-align: center !important; box-shadow: 0 1px 3px rgba(0,0,0,0.04) !important;
+            flex: 1;
+            min-width: calc(33% - 4px);
+            padding: 7px 6px !important;
+            font-size: 0.68rem !important;
+            font-weight: 700 !important;
+            background: #fff !important;
+            border: 1.5px solid #e2e8f0 !important;
+            border-radius: 8px !important;
+            color: #64748b !important;
+            cursor: pointer !important;
+            transition: all 0.2s ease !important;
+            text-align: center !important;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04) !important;
             font-family: inherit !important;
         }
-        .rtp-surface-btn:hover { border-color: #818cf8 !important; background: #f5f3ff !important; color: #6366f1 !important; }
+
+        .rtp-surface-btn:hover {
+            border-color: #818cf8 !important;
+            background: #f5f3ff !important;
+            color: #6366f1 !important;
+        }
+
         .rtp-surface-btn.rtp-active {
             background: linear-gradient(135deg, #6366f1, #8b5cf6) !important;
-            border-color: transparent !important; color: white !important;
-            box-shadow: 0 3px 12px rgba(99,102,241,0.38) !important;
+            border-color: transparent !important;
+            color: white !important;
+            box-shadow: 0 3px 12px rgba(99, 102, 241, 0.38) !important;
         }
+
         #rtp-surface-label {
-            font-size: 0.7rem; font-weight: 700; color: #64748b;
-            text-transform: uppercase; letter-spacing: 0.08em;
-            padding: 6px 14px 4px; flex-shrink: 0;
+            font-size: 0.7rem;
+            font-weight: 700;
+            color: #64748b;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            padding: 6px 14px 4px;
+            flex-shrink: 0;
         }
-        #rtp-scroll { flex: 1; overflow-y: auto; padding: 10px 12px 12px; }
-        #rtp-scroll::-webkit-scrollbar { width: 4px; }
-        #rtp-scroll::-webkit-scrollbar-thumb { background: #c7d2fe; border-radius: 99px; }
+
+        #rtp-scroll {
+            flex: 1;
+            overflow-y: auto;
+            padding: 10px 12px 12px;
+        }
+
+        #rtp-scroll::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        #rtp-scroll::-webkit-scrollbar-thumb {
+            background: #c7d2fe;
+            border-radius: 99px;
+        }
+
         #rtp-hint {
-            text-align: center; padding: 20px 16px;
-            color: #94a3b8; font-size: 0.78rem; line-height: 1.6;
+            text-align: center;
+            padding: 20px 16px;
+            color: #94a3b8;
+            font-size: 0.78rem;
+            line-height: 1.6;
         }
-        #rtp-hint .rtp-hint-icon { font-size: 2.2rem; display: block; margin-bottom: 8px; }
+
+        #rtp-hint .rtp-hint-icon {
+            font-size: 2.2rem;
+            display: block;
+            margin-bottom: 8px;
+        }
+
         /* RTP tile cards (same as stepriser — card layout for floor tile pattern) */
         .rtp-tile-card {
-            display: flex; align-items: center; gap: 12px;
-            padding: 10px 12px; border-radius: 12px;
-            border: 1.5px solid #e2e8f0; background: #fff;
-            cursor: pointer; transition: all 0.22s ease;
-            margin-bottom: 8px; box-shadow: 0 1px 4px rgba(99,102,241,0.05);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 12px;
+            border-radius: 12px;
+            border: 1.5px solid #e2e8f0;
+            background: #fff;
+            cursor: pointer;
+            transition: all 0.22s ease;
+            margin-bottom: 8px;
+            box-shadow: 0 1px 4px rgba(99, 102, 241, 0.05);
         }
+
         .rtp-tile-card:hover {
-            border-color: #818cf8; background: #f5f3ff;
-            transform: translateX(3px); box-shadow: 0 4px 16px rgba(99,102,241,0.12);
+            border-color: #818cf8;
+            background: #f5f3ff;
+            transform: translateX(3px);
+            box-shadow: 0 4px 16px rgba(99, 102, 241, 0.12);
         }
+
         .rtp-tile-card.rtp-card-active {
             border-color: #6366f1;
-            background: linear-gradient(135deg, rgba(99,102,241,0.05), rgba(139,92,246,0.04));
-            box-shadow: 0 4px 16px rgba(99,102,241,0.18), 0 0 0 2px rgba(99,102,241,0.15);
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.05), rgba(139, 92, 246, 0.04));
+            box-shadow: 0 4px 16px rgba(99, 102, 241, 0.18), 0 0 0 2px rgba(99, 102, 241, 0.15);
         }
+
         .rtp-card-thumb {
-            width: 64px; height: 64px; border-radius: 8px;
-            object-fit: cover; border: 1px solid rgba(99,102,241,0.12);
-            flex-shrink: 0; background: #f0f2f8; display: block;
+            width: 64px;
+            height: 64px;
+            border-radius: 8px;
+            object-fit: cover;
+            border: 1px solid rgba(99, 102, 241, 0.12);
+            flex-shrink: 0;
+            background: #f0f2f8;
+            display: block;
         }
+
         .rtp-card-thumb-placeholder {
-            width: 64px; height: 64px; border-radius: 8px;
+            width: 64px;
+            height: 64px;
+            border-radius: 8px;
             background: linear-gradient(135deg, #e8eaf0, #f0f2f8);
-            display: flex; align-items: center; justify-content: center;
-            font-size: 1.6rem; flex-shrink: 0;
-            border: 1px solid rgba(99,102,241,0.12);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.6rem;
+            flex-shrink: 0;
+            border: 1px solid rgba(99, 102, 241, 0.12);
         }
-        .rtp-card-info { flex: 1; min-width: 0; }
+
+        .rtp-card-info {
+            flex: 1;
+            min-width: 0;
+        }
+
         .rtp-card-name {
-            font-size: 0.8rem; font-weight: 700; color: #1e1b4b;
-            margin-bottom: 3px; white-space: nowrap;
-            overflow: hidden; text-overflow: ellipsis;
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: #1e1b4b;
+            margin-bottom: 3px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
         }
-        .rtp-card-size { font-size: 0.68rem; color: #64748b; font-weight: 500; }
+
+        .rtp-card-size {
+            font-size: 0.68rem;
+            color: #64748b;
+            font-weight: 500;
+        }
+
         .rtp-card-surface {
-            font-size: 0.62rem; color: #8b5cf6; font-weight: 600;
-            text-transform: uppercase; letter-spacing: 0.05em; margin-top: 2px;
+            font-size: 0.62rem;
+            color: #8b5cf6;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-top: 2px;
         }
-        .rtp-card-check { font-size: 1.1rem; opacity: 0; transition: opacity 0.2s; flex-shrink: 0; }
-        .rtp-tile-card.rtp-card-active .rtp-card-check { opacity: 1; }
+
+        .rtp-card-check {
+            font-size: 1.1rem;
+            opacity: 0;
+            transition: opacity 0.2s;
+            flex-shrink: 0;
+        }
+
+        .rtp-tile-card.rtp-card-active .rtp-card-check {
+            opacity: 1;
+        }
+
         #rtp-rotation-row {
-            display: flex; gap: 6px; padding: 10px 12px;
-            border-top: 1px solid #e8eaf0; background: #fafbff; flex-shrink: 0;
+            display: flex;
+            gap: 6px;
+            padding: 10px 12px;
+            border-top: 1px solid #e8eaf0;
+            background: #fafbff;
+            flex-shrink: 0;
         }
+
         .rtp-rot-btn {
-            flex: 1; padding: 7px 4px !important; font-size: 0.7rem !important;
-            font-weight: 700 !important; background: #fff !important;
-            border: 1.5px solid #e2e8f0 !important; border-radius: 7px !important;
-            color: #64748b !important; cursor: pointer !important;
-            transition: all 0.2s !important; font-family: inherit !important;
+            flex: 1;
+            padding: 7px 4px !important;
+            font-size: 0.7rem !important;
+            font-weight: 700 !important;
+            background: #fff !important;
+            border: 1.5px solid #e2e8f0 !important;
+            border-radius: 7px !important;
+            color: #64748b !important;
+            cursor: pointer !important;
+            transition: all 0.2s !important;
+            font-family: inherit !important;
         }
-        .rtp-rot-btn:hover { border-color: #6366f1 !important; background: #f5f3ff !important; color: #6366f1 !important; }
+
+        .rtp-rot-btn:hover {
+            border-color: #6366f1 !important;
+            background: #f5f3ff !important;
+            color: #6366f1 !important;
+        }
+
         #rtp-remove-btn {
-            padding: 8px !important; font-size: 0.72rem !important; font-weight: 700 !important;
-            background: rgba(244,63,94,0.07) !important; border: 1.5px solid #f43f5e !important;
-            border-radius: 7px !important; color: #f43f5e !important; cursor: pointer !important;
-            margin: 4px 12px 8px !important; width: calc(100% - 24px) !important;
-            transition: all 0.2s !important; font-family: inherit !important; display: none;
+            padding: 8px !important;
+            font-size: 0.72rem !important;
+            font-weight: 700 !important;
+            background: rgba(244, 63, 94, 0.07) !important;
+            border: 1.5px solid #f43f5e !important;
+            border-radius: 7px !important;
+            color: #f43f5e !important;
+            cursor: pointer !important;
+            margin: 4px 12px 8px !important;
+            width: calc(100% - 24px) !important;
+            transition: all 0.2s !important;
+            font-family: inherit !important;
+            display: none;
         }
-        #rtp-remove-btn:hover { background: rgba(244,63,94,0.15) !important; }
+
+        #rtp-remove-btn:hover {
+            background: rgba(244, 63, 94, 0.15) !important;
+        }
+
         #rtp-settings {
-            padding: 10px 14px 12px; border-top: 1px solid #e8eaf0;
-            background: #fafbff; flex-shrink: 0;
+            padding: 10px 14px 12px;
+            border-top: 1px solid #e8eaf0;
+            background: #fafbff;
+            flex-shrink: 0;
         }
+
         #rtp-settings-toggle {
-            font-size: 0.68rem; font-weight: 700; color: #6366f1;
-            text-transform: uppercase; letter-spacing: 0.06em;
-            cursor: pointer; display: flex; align-items: center; gap: 5px;
-            margin-bottom: 8px; user-select: none;
+            font-size: 0.68rem;
+            font-weight: 700;
+            color: #6366f1;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            margin-bottom: 8px;
+            user-select: none;
         }
-        #rtp-settings-body { display: none; }
-        #rtp-settings-body.open { display: block; }
-        .rtp-setting-row { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
-        .rtp-setting-label { font-size: 0.68rem; font-weight: 600; color: #64748b; width: 70px; flex-shrink: 0; }
+
+        #rtp-settings-body {
+            display: none;
+        }
+
+        #rtp-settings-body.open {
+            display: block;
+        }
+
+        .rtp-setting-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 8px;
+        }
+
+        .rtp-setting-label {
+            font-size: 0.68rem;
+            font-weight: 600;
+            color: #64748b;
+            width: 70px;
+            flex-shrink: 0;
+        }
+
         .rtp-setting-val {
-            font-size: 0.68rem; font-weight: 700; color: #6366f1;
-            background: rgba(99,102,241,0.1); padding: 2px 7px;
-            border-radius: 20px; min-width: 42px; text-align: center;
+            font-size: 0.68rem;
+            font-weight: 700;
+            color: #6366f1;
+            background: rgba(99, 102, 241, 0.1);
+            padding: 2px 7px;
+            border-radius: 20px;
+            min-width: 42px;
+            text-align: center;
         }
 
         /* ══════════════════════════════════════════════════
            TOP FEATURE BAR
         ══════════════════════════════════════════════════ */
         #top-feature-bar {
-            position: fixed; top: 14px;
-            left: calc(50% - 200px); transform: translateX(-50%);
-            display: flex; gap: 5px; z-index: 600;
-            background: rgba(255,255,255,0.97);
-            backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px);
-            padding: 7px 10px; border-radius: 9999px;
-            box-shadow: 0 4px 24px rgba(99,102,241,0.18), 0 2px 8px rgba(0,0,0,0.1), 0 0 0 1px rgba(99,102,241,0.1);
-            border: 1px solid rgba(99,102,241,0.12); pointer-events: all;
+            position: fixed;
+            top: 14px;
+            left: calc(50% - 200px);
+            transform: translateX(-50%);
+            display: flex;
+            gap: 5px;
+            z-index: 600;
+            background: rgba(255, 255, 255, 0.97);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            padding: 7px 10px;
+            border-radius: 9999px;
+            box-shadow: 0 4px 24px rgba(99, 102, 241, 0.18), 0 2px 8px rgba(0, 0, 0, 0.1), 0 0 0 1px rgba(99, 102, 241, 0.1);
+            border: 1px solid rgba(99, 102, 241, 0.12);
+            pointer-events: all;
         }
+
         .feat-btn {
-            padding: 7px 13px !important; font-size: 0.72rem !important; font-weight: 700 !important;
-            background: transparent !important; border: 1.5px solid transparent !important;
-            border-radius: 9999px !important; color: #64748b !important;
-            cursor: pointer !important; transition: all 0.28s cubic-bezier(0.4,0,0.2,1) !important;
-            white-space: nowrap !important; box-shadow: none !important;
-            letter-spacing: 0.01em !important; font-family: inherit !important;
+            padding: 7px 13px !important;
+            font-size: 0.72rem !important;
+            font-weight: 700 !important;
+            background: transparent !important;
+            border: 1.5px solid transparent !important;
+            border-radius: 9999px !important;
+            color: #64748b !important;
+            cursor: pointer !important;
+            transition: all 0.28s cubic-bezier(0.4, 0, 0.2, 1) !important;
+            white-space: nowrap !important;
+            box-shadow: none !important;
+            letter-spacing: 0.01em !important;
+            font-family: inherit !important;
         }
-        .feat-btn:hover { background: #f5f3ff !important; color: #6366f1 !important; border-color: #e2e8f0 !important; transform: none !important; }
+
+        .feat-btn:hover {
+            background: #f5f3ff !important;
+            color: #6366f1 !important;
+            border-color: #e2e8f0 !important;
+            transform: none !important;
+        }
+
         .feat-btn.feat-active {
             background: linear-gradient(135deg, #6366f1, #8b5cf6) !important;
-            border-color: transparent !important; color: #fff !important;
-            box-shadow: 0 3px 12px rgba(99,102,241,0.4) !important;
+            border-color: transparent !important;
+            color: #fff !important;
+            box-shadow: 0 3px 12px rgba(99, 102, 241, 0.4) !important;
         }
 
         /* ── Feature panel visibility ── */
-        .section[data-feature] { display: none; }
-        .section[data-feature].fp-show { display: block !important; }
+        .section[data-feature] {
+            display: none;
+        }
+
+        .section[data-feature].fp-show {
+            display: block !important;
+        }
 
         /* ── Overlays: always hidden unless activated ── */
-        .info-overlay.hidden { transform: translateX(-120%); opacity: 0; pointer-events: none; visibility: hidden; }
-        .tiles-info-overlay.hidden { transform: translateX(-120%); opacity: 0; pointer-events: none; visibility: hidden; }
+        .info-overlay.hidden {
+            transform: translateX(-120%);
+            opacity: 0;
+            pointer-events: none;
+            visibility: hidden;
+        }
 
-    
+        .tiles-info-overlay.hidden {
+            transform: translateX(-120%);
+            opacity: 0;
+            pointer-events: none;
+            visibility: hidden;
+        }
+
+
         /* ══════════════════════════════════════════════════
            RTP TILE CARD STYLE — patch v2
            Transforms .tile-item inside #rtp-scroll into
@@ -1118,11 +1525,13 @@
             background: #ffffff !important;
             color: #1e1b4b !important;
         }
+
         #loading p {
             color: #64748b !important;
         }
+
         .loader {
-            border-color: rgba(99,102,241,0.2) !important;
+            border-color: rgba(99, 102, 241, 0.2) !important;
             border-top-color: #6366f1 !important;
         }
 
@@ -1136,7 +1545,8 @@
             border-radius: 12px !important;
             border: 1.5px solid #e2e8f0 !important;
             background-color: #fff !important;
-            background-image: none !important;   /* thumb moved to .rtp-ci-thumb */
+            background-image: none !important;
+            /* thumb moved to .rtp-ci-thumb */
             cursor: pointer !important;
             aspect-ratio: unset !important;
             height: auto !important;
@@ -1145,20 +1555,22 @@
             margin-bottom: 8px !important;
             width: 100% !important;
             box-sizing: border-box !important;
-            box-shadow: 0 1px 4px rgba(99,102,241,0.05) !important;
+            box-shadow: 0 1px 4px rgba(99, 102, 241, 0.05) !important;
             transition: all 0.22s ease !important;
             transform: none !important;
         }
+
         #rtp-scroll .tile-item:hover {
             border-color: #818cf8 !important;
             background-color: #f5f3ff !important;
             transform: translateX(3px) !important;
-            box-shadow: 0 4px 16px rgba(99,102,241,0.12) !important;
+            box-shadow: 0 4px 16px rgba(99, 102, 241, 0.12) !important;
         }
+
         #rtp-scroll .tile-item.active {
             border-color: #6366f1 !important;
-            background: linear-gradient(135deg, rgba(99,102,241,0.05), rgba(139,92,246,0.04)) !important;
-            box-shadow: 0 4px 16px rgba(99,102,241,0.18), 0 0 0 2px rgba(99,102,241,0.15) !important;
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.05), rgba(139, 92, 246, 0.04)) !important;
+            box-shadow: 0 4px 16px rgba(99, 102, 241, 0.18), 0 0 0 2px rgba(99, 102, 241, 0.15) !important;
         }
 
         /* Thumbnail div injected by observer */
@@ -1170,15 +1582,17 @@
             background-size: cover !important;
             background-position: center !important;
             background-color: #f0f2f8 !important;
-            border: 1px solid rgba(99,102,241,0.12) !important;
+            border: 1px solid rgba(99, 102, 241, 0.12) !important;
             display: block !important;
         }
+
         /* Info area */
         .rtp-ci-info {
             flex: 1 !important;
             min-width: 0 !important;
             overflow: hidden !important;
         }
+
         .rtp-ci-name {
             font-size: 0.8rem !important;
             font-weight: 700 !important;
@@ -1189,12 +1603,14 @@
             text-overflow: ellipsis !important;
             display: block !important;
         }
+
         .rtp-ci-size {
             font-size: 0.68rem !important;
             color: #64748b !important;
             font-weight: 500 !important;
             display: block !important;
         }
+
         .rtp-ci-surface {
             font-size: 0.62rem !important;
             color: #8b5cf6 !important;
@@ -1204,6 +1620,7 @@
             margin-top: 2px !important;
             display: block !important;
         }
+
         /* Check icon */
         .rtp-ci-check {
             font-size: 1.1rem !important;
@@ -1212,17 +1629,22 @@
             transition: opacity 0.2s !important;
             color: #22c55e !important;
         }
+
         #rtp-scroll .tile-item.active .rtp-ci-check {
             opacity: 1 !important;
         }
+
         /* Hide original label — replaced by rtp-ci-info */
         #rtp-scroll .tile-label {
             display: none !important;
         }
-        #rtp-scroll img.tile-img { display: none !important; }
+
+        #rtp-scroll img.tile-img {
+            display: none !important;
+        }
 
         /* ── SURFACE LABEL header above gallery ── */
-        .rtp-gallery-section.rtp-surface-active > h4 {
+        .rtp-gallery-section.rtp-surface-active>h4 {
             font-size: 0.7rem !important;
             font-weight: 800 !important;
             color: #94a3b8 !important;
@@ -1242,9 +1664,11 @@
             border: none !important;
             background: none !important;
         }
+
         #rtp-scroll .tile-dropdown-trigger {
             display: none !important;
         }
+
         #rtp-scroll .tile-dropdown-panel {
             display: flex !important;
             flex-direction: column !important;
@@ -1257,6 +1681,7 @@
             opacity: 1 !important;
             pointer-events: all !important;
         }
+
         /* design.html dropdown items → card style */
         #rtp-scroll .tile-dropdown-item {
             display: flex !important;
@@ -1272,20 +1697,23 @@
             margin-bottom: 8px !important;
             width: 100% !important;
             box-sizing: border-box !important;
-            box-shadow: 0 1px 4px rgba(99,102,241,0.05) !important;
+            box-shadow: 0 1px 4px rgba(99, 102, 241, 0.05) !important;
             min-height: 84px !important;
             transition: all 0.22s ease !important;
         }
+
         #rtp-scroll .tile-dropdown-item.selected {
             border-color: #6366f1 !important;
-            background: linear-gradient(135deg, rgba(99,102,241,0.05), rgba(139,92,246,0.04)) !important;
-            box-shadow: 0 4px 16px rgba(99,102,241,0.18), 0 0 0 2px rgba(99,102,241,0.15) !important;
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.05), rgba(139, 92, 246, 0.04)) !important;
+            box-shadow: 0 4px 16px rgba(99, 102, 241, 0.18), 0 0 0 2px rgba(99, 102, 241, 0.15) !important;
         }
+
         #rtp-scroll .tile-dropdown-item:hover {
             border-color: #818cf8 !important;
             background-color: #f5f3ff !important;
             transform: translateX(3px) !important;
         }
+
         #rtp-scroll .tile-dropdown-item.selected .rtp-ci-check {
             opacity: 1 !important;
         }
@@ -1301,30 +1729,34 @@
             align-items: center;
             gap: 6px;
             padding: 6px 16px;
-            background: rgba(255,255,255,0.95) !important;
+            background: rgba(255, 255, 255, 0.95) !important;
             background-image: none !important;
             backdrop-filter: blur(16px);
             -webkit-backdrop-filter: blur(16px);
-            border: 1px solid rgba(99,102,241,0.18) !important;
+            border: 1px solid rgba(99, 102, 241, 0.18) !important;
             border-radius: 9999px !important;
-            box-shadow: 0 2px 12px rgba(99,102,241,0.12), 0 1px 4px rgba(0,0,0,0.08) !important;
+            box-shadow: 0 2px 12px rgba(99, 102, 241, 0.12), 0 1px 4px rgba(0, 0, 0, 0.08) !important;
             color: #64748b !important;
             font-size: 0.72rem;
             font-weight: 600;
             font-family: inherit;
             text-decoration: none;
             cursor: pointer;
-            transition: all 0.28s cubic-bezier(0.4,0,0.2,1);
+            transition: all 0.28s cubic-bezier(0.4, 0, 0.2, 1);
             white-space: nowrap;
         }
+
         #back-to-dashboard:hover {
             background: #f5f3ff !important;
             color: #6366f1 !important;
-            border-color: rgba(99,102,241,0.35) !important;
-            box-shadow: 0 4px 18px rgba(99,102,241,0.2), 0 1px 4px rgba(0,0,0,0.08) !important;
+            border-color: rgba(99, 102, 241, 0.35) !important;
+            box-shadow: 0 4px 18px rgba(99, 102, 241, 0.2), 0 1px 4px rgba(0, 0, 0, 0.08) !important;
             transform: translateX(-50%) translateX(-100px) translateY(-1px);
         }
-        #back-to-dashboard::after { display: none !important; }
+
+        #back-to-dashboard::after {
+            display: none !important;
+        }
     </style>
 </head>
 
@@ -1332,26 +1764,39 @@
     <nav class="top-design-navbar">
         <button type="button" class="hamburger-btn" id="hamburger-btn" aria-label="Open menu">☰</button>
         <div class="design-links">
-            <a href="../living_room/living_room.html" class="design-link"><span class="nav-icon">🛋️</span> Living Room</a>
+            <a href="../living_room/living_room.html" class="design-link"><span class="nav-icon">🛋️</span> Living
+                Room</a>
             <a href="../Kitchen/design_converted4.html" class="design-link"><span class="nav-icon">🍳</span> Kitchen</a>
-            <a href="../MasterBadroom/bedroom_v27.html" class="design-link"><span class="nav-icon">🛏️</span> Bedroom</a>
-            <a href="../bathroom1/tiles_3d/bathroom_converted4.html" class="design-link"><span class="nav-icon">🚿</span> Bathroom</a>
-            <a href="../stepriser_floor/stepriser_converted4.html" class="design-link"><span class="nav-icon">🪜</span> Step Riser</a>
-            <a href="parkingArea_converted4.html" class="design-link active-design"><span class="nav-icon">🅿️</span> Parking</a>
+            <a href="../MasterBadroom/bedroom_v27.html" class="design-link"><span class="nav-icon">🛏️</span>
+                Bedroom</a>
+            <a href="../bathroom1/tiles_3d/bathroom_converted4.html" class="design-link"><span
+                    class="nav-icon">🚿</span> Bathroom</a>
+            <a href="../stepriser_floor/stepriser_converted4.html" class="design-link"><span class="nav-icon">🪜</span>
+                Step Riser</a>
+            <a href="parkingArea_converted4.html" class="design-link active-design"><span class="nav-icon">🅿️</span>
+                Parking</a>
             <a href="../halldining/dining_room.html" class="design-link"><span class="nav-icon">🍽️</span> Dining</a>
         </div>
     </nav>
     <div class="sidebar-overlay" id="sidebar-overlay" onclick="toggleLeftSidebar(false)"></div>
     <aside class="left-app-sidebar" id="left-app-sidebar">
         <div class="sidebar-title">Options</div>
-        <button class="feat-btn feat-active" data-panel="tiles" onclick="switchFeaturePanel('tiles'); toggleLeftSidebar(false);">🧱 Tiles</button>
-        <button class="feat-btn" data-panel="design" onclick="switchFeaturePanel('design'); toggleLeftSidebar(false);">🏗️ Design</button>
-        <button class="feat-btn" data-panel="room" onclick="switchFeaturePanel('room'); toggleLeftSidebar(false);">📐 Dimensions</button>
-        <button class="feat-btn" data-panel="elements" onclick="switchFeaturePanel('elements'); toggleLeftSidebar(false);">➕ Elements</button>
-        <button class="feat-btn" data-panel="tilesize" onclick="switchFeaturePanel('tilesize'); toggleLeftSidebar(false);">📐 Tile Size</button>
-        <button class="feat-btn" data-panel="display" onclick="switchFeaturePanel('display'); toggleLeftSidebar(false);">⚙️ Display</button>
-        <button class="feat-btn" data-panel="controls-guide" onclick="switchFeaturePanel('controls-guide'); toggleLeftSidebar(false);">🎮 Controls Guide</button>
-        <button class="feat-btn" data-panel="tile-calc" onclick="switchFeaturePanel('tile-calc'); toggleLeftSidebar(false);">📊 Tile Calculation</button>
+        <button class="feat-btn feat-active" data-panel="tiles"
+            onclick="switchFeaturePanel('tiles'); toggleLeftSidebar(false);">🧱 Tiles</button>
+        <button class="feat-btn" data-panel="design"
+            onclick="switchFeaturePanel('design'); toggleLeftSidebar(false);">🏗️ Design</button>
+        <button class="feat-btn" data-panel="room" onclick="switchFeaturePanel('room'); toggleLeftSidebar(false);">📐
+            Dimensions</button>
+        <button class="feat-btn" data-panel="elements"
+            onclick="switchFeaturePanel('elements'); toggleLeftSidebar(false);">➕ Elements</button>
+        <button class="feat-btn" data-panel="tilesize"
+            onclick="switchFeaturePanel('tilesize'); toggleLeftSidebar(false);">📐 Tile Size</button>
+        <button class="feat-btn" data-panel="display"
+            onclick="switchFeaturePanel('display'); toggleLeftSidebar(false);">⚙️ Display</button>
+        <button class="feat-btn" data-panel="controls-guide"
+            onclick="switchFeaturePanel('controls-guide'); toggleLeftSidebar(false);">🎮 Controls Guide</button>
+        <button class="feat-btn" data-panel="tile-calc"
+            onclick="switchFeaturePanel('tile-calc'); toggleLeftSidebar(false);">📊 Tile Calculation</button>
         <div class="sidebar-footer"><a href="../index.html">← Back to Dashboard</a></div>
     </aside>
     <!-- Loading Screen -->
@@ -1362,7 +1807,7 @@
 
     <!-- Main App -->
 
-    
+
     <!-- ═══ RIGHT TILE PANEL ═══ -->
     <div id="right-tile-panel">
         <!-- Header -->
@@ -1374,7 +1819,8 @@
 
         <!-- Surface Tabs -->
         <div id="rtp-surface-tabs">
-            <button class="rtp-surface-btn rtp-active" data-rtp-surface="floor" onclick="rtpSelectSurface('floor')">🏠 Floor</button>
+            <button class="rtp-surface-btn rtp-active" data-rtp-surface="floor" onclick="rtpSelectSurface('floor')">🏠
+                Floor</button>
         </div>
         <!-- Active surface label -->
         <div id="rtp-surface-label">Select a surface above</div>
@@ -1387,13 +1833,15 @@
             <div id="rtp-tile-cards"></div>
         </div>
         <div id="rtp-rotation-row" style="display:none;">
-            <span style="font-size:0.65rem;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:0.04em;align-self:center;margin-right:2px;">Rotate:</span>
+            <span
+                style="font-size:0.65rem;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:0.04em;align-self:center;margin-right:2px;">Rotate:</span>
             <button class="rtp-rot-btn" id="rtp-rot-0">0°</button>
             <button class="rtp-rot-btn" id="rtp-rot-90">90°</button>
             <button class="rtp-rot-btn" id="rtp-rot-180">180°</button>
             <button class="rtp-rot-btn" id="rtp-rot-270">270°</button>
         </div>
-        <button id="rtp-remove-btn" style="display:block;" onclick="rtpRemoveTile()">🗑️ Remove Tile from Surface</button>
+        <button id="rtp-remove-btn" style="display:block;" onclick="rtpRemoveTile()">🗑️ Remove Tile from
+            Surface</button>
 
         <!-- Tile Size Settings (mirrors existing sliders) -->
         <div id="rtp-settings">
@@ -1404,21 +1852,22 @@
                 <div class="rtp-setting-row">
                     <span class="rtp-setting-label">Size</span>
                     <input type="range" min="30" max="120" value="60" step="10"
-                           style="flex:1;height:4px;border:none;padding:0;"
-                           oninput="var s=document.getElementById('tile-size');if(s){s.value=this.value;s.dispatchEvent(new Event('input'));}var v=document.getElementById('size-value');if(v)v.textContent=this.value+'cm';document.querySelectorAll('.rtp-setting-val[data-s=\'sz\']').forEach(function(e){e.textContent=this.value+'cm';}.bind(this));">
+                        style="flex:1;height:4px;border:none;padding:0;"
+                        oninput="var s=document.getElementById('tile-size');if(s){s.value=this.value;s.dispatchEvent(new Event('input'));}var v=document.getElementById('size-value');if(v)v.textContent=this.value+'cm';document.querySelectorAll('.rtp-setting-val[data-s=\'sz\']').forEach(function(e){e.textContent=this.value+'cm';}.bind(this));">
                     <span class="rtp-setting-val" data-s="sz">60cm</span>
                 </div>
                 <div class="rtp-setting-row">
                     <span class="rtp-setting-label">Grout</span>
                     <input type="range" min="0" max="10" value="0" step="1"
-                           style="flex:1;height:4px;border:none;padding:0;"
-                           oninput="var s=document.getElementById('grout-width');if(s){s.value=this.value;s.dispatchEvent(new Event('input'));}var v=document.getElementById('grout-value');if(v)v.textContent=this.value+'mm';document.querySelectorAll('.rtp-setting-val[data-s=\'gr\']').forEach(function(e){e.textContent=this.value+'mm';}.bind(this));">
+                        style="flex:1;height:4px;border:none;padding:0;"
+                        oninput="var s=document.getElementById('grout-width');if(s){s.value=this.value;s.dispatchEvent(new Event('input'));}var v=document.getElementById('grout-value');if(v)v.textContent=this.value+'mm';document.querySelectorAll('.rtp-setting-val[data-s=\'gr\']').forEach(function(e){e.textContent=this.value+'mm';}.bind(this));">
                     <span class="rtp-setting-val" data-s="gr">0mm</span>
                 </div>
                 <div class="rtp-setting-row">
                     <span class="rtp-setting-label">Grout Color</span>
-                    <input type="color" value="#cccccc" style="flex:1;height:28px;border:1.5px solid #e2e8f0;border-radius:6px;padding:2px;cursor:pointer;"
-                           oninput="var s=document.getElementById('grout-color');if(s){s.value=this.value;s.dispatchEvent(new Event('input'));}">
+                    <input type="color" value="#cccccc"
+                        style="flex:1;height:28px;border:1.5px solid #e2e8f0;border-radius:6px;padding:2px;cursor:pointer;"
+                        oninput="var s=document.getElementById('grout-color');if(s){s.value=this.value;s.dispatchEvent(new Event('input'));}">
                 </div>
             </div>
         </div>
@@ -1520,14 +1969,21 @@
             <div class="section" data-feature="design">
                 <h3>Choose Design</h3>
                 <div class="room-grid" id="design-room-grid">
-                    <div class="room-card active" data-design="modern"><span class="icon">🏠</span><span class="label">Modern</span></div>
-                    <div class="room-card" data-design="luxury"><span class="icon">👑</span><span class="label">Luxury</span></div>
-                    <div class="room-card" data-design="minimal"><span class="icon">⬜</span><span class="label">Minimal</span></div>
-                    <div class="room-card" data-design="classic"><span class="icon">🏛️</span><span class="label">Classic</span></div>
-                    <div class="room-card" data-design="contemporary"><span class="icon">🔷</span><span class="label">Contempo</span></div>
-                    <div class="room-card" data-design="custom"><span class="icon">📐</span><span class="label">Custom</span></div>
+                    <div class="room-card active" data-design="modern"><span class="icon">🏠</span><span
+                            class="label">Modern</span></div>
+                    <div class="room-card" data-design="luxury"><span class="icon">👑</span><span
+                            class="label">Luxury</span></div>
+                    <div class="room-card" data-design="minimal"><span class="icon">⬜</span><span
+                            class="label">Minimal</span></div>
+                    <div class="room-card" data-design="classic"><span class="icon">🏛️</span><span
+                            class="label">Classic</span></div>
+                    <div class="room-card" data-design="contemporary"><span class="icon">🔷</span><span
+                            class="label">Contempo</span></div>
+                    <div class="room-card" data-design="custom"><span class="icon">📐</span><span
+                            class="label">Custom</span></div>
                 </div>
-                <p style="font-size:0.75rem;color:#757575;margin-top:8px;">Custom → set dimensions in Parking Dimensions section below.</p>
+                <p style="font-size:0.75rem;color:#757575;margin-top:8px;">Custom → set dimensions in Parking Dimensions
+                    section below.</p>
             </div>
 
             <!-- Parking Configuration -->
@@ -1556,7 +2012,8 @@
                     </label>
                     <input type="number" id="parking-height" min="2" max="8" value="4" step="0.5">
                 </div>
-                <p style="font-size: 0.8rem; opacity: 0.8; margin-top: 6px;">Dimensions update the 3D model in real time.</p>
+                <p style="font-size: 0.8rem; opacity: 0.8; margin-top: 6px;">Dimensions update the 3D model in real
+                    time.</p>
             </div>
 
             <!-- New: Add Elements Section -->
@@ -1579,215 +2036,215 @@
             </div>
 
             <!-- Tile Categories -->
-            
+
+        </div>
+
+        <!-- Tile Size -->
+        <div class="section" data-feature="tilesize">
+            <h3>📐 Tile Settings</h3>
+            <div class="control-group">
+                <label>
+                    Tile Size
+                    <span class="value-display" id="size-value">60cm</span>
+                </label>
+                <input type="range" id="tile-size" min="30" max="120" value="60" step="10">
             </div>
 
-            <!-- Tile Size -->
-            <div class="section" data-feature="tilesize">
-                <h3>📐 Tile Settings</h3>
-                <div class="control-group">
-                    <label>
-                        Tile Size
-                        <span class="value-display" id="size-value">60cm</span>
-                    </label>
-                    <input type="range" id="tile-size" min="30" max="120" value="60" step="10">
-                </div>
-
-                <div class="control-group">
-                    <label>
-                        Grout Width
-                        <span class="value-display" id="grout-value">0mm</span>
-                    </label>
-                    <input type="range" id="grout-width" min="0" max="10" value="0" step="1">
-                </div>
-
-                <div class="control-group">
-                    <label>Grout Color</label>
-                    <input type="color" id="grout-color" value="#cccccc">
-                </div>
+            <div class="control-group">
+                <label>
+                    Grout Width
+                    <span class="value-display" id="grout-value">0mm</span>
+                </label>
+                <input type="range" id="grout-width" min="0" max="10" value="0" step="1">
             </div>
 
-            <!-- Display Settings -->
-            <div class="section" data-feature="display">
-                <h3>⚙️ Display Settings</h3>
-                <div class="control-group" style="display: flex; align-items: center; justify-content: space-between;">
-                    <span>Shadows</span>
-                    <label class="switch">
-                        <input type="checkbox" id="toggle-shadows" checked>
-                        <span class="slider round"></span>
-                    </label>
-                </div>
-                <div class="control-group" style="display: flex; align-items: center; justify-content: space-between;">
-                    <span>Grid</span>
-                    <label class="switch">
-                        <input type="checkbox" id="toggle-grid">
-                        <span class="slider round"></span>
-                    </label>
-                </div>
-                <div class="control-group">
-                    <label>
-                        Brightness
-                        <span class="value-display" id="brightness-value">1.0</span>
-                    </label>
-                    <input type="range" id="brightness" min="0.5" max="2" value="1" step="0.1">
-                </div>
-                <div class="control-group">
-                    <span style="font-size: 0.75rem; display: block; margin-bottom: 8px;">Lighting</span>
-                    <div class="button-group">
-                        <button type="button" id="light-day" class="view-mode-toggle active" data-light="day">☀️ Day</button>
-                        <button type="button" id="light-night" class="view-mode-toggle" data-light="night">🌙 Night</button>
-                    </div>
-                </div>
+            <div class="control-group">
+                <label>Grout Color</label>
+                <input type="color" id="grout-color" value="#cccccc">
             </div>
+        </div>
 
-            <!-- Camera Controls -->
-            <div class="section" data-feature="display">
-                <h3>🎥 View Controls</h3>
+        <!-- Display Settings -->
+        <div class="section" data-feature="display">
+            <h3>⚙️ Display Settings</h3>
+            <div class="control-group" style="display: flex; align-items: center; justify-content: space-between;">
+                <span>Shadows</span>
+                <label class="switch">
+                    <input type="checkbox" id="toggle-shadows" checked>
+                    <span class="slider round"></span>
+                </label>
+            </div>
+            <div class="control-group" style="display: flex; align-items: center; justify-content: space-between;">
+                <span>Grid</span>
+                <label class="switch">
+                    <input type="checkbox" id="toggle-grid">
+                    <span class="slider round"></span>
+                </label>
+            </div>
+            <div class="control-group">
+                <label>
+                    Brightness
+                    <span class="value-display" id="brightness-value">1.0</span>
+                </label>
+                <input type="range" id="brightness" min="0.5" max="2" value="1" step="0.1">
+            </div>
+            <div class="control-group">
+                <span style="font-size: 0.75rem; display: block; margin-bottom: 8px;">Lighting</span>
                 <div class="button-group">
-                    <button id="reset-camera">Reset View</button>
-                    <button id="top-view">Top View</button>
-                    <button id="front-view">Front View</button>
-                    <button id="angle-view">Angle View</button>
+                    <button type="button" id="light-day" class="view-mode-toggle active" data-light="day">☀️
+                        Day</button>
+                    <button type="button" id="light-night" class="view-mode-toggle" data-light="night">🌙 Night</button>
                 </div>
-            </div>
-
-            <!-- Actions -->
-            <div class="section" data-feature="display">
-                <h3>🔧 Actions</h3>
-                <button id="screenshot" style="width: 100%;">📸 Take Screenshot</button>
             </div>
         </div>
 
-        <!-- Decor Floating Panel -->
-        <div id="decor-panel" class="hidden">
-            <div class="decor-header">
-                <h2>Accents & Decor</h2>
-                <button id="close-decor" class="close-btn">×</button>
+        <!-- Camera Controls -->
+        <div class="section" data-feature="display">
+            <h3>🎥 View Controls</h3>
+            <div class="button-group">
+                <button id="reset-camera">Reset View</button>
+                <button id="top-view">Top View</button>
+                <button id="front-view">Front View</button>
+                <button id="angle-view">Angle View</button>
             </div>
-            <div class="decor-grid">
-                <!-- Fan -->
-                <div class="decor-card">
-                    <div class="decor-icon">🌪️</div>
-                    <div class="decor-info">
-                        <div class="decor-title">Ceiling Fan</div>
-                        <div class="decor-subtitle">Modern Black</div>
-                    </div>
-                    <label class="switch">
-                        <input type="checkbox" id="toggle-fan" checked>
-                        <span class="slider round"></span>
-                    </label>
-                </div>
+        </div>
 
-                <!-- Curtains -->
-                <div class="decor-card">
-                    <div class="decor-icon">🪟</div>
-                    <div class="decor-info">
-                        <div class="decor-title">Curtains</div>
-                        <div class="decor-subtitle">Linen Drapes</div>
-                    </div>
-                    <label class="switch">
-                        <input type="checkbox" id="toggle-curtains" checked>
-                        <span class="slider round"></span>
-                    </label>
-                </div>
+        <!-- Actions -->
+        <div class="section" data-feature="display">
+            <h3>🔧 Actions</h3>
+            <button id="screenshot" style="width: 100%;">📸 Take Screenshot</button>
+        </div>
+    </div>
 
-                <!-- Mirror -->
-                <div class="decor-card">
-                    <div class="decor-icon">🪞</div>
-                    <div class="decor-info">
-                        <div class="decor-title">Wall Mirror</div>
-                        <div class="decor-subtitle">Circular Frame</div>
-                    </div>
-                    <label class="switch">
-                        <input type="checkbox" id="toggle-mirror" checked>
-                        <span class="slider round"></span>
-                    </label>
+    <!-- Decor Floating Panel -->
+    <div id="decor-panel" class="hidden">
+        <div class="decor-header">
+            <h2>Accents & Decor</h2>
+            <button id="close-decor" class="close-btn">×</button>
+        </div>
+        <div class="decor-grid">
+            <!-- Fan -->
+            <div class="decor-card">
+                <div class="decor-icon">🌪️</div>
+                <div class="decor-info">
+                    <div class="decor-title">Ceiling Fan</div>
+                    <div class="decor-subtitle">Modern Black</div>
                 </div>
-
-                <!-- Centerpieces -->
-                <div class="decor-card">
-                    <div class="decor-icon">🏺</div>
-                    <div class="decor-info">
-                        <div class="decor-title">Table Decor</div>
-                        <div class="decor-subtitle">Vases & Bowl</div>
-                    </div>
-                    <label class="switch">
-                        <input type="checkbox" id="toggle-centerpieces" checked>
-                        <span class="slider round"></span>
-                    </label>
-                </div>
-
-                <!-- Wall Plates -->
-                <div class="decor-card">
-                    <div class="decor-icon">🖼️</div>
-                    <div class="decor-info">
-                        <div class="decor-title">Wall Art</div>
-                        <div class="decor-subtitle">Ceramic Plates</div>
-                    </div>
-                    <label class="switch">
-                        <input type="checkbox" id="toggle-plates" checked>
-                        <span class="slider round"></span>
-                    </label>
-                </div>
-
-                <!-- Sideboard -->
-                <div class="decor-card">
-                    <div class="decor-icon">🪵</div>
-                    <div class="decor-info">
-                        <div class="decor-title">Sideboard</div>
-                        <div class="decor-subtitle">Oak Console</div>
-                    </div>
-                    <label class="switch">
-                        <input type="checkbox" id="toggle-sideboard" checked>
-                        <span class="slider round"></span>
-                    </label>
-                </div>
+                <label class="switch">
+                    <input type="checkbox" id="toggle-fan" checked>
+                    <span class="slider round"></span>
+                </label>
             </div>
 
-            <!-- New: Customization Section -->
-            <div style="margin-top: 24px; padding-top: 20px; border-top: 1px solid #2a2a3a;">
-                <h3
-                    style="color: #e0e0e0; font-size: 0.95rem; margin-bottom: 15px; text-transform: uppercase; letter-spacing: 0.05em;">
-                    Style & Colors</h3>
+            <!-- Curtains -->
+            <div class="decor-card">
+                <div class="decor-icon">🪟</div>
+                <div class="decor-info">
+                    <div class="decor-title">Curtains</div>
+                    <div class="decor-subtitle">Linen Drapes</div>
+                </div>
+                <label class="switch">
+                    <input type="checkbox" id="toggle-curtains" checked>
+                    <span class="slider round"></span>
+                </label>
+            </div>
 
-                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
-                    <!-- Wall Decor Selector -->
+            <!-- Mirror -->
+            <div class="decor-card">
+                <div class="decor-icon">🪞</div>
+                <div class="decor-info">
+                    <div class="decor-title">Wall Mirror</div>
+                    <div class="decor-subtitle">Circular Frame</div>
+                </div>
+                <label class="switch">
+                    <input type="checkbox" id="toggle-mirror" checked>
+                    <span class="slider round"></span>
+                </label>
+            </div>
+
+            <!-- Centerpieces -->
+            <div class="decor-card">
+                <div class="decor-icon">🏺</div>
+                <div class="decor-info">
+                    <div class="decor-title">Table Decor</div>
+                    <div class="decor-subtitle">Vases & Bowl</div>
+                </div>
+                <label class="switch">
+                    <input type="checkbox" id="toggle-centerpieces" checked>
+                    <span class="slider round"></span>
+                </label>
+            </div>
+
+            <!-- Wall Plates -->
+            <div class="decor-card">
+                <div class="decor-icon">🖼️</div>
+                <div class="decor-info">
+                    <div class="decor-title">Wall Art</div>
+                    <div class="decor-subtitle">Ceramic Plates</div>
+                </div>
+                <label class="switch">
+                    <input type="checkbox" id="toggle-plates" checked>
+                    <span class="slider round"></span>
+                </label>
+            </div>
+
+            <!-- Sideboard -->
+            <div class="decor-card">
+                <div class="decor-icon">🪵</div>
+                <div class="decor-info">
+                    <div class="decor-title">Sideboard</div>
+                    <div class="decor-subtitle">Oak Console</div>
+                </div>
+                <label class="switch">
+                    <input type="checkbox" id="toggle-sideboard" checked>
+                    <span class="slider round"></span>
+                </label>
+            </div>
+        </div>
+
+        <!-- New: Customization Section -->
+        <div style="margin-top: 24px; padding-top: 20px; border-top: 1px solid #2a2a3a;">
+            <h3
+                style="color: #e0e0e0; font-size: 0.95rem; margin-bottom: 15px; text-transform: uppercase; letter-spacing: 0.05em;">
+                Style & Colors</h3>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                <!-- Wall Decor Selector -->
+                <div>
+                    <label style="display: block; color: #888; font-size: 0.75rem; margin-bottom: 8px;">Wall Decor
+                        Style</label>
+                    <select id="wall-decor-style"
+                        style="width: 100%; padding: 8px; background: #1a1a2e; border: 1px solid #333; color: white; border-radius: 6px;">
+                        <option value="plates">Ceramic Plates</option>
+                        <option value="art">Modern Abstract Art</option>
+                        <option value="clock">Minimalist Clock</option>
+                        <option value="shelves">Hexagon Shelves</option>
+                    </select>
+                </div>
+
+                <!-- Color Pickers -->
+                <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px;">
                     <div>
-                        <label style="display: block; color: #888; font-size: 0.75rem; margin-bottom: 8px;">Wall Decor
-                            Style</label>
-                        <select id="wall-decor-style"
-                            style="width: 100%; padding: 8px; background: #1a1a2e; border: 1px solid #333; color: white; border-radius: 6px;">
-                            <option value="plates">Ceramic Plates</option>
-                            <option value="art">Modern Abstract Art</option>
-                            <option value="clock">Minimalist Clock</option>
-                            <option value="shelves">Hexagon Shelves</option>
-                        </select>
+                        <label style="display: block; color: #888; font-size: 0.7rem; margin-bottom: 5px;">Wood</label>
+                        <input type="color" id="color-wood" value="#3d2b1f"
+                            style="width: 100%; height: 30px; border: none; border-radius: 4px; cursor: pointer;">
                     </div>
-
-                    <!-- Color Pickers -->
-                    <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px;">
-                        <div>
-                            <label
-                                style="display: block; color: #888; font-size: 0.7rem; margin-bottom: 5px;">Wood</label>
-                            <input type="color" id="color-wood" value="#3d2b1f"
-                                style="width: 100%; height: 30px; border: none; border-radius: 4px; cursor: pointer;">
-                        </div>
-                        <div>
-                            <label
-                                style="display: block; color: #888; font-size: 0.7rem; margin-bottom: 5px;">Fabric</label>
-                            <input type="color" id="color-fabric" value="#f5f5dc"
-                                style="width: 100%; height: 30px; border: none; border-radius: 4px; cursor: pointer;">
-                        </div>
-                        <div>
-                            <label
-                                style="display: block; color: #888; font-size: 0.7rem; margin-bottom: 5px;">Accent</label>
-                            <input type="color" id="color-accent" value="#111111"
-                                style="width: 100%; height: 30px; border: none; border-radius: 4px; cursor: pointer;">
-                        </div>
+                    <div>
+                        <label
+                            style="display: block; color: #888; font-size: 0.7rem; margin-bottom: 5px;">Fabric</label>
+                        <input type="color" id="color-fabric" value="#f5f5dc"
+                            style="width: 100%; height: 30px; border: none; border-radius: 4px; cursor: pointer;">
+                    </div>
+                    <div>
+                        <label
+                            style="display: block; color: #888; font-size: 0.7rem; margin-bottom: 5px;">Accent</label>
+                        <input type="color" id="color-accent" value="#111111"
+                            style="width: 100%; height: 30px; border: none; border-radius: 4px; cursor: pointer;">
                     </div>
                 </div>
             </div>
         </div>
+    </div>
     </div>
 
     <!-- Three.js Library -->
@@ -2230,12 +2687,12 @@
         let lightingMode = 'day';
         let currentDesign = 'modern';
         const DESIGN_PRESETS = {
-            modern:      { mainColor: 0xfff8f0, mainIntensity: 3, fillColor: 0xfffaf5, fillIntensity: 0.35, frontColor: 0xffffff, frontIntensity: 0.45, skyColor: 0xe8f4ff, skyIntensity: 0.2, shadowBias: -0.00015, shadowNormalBias: 0.025, floorTint: 0xe8e6e2, wallTint: 0xe5ddd4, floorRoughness: 0.15, floorMetalness: 0.4 },
-            luxury:      { mainColor: 0xffeedd, mainIntensity: 5,  fillColor: 0xfff0e0, fillIntensity: 0.45, frontColor: 0xfff5eb, frontIntensity: 0.5,  skyColor: 0xfff8f0, skyIntensity: 0.22, shadowBias: -0.0001,  shadowNormalBias: 0.04,  floorTint: 0xefe8e0, wallTint: 0xe8dfd4, floorRoughness: 0.1,  floorMetalness: 0.6 },
-            minimal:     { mainColor: 0xffffff, mainIntensity: 5,  fillColor: 0xf8f8f8, fillIntensity: 0.25, frontColor: 0xfafafa, frontIntensity: 0.4,  skyColor: 0xf0f4f8, skyIntensity: 0.18, shadowBias: -0.0002, shadowNormalBias: 0.02,  floorTint: 0xf5f5f5, wallTint: 0xeeeeee, floorRoughness: 0.12, floorMetalness: 0.5 },
-            classic:     { mainColor: 0xfff0e8, mainIntensity: 10,  fillColor: 0xffe8e0, fillIntensity: 0.3,  frontColor: 0xfff5f0, frontIntensity: 0.42, skyColor: 0xf5ebe0, skyIntensity: 0.18, shadowBias: -0.00015, shadowNormalBias: 0.03,  floorTint: 0xe8e2dc, wallTint: 0xddd6ce, floorRoughness: 0.2,  floorMetalness: 0.3 },
-            contemporary: { mainColor: 0xfff5f0, mainIntensity: 2,  fillColor: 0xfff8f5, fillIntensity: 0.4,  frontColor: 0xffffff, frontIntensity: 0.48, skyColor: 0xf5f0ff, skyIntensity: 0.2,  shadowBias: -0.00012, shadowNormalBias: 0.035, floorTint: 0xf8f5f2, wallTint: 0xe8e4e0, floorRoughness: 0.15, floorMetalness: 0.4 },
-            custom:      null
+            modern: { mainColor: 0xfff8f0, mainIntensity: 3, fillColor: 0xfffaf5, fillIntensity: 0.35, frontColor: 0xffffff, frontIntensity: 0.45, skyColor: 0xe8f4ff, skyIntensity: 0.2, shadowBias: -0.00015, shadowNormalBias: 0.025, floorTint: 0xe8e6e2, wallTint: 0xe5ddd4, floorRoughness: 0.15, floorMetalness: 0.4 },
+            luxury: { mainColor: 0xffeedd, mainIntensity: 5, fillColor: 0xfff0e0, fillIntensity: 0.45, frontColor: 0xfff5eb, frontIntensity: 0.5, skyColor: 0xfff8f0, skyIntensity: 0.22, shadowBias: -0.0001, shadowNormalBias: 0.04, floorTint: 0xefe8e0, wallTint: 0xe8dfd4, floorRoughness: 0.1, floorMetalness: 0.6 },
+            minimal: { mainColor: 0xffffff, mainIntensity: 5, fillColor: 0xf8f8f8, fillIntensity: 0.25, frontColor: 0xfafafa, frontIntensity: 0.4, skyColor: 0xf0f4f8, skyIntensity: 0.18, shadowBias: -0.0002, shadowNormalBias: 0.02, floorTint: 0xf5f5f5, wallTint: 0xeeeeee, floorRoughness: 0.12, floorMetalness: 0.5 },
+            classic: { mainColor: 0xfff0e8, mainIntensity: 10, fillColor: 0xffe8e0, fillIntensity: 0.3, frontColor: 0xfff5f0, frontIntensity: 0.42, skyColor: 0xf5ebe0, skyIntensity: 0.18, shadowBias: -0.00015, shadowNormalBias: 0.03, floorTint: 0xe8e2dc, wallTint: 0xddd6ce, floorRoughness: 0.2, floorMetalness: 0.3 },
+            contemporary: { mainColor: 0xfff5f0, mainIntensity: 2, fillColor: 0xfff8f5, fillIntensity: 0.4, frontColor: 0xffffff, frontIntensity: 0.48, skyColor: 0xf5f0ff, skyIntensity: 0.2, shadowBias: -0.00012, shadowNormalBias: 0.035, floorTint: 0xf8f5f2, wallTint: 0xe8e4e0, floorRoughness: 0.15, floorMetalness: 0.4 },
+            custom: null
         };
 
         // Design groups: additive decor only. Modern = base layout (no group). Others = optional decor.
@@ -2342,7 +2799,7 @@
                 'pexels-vedanti-66315-242616.jpg', 'pexels-zaksheuskaya-709412-1546249.jpg', 'squer.jpg',
                 'vitero_tiles.jpg', 'wood.jpg'
             ];
-            
+
             const tiles = [
                 ...tileFiles.map(file => {
                     const isTall = file.includes('back_golden') || file.includes('black_marbel');
@@ -2357,7 +2814,7 @@
                     };
                 })
             ];
-            
+
             return { tiles: tiles, count: tiles.length };
         }
 
@@ -2423,7 +2880,7 @@
 
             console.log(`✅ Gallery populated with ${availableTiles.length} tiles for floor`);
             if (window.rtpSelectSurface && window._rtpCurrentSurf === 'floor') {
-                setTimeout(function() { window.rtpSelectSurface('floor'); }, 20);
+                setTimeout(function () { window.rtpSelectSurface('floor'); }, 20);
             }
         }
 
@@ -2758,7 +3215,7 @@
             if (type === 'car') loaderFn = loadCarGLB;
             else if (type === 'bike') loaderFn = loadBikeGLB;
             else if (type === 'van') loaderFn = loadVanGLB;
-            
+
             if (loaderFn) {
                 loaderFn().then(v => {
                     if (v) {
@@ -2843,19 +3300,19 @@
 
             if (currentDesign === 'contemporary') {
                 // Glass railings for contemporary
-                const glassRailMat = new THREE.MeshStandardMaterial({ 
-                    color: 0x88aacc, 
-                    transparent: true, 
-                    opacity: 0.4, 
-                    roughness: 0.05, 
-                    metalness: 0.2, 
-                    side: THREE.DoubleSide 
+                const glassRailMat = new THREE.MeshStandardMaterial({
+                    color: 0x88aacc,
+                    transparent: true,
+                    opacity: 0.4,
+                    roughness: 0.05,
+                    metalness: 0.2,
+                    side: THREE.DoubleSide
                 });
                 const railH = 0.9;
                 const glassPanel = new THREE.Mesh(new THREE.PlaneGeometry(terraceW, railH), glassRailMat);
                 glassPanel.position.set(0, terraceY + railH / 2, -roomWidth / 2 + shedDepth);
                 group.add(glassPanel);
-                
+
                 const topRail = new THREE.Mesh(new THREE.BoxGeometry(terraceW, 0.05, 0.05), railMat);
                 topRail.position.set(0, terraceY + railH, -roomWidth / 2 + shedDepth);
                 group.add(topRail);
@@ -2863,7 +3320,7 @@
                 // A-type Pitched Roof for Terrace
                 const roofH = 1.2;
                 const roofMat = new THREE.MeshStandardMaterial({ color: 0x333333, roughness: 0.8, metalness: 0.1, side: THREE.DoubleSide });
-                
+
                 const roofShape = new THREE.Shape();
                 roofShape.moveTo(-terraceW / 2 - 0.2, 0);
                 roofShape.lineTo(0, roofH);
@@ -3282,13 +3739,13 @@
                 const roofWidth = houseWidth + 1.2;
                 const roofDepth = houseDepth + 1.2;
                 const roofMat = new THREE.MeshStandardMaterial({ color: 0x222222, roughness: 0.7, metalness: 0.2, side: THREE.DoubleSide });
-                
+
                 // Cross Gable Roof (Intersecting A-frames)
                 const createGable = (w, d, isRotate) => {
                     const shape = new THREE.Shape();
-                    shape.moveTo(-w/2, 0);
+                    shape.moveTo(-w / 2, 0);
                     shape.lineTo(0, roofH);
-                    shape.lineTo(w/2, 0);
+                    shape.lineTo(w / 2, 0);
                     shape.closePath();
                     const geo = new THREE.ExtrudeGeometry(shape, { depth: d, bevelEnabled: false });
                     const m = new THREE.Mesh(geo, roofMat);
@@ -3299,11 +3756,11 @@
                 };
 
                 const gable1 = createGable(roofWidth, roofDepth, false);
-                gable1.position.set(0, houseHeight, centerZ - roofDepth/2);
+                gable1.position.set(0, houseHeight, centerZ - roofDepth / 2);
                 group.add(gable1);
 
                 const gable2 = createGable(roofDepth, roofWidth, true);
-                gable2.position.set(-roofWidth/2, houseHeight + 0.1, centerZ);
+                gable2.position.set(-roofWidth / 2, houseHeight + 0.1, centerZ);
                 group.add(gable2);
             } else {
                 const roofMat = new THREE.MeshStandardMaterial({ color: 0x4a4035, roughness: 0.9, metalness: 0 });
@@ -3753,7 +4210,7 @@
         function createMovingLeafTree(scale = 1) {
             const group = new THREE.Group();
             group.name = 'MovingLeafTree';
-            
+
             // Trunk
             const trunkMat = new THREE.MeshStandardMaterial({ color: 0x4d321f, roughness: 0.9, metalness: 0.05 });
             const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.08 * scale, 0.12 * scale, 1.8 * scale, 8), trunkMat);
@@ -3770,10 +4227,10 @@
             canopy.userData.swayAmount = 0.05 + Math.random() * 0.05;
             canopy.userData.phase = Math.random() * Math.PI * 2;
             group.add(canopy);
-            
-            const leafMat = new THREE.MeshStandardMaterial({ 
-                color: 0x2d5a27, 
-                roughness: 0.8, 
+
+            const leafMat = new THREE.MeshStandardMaterial({
+                color: 0x2d5a27,
+                roughness: 0.8,
                 metalness: 0.1,
                 side: THREE.DoubleSide
             });
@@ -3861,7 +4318,7 @@
             const wheelW = 0.06;
             const axleY = 0.18 + wheelR;
             const positions = [[-bodyLen * 0.32, axleY, bodyW / 2 + wheelW], [bodyLen * 0.32, axleY, bodyW / 2 + wheelW],
-                [-bodyLen * 0.32, axleY, -bodyW / 2 - wheelW], [bodyLen * 0.32, axleY, -bodyW / 2 - wheelW]];
+            [-bodyLen * 0.32, axleY, -bodyW / 2 - wheelW], [bodyLen * 0.32, axleY, -bodyW / 2 - wheelW]];
             positions.forEach(([px, py, pz]) => {
                 const wheel = new THREE.Mesh(new THREE.CylinderGeometry(wheelR, wheelR, wheelW, 16), wheelMat);
                 wheel.rotation.z = Math.PI / 2;
@@ -4042,7 +4499,7 @@
                 }).then((model) => {
                     model.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
                     group.add(model);
-                }).catch(() => {});
+                }).catch(() => { });
             });
         }
 
@@ -4075,7 +4532,7 @@
             if (!luxuryGroup || luxuryBuildingModel) return;
             if (typeof THREE.GLTFLoader === 'undefined') return;
             const loader = new THREE.GLTFLoader();
-                if (window.MeshoptDecoder) loader.setMeshoptDecoder(MeshoptDecoder);
+            if (window.MeshoptDecoder) loader.setMeshoptDecoder(MeshoptDecoder);
             // File is misspelled in filesystem as 'luxuaryBld.glb'
             const url = 'assets/design/luxuaryBld.glb';
             loader.load(url, (gltf) => {
@@ -4099,18 +4556,18 @@
                 const maxDim = Math.max(size.x, size.z, 0.001); // Focus on footprint
                 const len = typeof roomLength !== 'undefined' ? roomLength : 12;
                 const wid = typeof roomWidth !== 'undefined' ? roomWidth : 10;
-                
+
                 // Scale building to be a significant environment element
                 const targetSize = Math.max(len, wid) * 1.2;
                 const scale = targetSize / maxDim;
                 root.scale.setScalar(scale);
                 root.position.set(0, 0, 0);
                 root.updateMatrixWorld(true);
-                
+
                 const box2 = new THREE.Box3().setFromObject(root);
                 const floorY = -box2.min.y;
                 root.position.y = floorY; // Align bottom to ground
-                root.position.x = 0; 
+                root.position.x = 0;
                 root.position.z = 0;
                 root.name = 'LuxuryBuilding';
                 luxuryGroup.add(root);
@@ -4121,11 +4578,11 @@
         function loadMinimalBuilding() {
             if (!minimalGroup || minimalBuildingModel) return;
             if (typeof THREE.GLTFLoader === 'undefined') return;
-            
+
             const loader = new THREE.GLTFLoader();
             if (window.MeshoptDecoder) loader.setMeshoptDecoder(MeshoptDecoder);
             const url = 'assets/design/minimal.glb';
-            
+
             loader.load(url, (gltf) => {
                 const root = gltf.scene;
                 root.traverse((o) => {
@@ -4151,7 +4608,7 @@
                 root.updateMatrixWorld(true);
                 const box2 = new THREE.Box3().setFromObject(root);
                 root.position.y = -box2.min.y;
-                
+
                 root.name = 'MinimalBuildingBase';
                 minimalGroup.add(root);
                 minimalBuildingModel = root;
@@ -4172,8 +4629,8 @@
                 }
 
                 // Adjust proportions for Minimal Design: Increase length, Decrease width
-                rWidth *= 1.35; 
-                rDepth *= 0.75; 
+                rWidth *= 1.35;
+                rDepth *= 0.75;
 
                 // 1. Create Dummy Roach (Tiled Overlay)
                 const roachGeo = new THREE.PlaneGeometry(rWidth, rDepth);
@@ -4193,10 +4650,10 @@
                 const glassMat = new THREE.MeshBasicMaterial({ color: 0xffffee });
 
                 const corners = [
-                    [meshCenter.x - rWidth/2, meshCenter.z - rDepth/2], 
-                    [meshCenter.x + rWidth/2, meshCenter.z - rDepth/2], 
-                    [meshCenter.x - rWidth/2, meshCenter.z + rDepth/2], 
-                    [meshCenter.x + rWidth/2, meshCenter.z + rDepth/2]
+                    [meshCenter.x - rWidth / 2, meshCenter.z - rDepth / 2],
+                    [meshCenter.x + rWidth / 2, meshCenter.z - rDepth / 2],
+                    [meshCenter.x - rWidth / 2, meshCenter.z + rDepth / 2],
+                    [meshCenter.x + rWidth / 2, meshCenter.z + rDepth / 2]
                 ];
                 corners.forEach(([cx, cz], i) => {
                     const lightGroup = new THREE.Group();
@@ -4209,7 +4666,7 @@
                     lightGroup.add(head);
 
                     const bulb = new THREE.Mesh(new THREE.PlaneGeometry(0.3, 0.15), glassMat);
-                    bulb.rotation.x = Math.PI/2;
+                    bulb.rotation.x = Math.PI / 2;
                     bulb.position.set(0.15, 3.44, 0);
                     lightGroup.add(bulb);
 
@@ -4227,18 +4684,18 @@
                     minimalGroup.add(lightGroup);
                 });
 
-                updateDummyRoachTile(); 
+                updateDummyRoachTile();
             }, undefined, (err) => { console.warn('Minimal building load failed:', err); });
         }
 
         function loadClassicBuilding() {
             if (!classicGroup || classicBuildingModel) return;
             if (typeof THREE.GLTFLoader === 'undefined') return;
-            
+
             const loader = new THREE.GLTFLoader();
             if (window.MeshoptDecoder) loader.setMeshoptDecoder(MeshoptDecoder);
             const url = 'assets/design/classic.glb';
-            
+
             loader.load(url, (gltf) => {
                 const root = gltf.scene;
                 root.traverse((o) => {
@@ -4255,21 +4712,21 @@
                 const size = new THREE.Vector3();
                 box.getSize(size);
                 const maxDim = Math.max(size.x, size.z, 0.001);
-                
+
                 const len = typeof roomLength !== 'undefined' ? roomLength : 12;
                 const wid = typeof roomWidth !== 'undefined' ? roomWidth : 10;
-                
+
                 const targetSize = Math.max(len, wid) * 1.5;
                 const scale = targetSize / maxDim;
                 root.scale.setScalar(scale);
                 root.position.set(0, 0, 0);
                 root.updateMatrixWorld(true);
-                
+
                 const box2 = new THREE.Box3().setFromObject(root);
                 root.position.y = -box2.min.y;
                 root.position.x = 0;
                 root.position.z = 0;
-                
+
                 root.name = 'ClassicBuildingBase';
                 classicGroup.add(root);
                 classicBuildingModel = root;
@@ -4277,10 +4734,10 @@
                 // Create a parking area overlay (Dummy Roach) around the classic building
                 const rWidth = len * 1.5;
                 const rDepth = wid * 1.5;
-                
+
                 const roachGeo = new THREE.PlaneGeometry(rWidth, rDepth);
                 const roachMat = new THREE.MeshStandardMaterial({ color: 0xffffff, side: THREE.DoubleSide, roughness: 0.15, metalness: 0.4 });
-                
+
                 const cRoach = new THREE.Mesh(roachGeo, roachMat);
                 cRoach.name = 'DummyRoach';
                 cRoach.rotation.x = -Math.PI / 2;
@@ -4289,11 +4746,11 @@
                 cRoach.userData.depth = rDepth;
                 cRoach.receiveShadow = true;
                 classicGroup.add(cRoach);
-                
+
                 // Point the global dummyRoach to this one if currently active
                 if (currentDesign === 'classic') {
                     dummyRoach = cRoach;
-                    updateDummyRoachTile(); 
+                    updateDummyRoachTile();
                 }
             }, undefined, (err) => { console.warn('Classic building load failed:', err); });
         }
@@ -4319,13 +4776,13 @@
             if (contemporaryGroup) {
                 addPlaceholderDecor(contemporaryGroup, 0x2dd4bf, { geometry: new THREE.BoxGeometry(0.22, 0.22, 0.08), position: new THREE.Vector3(houseCenterX + 0.5, 1, houseCenterZ), rotationY: 0.2, roughness: 0.4, metalness: 0.1 });
                 addPlaceholderDecor(contemporaryGroup, 0x64748b, { geometry: new THREE.SphereGeometry(0.12, 10, 8), position: new THREE.Vector3(houseCenterX - 0.4, 0.6, houseCenterZ - 0.35), roughness: 0.5 });
-                
+
                 // Add Moving Leaf Trees at boundaries for Contemporary design
                 const treePos = [
-                    [ -len/2 + 0.8,  wid/2 - 0.8 ], // Front Left Corner
-                    [  len/2 - 0.8,  wid/2 - 0.8 ]  // Front Right Corner
+                    [-len / 2 + 0.8, wid / 2 - 0.8], // Front Left Corner
+                    [len / 2 - 0.8, wid / 2 - 0.8]  // Front Right Corner
                 ];
-                
+
                 treePos.forEach(([tx, tz]) => {
                     const tree = createMovingLeafTree(1.2);
                     tree.position.set(tx, 0, tz);
@@ -4334,11 +4791,11 @@
             }
             if (customGroup) {
                 addPlaceholderDecor(customGroup, 0xe2e8f0, { geometry: new THREE.BoxGeometry(0.18, 0.18, 0.18), position: new THREE.Vector3(houseCenterX, 0.5, houseCenterZ), roughness: 0.7, metalness: 0 });
-                
+
                 // Add Moving Leaf Trees for Custom design as well
                 const treePos = [
-                    [ -len/2 + 1.2,  wid/2 - 1.2 ],
-                    [  len/2 - 1.2,  wid/2 - 1.2 ]
+                    [-len / 2 + 1.2, wid / 2 - 1.2],
+                    [len / 2 - 1.2, wid / 2 - 1.2]
                 ];
                 treePos.forEach(([tx, tz]) => {
                     const tree = createMovingLeafTree(1.3);
@@ -4358,7 +4815,7 @@
                         root.position.set(houseCenterX, 0, houseCenterZ);
                         root.scale.setScalar(0.5);
                         group.add(root);
-                    }, undefined, () => {});
+                    }, undefined, () => { });
                 };
                 tryLoad('models/decor/minimalDecor.glb', minimalGroup);
                 tryLoad('models/decor/classicDecor.glb', classicGroup);
@@ -4396,7 +4853,7 @@
                     texture.dispose();
                     pmrem.dispose();
                 } catch (e) { console.warn('HDR env setup:', e); }
-            }, undefined, () => {});
+            }, undefined, () => { });
         }
 
         function setupParkingLighting() {
@@ -4465,7 +4922,7 @@
             currentDesign = designType;
 
             if (!designGroupsLoaded) initDesignGroups();
-            
+
             // Hide all design decor groups
             if (luxuryGroup) luxuryGroup.visible = false;
             if (minimalGroup) minimalGroup.visible = false;
@@ -4476,7 +4933,7 @@
             // Toggle default parking assets based on design
             const assetsGroup = scene.getObjectByName('ParkingAssetsGroup');
             const furnitureGroup = scene.getObjectByName('HouseFurnitureGroup');
-            
+
             if (designType === 'luxury' || designType === 'minimal' || designType === 'classic') {
                 if (luxuryGroup) luxuryGroup.visible = (designType === 'luxury');
                 if (minimalGroup) minimalGroup.visible = (designType === 'minimal');
@@ -4537,7 +4994,7 @@
                 if (preset.floorRoughness !== undefined) roomWalls.floor.material.roughness = preset.floorRoughness;
                 if (preset.floorMetalness !== undefined) roomWalls.floor.material.metalness = preset.floorMetalness;
             }
-            
+
             // Also apply to tiles if they exist
             tiles.forEach(t => {
                 if (t.material) {
@@ -4587,7 +5044,7 @@
             // Furniture updates
             // Update tile information display
             updateTilesInfo(tileCounts);
-            
+
             // Sync tiles to minimal design overlay
             if (typeof updateDummyRoachTile === 'function') updateDummyRoachTile();
         }
@@ -4991,19 +5448,19 @@
             const applyToRoach = (texture) => {
                 if (dummyRoach.material) {
                     dummyRoach.material.map = texture;
-                    
+
                     const repeatX = rWidth / actualTileSizeX;
                     const repeatY = rDepth / actualTileSizeY;
-                    
+
                     texture.wrapS = THREE.RepeatWrapping;
                     texture.wrapT = THREE.RepeatWrapping;
                     texture.repeat.set(repeatX, repeatY);
-                    
+
                     // Center texture alignment
                     const layoutX = calcTileLayout(rWidth, actualTileSizeX);
                     const layoutZ = calcTileLayout(rDepth, actualTileSizeY);
                     texture.offset.set(-layoutX.offset / actualTileSizeX, -layoutZ.offset / actualTileSizeY);
-                    
+
                     dummyRoach.material.needsUpdate = true;
                 }
             };
@@ -5015,7 +5472,7 @@
             const gridHelper = new THREE.Group();
             gridHelper.name = 'RoachGrid';
             const gridMat = new THREE.LineBasicMaterial({ color: 0x444444, transparent: true, opacity: 0.5 });
-            
+
             const layoutX = calcTileLayout(rWidth, actualTileSizeX);
             const layoutZ = calcTileLayout(rDepth, actualTileSizeY);
             const tilesX = layoutX.count;
@@ -5362,7 +5819,7 @@
 
             // UI Controls
             initDesignUI();
-            
+
             // Add Vehicle Buttons
             const addCarBtn = document.getElementById('add-car-btn');
             const addBikeBtn = document.getElementById('add-bike-btn');
@@ -5641,7 +6098,7 @@
             document.getElementById('screenshot').addEventListener('click', () => {
                 // Force a render so the buffer is not empty
                 renderer.render(scene, camera);
-                
+
                 const link = document.createElement('a');
                 const timestamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
                 link.download = `parking-3d-${currentDesign}-${timestamp}.png`;
@@ -5701,460 +6158,460 @@
 
     <!-- ═══ FEATURE PANEL SWITCHER + RTP UI ═══ -->
     <script>
-    (function() {
-        var ALL_FEATURES = ['design','room','elements','tilesize','display'];
+        (function () {
+            var ALL_FEATURES = ['design', 'room', 'elements', 'tilesize', 'display'];
 
-        function toggleLeftSidebar(open) {
-            var sidebar = document.getElementById('left-app-sidebar');
-            var overlay = document.getElementById('sidebar-overlay');
-            if (!sidebar || !overlay) return;
-            if (open === undefined) open = !sidebar.classList.contains('open');
-            sidebar.classList.toggle('open', open);
-            overlay.classList.toggle('open', open);
-        }
-        window.toggleLeftSidebar = toggleLeftSidebar;
+            function toggleLeftSidebar(open) {
+                var sidebar = document.getElementById('left-app-sidebar');
+                var overlay = document.getElementById('sidebar-overlay');
+                if (!sidebar || !overlay) return;
+                if (open === undefined) open = !sidebar.classList.contains('open');
+                sidebar.classList.toggle('open', open);
+                overlay.classList.toggle('open', open);
+            }
+            window.toggleLeftSidebar = toggleLeftSidebar;
 
-        function switchFeaturePanel(name) {
-            if (!name) name = 'tiles';
-            window._currentFeaturePanel = name;
+            function switchFeaturePanel(name) {
+                if (!name) name = 'tiles';
+                window._currentFeaturePanel = name;
 
-            // Update navbar button states
-            document.querySelectorAll('.feat-btn').forEach(function(btn) {
-                btn.classList.toggle('feat-active', btn.dataset.panel === name);
-            });
+                // Update navbar button states
+                document.querySelectorAll('.feat-btn').forEach(function (btn) {
+                    btn.classList.toggle('feat-active', btn.dataset.panel === name);
+                });
 
-            // Handle overlay panels
-            var infoOverlay  = document.querySelector('.info-overlay');
-            var tilesOverlay = document.querySelector('.tiles-info-overlay');
-            if (infoOverlay)  infoOverlay.classList.toggle('hidden', name !== 'controls-guide');
-            if (tilesOverlay) tilesOverlay.classList.toggle('hidden', name !== 'tile-calc');
+                // Handle overlay panels
+                var infoOverlay = document.querySelector('.info-overlay');
+                var tilesOverlay = document.querySelector('.tiles-info-overlay');
+                if (infoOverlay) infoOverlay.classList.toggle('hidden', name !== 'controls-guide');
+                if (tilesOverlay) tilesOverlay.classList.toggle('hidden', name !== 'tile-calc');
 
-            var controlsPanel = document.getElementById('controls');
-            var isOverlay = (name === 'tiles' || name === 'controls-guide' || name === 'tile-calc');
+                var controlsPanel = document.getElementById('controls');
+                var isOverlay = (name === 'tiles' || name === 'controls-guide' || name === 'tile-calc');
 
-            if (isOverlay) {
-                if (controlsPanel) controlsPanel.classList.remove('hidden');
-            } else {
-                if (controlsPanel) controlsPanel.classList.remove('hidden');
-                ALL_FEATURES.forEach(function(feat) {
-                    document.querySelectorAll('.section[data-feature="' + feat + '"]').forEach(function(el) {
-                        el.classList.toggle('fp-show', feat === name);
+                if (isOverlay) {
+                    if (controlsPanel) controlsPanel.classList.remove('hidden');
+                } else {
+                    if (controlsPanel) controlsPanel.classList.remove('hidden');
+                    ALL_FEATURES.forEach(function (feat) {
+                        document.querySelectorAll('.section[data-feature="' + feat + '"]').forEach(function (el) {
+                            el.classList.toggle('fp-show', feat === name);
+                        });
+                    });
+                }
+
+                if (name === 'tiles') { openRightTilePanel(); }
+                else { closeRightTilePanel(); }
+            }
+
+            function openRightTilePanel() {
+                var rtp = document.getElementById('right-tile-panel');
+                if (rtp) rtp.classList.add('rtp-open');
+                // Auto-select first surface tab
+                var firstTab = document.querySelector('.rtp-surface-btn[data-rtp-surface]');
+                if (firstTab) {
+                    var surf = firstTab.getAttribute('data-rtp-surface');
+                    setTimeout(function () { rtpSelectSurface(surf); }, 30);
+                }
+            }
+
+            function closeRightTilePanel() {
+                var rtp = document.getElementById('right-tile-panel');
+                if (rtp) rtp.classList.remove('rtp-open');
+            }
+
+            var RTP_CARDS = document.getElementById('rtp-tile-cards');
+            var RTP_HINT = document.getElementById('rtp-hint');
+            var SURFACE_LABELS = { floor: 'Floor' };
+
+            function _rtpPopulateCards(surface) {
+                if (!RTP_CARDS) return;
+                RTP_CARDS.innerHTML = '';
+                if (RTP_HINT) RTP_HINT.style.display = 'none';
+                var srcGallery = document.getElementById('tile-gallery-' + surface);
+                if (!srcGallery) {
+                    if (RTP_HINT) { RTP_HINT.style.display = 'block'; RTP_HINT.innerHTML = '<span class="rtp-hint-icon">⏳</span>Loading tiles…'; }
+                    return;
+                }
+                var tileItems = srcGallery.querySelectorAll('.tile-item');
+                if (!tileItems.length) {
+                    if (RTP_HINT) { RTP_HINT.style.display = 'block'; RTP_HINT.innerHTML = '<span class="rtp-hint-icon">📭</span>No tiles available.'; }
+                    return;
+                }
+                var activeTileId = null;
+                tileItems.forEach(function (item) { if (item.classList.contains('active')) activeTileId = item.getAttribute('data-tile'); });
+                tileItems.forEach(function (item) {
+                    var tileId = item.getAttribute('data-tile');
+                    var labelEl = item.querySelector('.tile-label');
+                    var tileName = labelEl ? labelEl.textContent.trim() : tileId;
+                    var bgRaw = item.style.backgroundImage || '';
+                    var imgSrc = bgRaw ? bgRaw.replace(/^url\(['"]?/, '').replace(/['"]?\)$/, '').trim() : '';
+                    if (!imgSrc && typeof tileTypes !== 'undefined' && tileTypes[tileId]) imgSrc = tileTypes[tileId].texture || '';
+                    if (imgSrc && !imgSrc.match(/^(https?:|data:|\/\/)/)) {
+                        var pageBase = window.location.href.replace(/\/[^/]*(\?.*)?$/, '/');
+                        imgSrc = pageBase + imgSrc.replace(/^\//, '');
+                    }
+                    var sizeText = '';
+                    if (typeof tileTypes !== 'undefined' && tileTypes[tileId]) {
+                        var t = tileTypes[tileId];
+                        var sw = Math.round((t.sizeX || 0.6) * 100), sh = Math.round((t.sizeY || 0.6) * 100);
+                        sizeText = sw + 'cm × ' + sh + 'cm';
+                    }
+                    var surfText = (SURFACE_LABELS[surface] || surface).replace(/-/g, ' ').toUpperCase();
+                    var card = document.createElement('div');
+                    card.className = 'rtp-tile-card' + (tileId === activeTileId ? ' rtp-card-active' : '');
+                    var thumbHTML = imgSrc
+                        ? '<img class="rtp-card-thumb" src="' + imgSrc + '" alt="' + tileName + '" loading="lazy" onerror="this.outerHTML=\'<div class=rtp-card-thumb-placeholder>🪟</div>\'">'
+                        : '<div class="rtp-card-thumb-placeholder">🪟</div>';
+                    card.innerHTML = thumbHTML +
+                        '<div class="rtp-card-info"><div class="rtp-card-name">' + tileName + '</div>' +
+                        (sizeText ? '<div class="rtp-card-size">📐 ' + sizeText + '</div>' : '') +
+                        '<div class="rtp-card-surface">' + surfText + '</div></div><span class="rtp-card-check">✅</span>';
+                    card.addEventListener('click', function () {
+                        document.querySelectorAll('.rtp-tile-card').forEach(function (c) { c.classList.remove('rtp-card-active'); });
+                        card.classList.add('rtp-card-active');
+                        item.click();
+                    });
+                    RTP_CARDS.appendChild(card);
+                });
+            }
+
+            function rtpRemoveTile() {
+                if (typeof currentFloorTileType !== 'undefined') {
+                    currentFloorTileType = null;
+                    if (typeof createTiles === 'function') createTiles();
+                    document.querySelectorAll('.rtp-tile-card').forEach(function (c) { c.classList.remove('rtp-card-active'); });
+                }
+            }
+
+            function rtpSelectSurface(surfKey) {
+                if (typeof window !== 'undefined') window._rtpCurrentSurf = surfKey;
+                document.querySelectorAll('.rtp-surface-btn[data-rtp-surface]').forEach(function (btn) {
+                    btn.classList.toggle('rtp-active', btn.getAttribute('data-rtp-surface') === surfKey);
+                });
+                var labelEl = document.getElementById('rtp-surface-label');
+                var tab = document.querySelector('.rtp-surface-btn[data-rtp-surface="' + surfKey + '"]');
+                if (labelEl && tab) labelEl.textContent = tab.textContent.trim();
+                _rtpPopulateCards(surfKey);
+                var togBtn = document.querySelector('[data-surface="' + surfKey + '"]');
+                if (togBtn) {
+                    if (!togBtn.classList.contains('active')) {
+                        togBtn.classList.add('active');
+                        if (typeof activeSurfaces !== 'undefined') activeSurfaces[surfKey] = true;
+                        if (typeof createTiles === 'function') createTiles();
+                        if (typeof updateWallVisibility === 'function') updateWallVisibility();
+                    }
+                }
+            }
+
+            function rtpToggleSettings() {
+                var body = document.getElementById('rtp-settings-body');
+                var arrow = document.getElementById('rtp-settings-arrow');
+                if (!body) return;
+                var isOpen = body.classList.contains('open');
+                body.classList.toggle('open', !isOpen);
+                if (arrow) arrow.textContent = isOpen ? '▸' : '▾';
+            }
+
+            // Expose globals
+            window.switchFeaturePanel = switchFeaturePanel;
+            window.openRightTilePanel = openRightTilePanel;
+            window.closeRightTilePanel = closeRightTilePanel;
+            window.rtpSelectSurface = rtpSelectSurface;
+            window.rtpRemoveTile = rtpRemoveTile;
+            window.rtpToggleSettings = rtpToggleSettings;
+            window._currentFeaturePanel = 'tiles';
+
+            // Init on DOM ready — by default both panels visible (no hidden on controls/overlays)
+            document.addEventListener('DOMContentLoaded', function () {
+                var hamburger = document.getElementById('hamburger-btn');
+                if (hamburger) hamburger.onclick = function () { toggleLeftSidebar(); };
+                ALL_FEATURES.forEach(function (feat) {
+                    document.querySelectorAll('.section[data-feature="' + feat + '"]').forEach(function (el) {
+                        el.classList.toggle('fp-show', feat === 'tiles');
                     });
                 });
-            }
-
-            if (name === 'tiles') { openRightTilePanel(); }
-            else { closeRightTilePanel(); }
-        }
-
-        function openRightTilePanel() {
-            var rtp = document.getElementById('right-tile-panel');
-            if (rtp) rtp.classList.add('rtp-open');
-            // Auto-select first surface tab
-            var firstTab = document.querySelector('.rtp-surface-btn[data-rtp-surface]');
-            if (firstTab) {
-                var surf = firstTab.getAttribute('data-rtp-surface');
-                setTimeout(function() { rtpSelectSurface(surf); }, 30);
-            }
-        }
-
-        function closeRightTilePanel() {
-            var rtp = document.getElementById('right-tile-panel');
-            if (rtp) rtp.classList.remove('rtp-open');
-        }
-
-        var RTP_CARDS = document.getElementById('rtp-tile-cards');
-        var RTP_HINT = document.getElementById('rtp-hint');
-        var SURFACE_LABELS = { floor: 'Floor' };
-
-        function _rtpPopulateCards(surface) {
-            if (!RTP_CARDS) return;
-            RTP_CARDS.innerHTML = '';
-            if (RTP_HINT) RTP_HINT.style.display = 'none';
-            var srcGallery = document.getElementById('tile-gallery-' + surface);
-            if (!srcGallery) {
-                if (RTP_HINT) { RTP_HINT.style.display = 'block'; RTP_HINT.innerHTML = '<span class="rtp-hint-icon">⏳</span>Loading tiles…'; }
-                return;
-            }
-            var tileItems = srcGallery.querySelectorAll('.tile-item');
-            if (!tileItems.length) {
-                if (RTP_HINT) { RTP_HINT.style.display = 'block'; RTP_HINT.innerHTML = '<span class="rtp-hint-icon">📭</span>No tiles available.'; }
-                return;
-            }
-            var activeTileId = null;
-            tileItems.forEach(function(item) { if (item.classList.contains('active')) activeTileId = item.getAttribute('data-tile'); });
-            tileItems.forEach(function(item) {
-                var tileId = item.getAttribute('data-tile');
-                var labelEl = item.querySelector('.tile-label');
-                var tileName = labelEl ? labelEl.textContent.trim() : tileId;
-                var bgRaw = item.style.backgroundImage || '';
-                var imgSrc = bgRaw ? bgRaw.replace(/^url\(['"]?/, '').replace(/['"]?\)$/, '').trim() : '';
-                if (!imgSrc && typeof tileTypes !== 'undefined' && tileTypes[tileId]) imgSrc = tileTypes[tileId].texture || '';
-                if (imgSrc && !imgSrc.match(/^(https?:|data:|\/\/)/)) {
-                    var pageBase = window.location.href.replace(/\/[^/]*(\?.*)?$/, '/');
-                    imgSrc = pageBase + imgSrc.replace(/^\//, '');
-                }
-                var sizeText = '';
-                if (typeof tileTypes !== 'undefined' && tileTypes[tileId]) {
-                    var t = tileTypes[tileId];
-                    var sw = Math.round((t.sizeX || 0.6) * 100), sh = Math.round((t.sizeY || 0.6) * 100);
-                    sizeText = sw + 'cm × ' + sh + 'cm';
-                }
-                var surfText = (SURFACE_LABELS[surface] || surface).replace(/-/g, ' ').toUpperCase();
-                var card = document.createElement('div');
-                card.className = 'rtp-tile-card' + (tileId === activeTileId ? ' rtp-card-active' : '');
-                var thumbHTML = imgSrc
-                    ? '<img class="rtp-card-thumb" src="' + imgSrc + '" alt="' + tileName + '" loading="lazy" onerror="this.outerHTML=\'<div class=rtp-card-thumb-placeholder>🪟</div>\'">'
-                    : '<div class="rtp-card-thumb-placeholder">🪟</div>';
-                card.innerHTML = thumbHTML +
-                    '<div class="rtp-card-info"><div class="rtp-card-name">' + tileName + '</div>' +
-                    (sizeText ? '<div class="rtp-card-size">📐 ' + sizeText + '</div>' : '') +
-                    '<div class="rtp-card-surface">' + surfText + '</div></div><span class="rtp-card-check">✅</span>';
-                card.addEventListener('click', function() {
-                    document.querySelectorAll('.rtp-tile-card').forEach(function(c) { c.classList.remove('rtp-card-active'); });
-                    card.classList.add('rtp-card-active');
-                    item.click();
+                document.querySelectorAll('.feat-btn').forEach(function (btn) {
+                    btn.classList.toggle('feat-active', btn.dataset.panel === 'tiles');
                 });
-                RTP_CARDS.appendChild(card);
-            });
-        }
-
-        function rtpRemoveTile() {
-            if (typeof currentFloorTileType !== 'undefined') {
-                currentFloorTileType = null;
-                if (typeof createTiles === 'function') createTiles();
-                document.querySelectorAll('.rtp-tile-card').forEach(function(c) { c.classList.remove('rtp-card-active'); });
-            }
-        }
-
-        function rtpSelectSurface(surfKey) {
-            if (typeof window !== 'undefined') window._rtpCurrentSurf = surfKey;
-            document.querySelectorAll('.rtp-surface-btn[data-rtp-surface]').forEach(function(btn) {
-                btn.classList.toggle('rtp-active', btn.getAttribute('data-rtp-surface') === surfKey);
-            });
-            var labelEl = document.getElementById('rtp-surface-label');
-            var tab = document.querySelector('.rtp-surface-btn[data-rtp-surface="' + surfKey + '"]');
-            if (labelEl && tab) labelEl.textContent = tab.textContent.trim();
-            _rtpPopulateCards(surfKey);
-            var togBtn = document.querySelector('[data-surface="' + surfKey + '"]');
-            if (togBtn) {
-                if (!togBtn.classList.contains('active')) {
-                    togBtn.classList.add('active');
-                    if (typeof activeSurfaces !== 'undefined') activeSurfaces[surfKey] = true;
-                    if (typeof createTiles === 'function') createTiles();
-                    if (typeof updateWallVisibility === 'function') updateWallVisibility();
-                }
-            }
-        }
-
-        function rtpToggleSettings() {
-            var body = document.getElementById('rtp-settings-body');
-            var arrow = document.getElementById('rtp-settings-arrow');
-            if (!body) return;
-            var isOpen = body.classList.contains('open');
-            body.classList.toggle('open', !isOpen);
-            if (arrow) arrow.textContent = isOpen ? '▸' : '▾';
-        }
-
-        // Expose globals
-        window.switchFeaturePanel = switchFeaturePanel;
-        window.openRightTilePanel = openRightTilePanel;
-        window.closeRightTilePanel = closeRightTilePanel;
-        window.rtpSelectSurface = rtpSelectSurface;
-        window.rtpRemoveTile = rtpRemoveTile;
-        window.rtpToggleSettings = rtpToggleSettings;
-        window._currentFeaturePanel = 'tiles';
-
-        // Init on DOM ready — by default both panels visible (no hidden on controls/overlays)
-        document.addEventListener('DOMContentLoaded', function() {
-            var hamburger = document.getElementById('hamburger-btn');
-            if (hamburger) hamburger.onclick = function() { toggleLeftSidebar(); };
-            ALL_FEATURES.forEach(function(feat) {
-                document.querySelectorAll('.section[data-feature="' + feat + '"]').forEach(function(el) {
-                    el.classList.toggle('fp-show', feat === 'tiles');
-                });
-            });
-            document.querySelectorAll('.feat-btn').forEach(function(btn) {
-                btn.classList.toggle('feat-active', btn.dataset.panel === 'tiles');
-            });
-            var cp = document.getElementById('controls');
-            if (cp) cp.classList.remove('hidden');
-            var io = document.querySelector('.info-overlay');
-            var to = document.querySelector('.tiles-info-overlay');
-            if (io) io.classList.remove('hidden');
-            if (to) to.classList.remove('hidden');
-        });
-
-        window.addEventListener('load', function() {
-            setTimeout(function() {
-                switchFeaturePanel('tiles');
                 var cp = document.getElementById('controls');
-                if (cp) {
-                    cp.classList.remove('hidden');
-                    cp.style.display = '';
-                    cp.style.visibility = '';
-                    cp.style.opacity = '';
-                    cp.style.transform = '';
-                }
-            }, 150);
-        });
-    }());
+                if (cp) cp.classList.remove('hidden');
+                var io = document.querySelector('.info-overlay');
+                var to = document.querySelector('.tiles-info-overlay');
+                if (io) io.classList.remove('hidden');
+                if (to) to.classList.remove('hidden');
+            });
+
+            window.addEventListener('load', function () {
+                setTimeout(function () {
+                    switchFeaturePanel('tiles');
+                    var cp = document.getElementById('controls');
+                    if (cp) {
+                        cp.classList.remove('hidden');
+                        cp.style.display = '';
+                        cp.style.visibility = '';
+                        cp.style.opacity = '';
+                        cp.style.transform = '';
+                    }
+                }, 150);
+            });
+        }());
     </script>
     <!-- ═══ end FEATURE PANEL SWITCHER ═══ -->
 
 
     <!-- ═══ RTP CARD TRANSFORMER (UI only, no logic change) ═══ -->
     <script>
-    (function () {
-        'use strict';
+        (function () {
+            'use strict';
 
-        /* ── helpers ── */
-        function surfaceLabel(surf) {
-            var map = {
-                'floor': 'Floor', 'wall-front': 'Front Wall', 'wall-back': 'Back Wall',
-                'wall-left': 'Left Wall', 'wall-right': 'Right Wall', 'ceiling': 'Ceiling',
-                'tableTop': 'Table Top', 'chairs': 'Chairs', 'tread': 'Step (Tread)',
-                'riser': 'Riser', 'wall': 'Wall', 'staircase': 'Staircase'
-            };
-            return map[surf] || (surf || '').replace(/-/g, ' ');
-        }
-
-        function transformTileItem(item) {
-            if (item.dataset.rtpDone) return;
-            item.dataset.rtpDone = '1';
-
-            /* Extract original bg image from inline style */
-            var bgImg = item.style.backgroundImage || '';
-            /* Clear bg from the card itself */
-            item.style.backgroundImage = 'none';
-            item.style.backgroundSize = '';
-            item.style.backgroundPosition = '';
-
-            /* Extract label text and size text */
-            var labelEl = item.querySelector('.tile-label');
-            var nameText = '';
-            var sizeText = '';
-            if (labelEl) {
-                var sizeEl = labelEl.querySelector('div');
-                if (sizeEl) {
-                    sizeText = sizeEl.textContent.trim();
-                }
-                /* Get just the text node (not child nodes) */
-                var clone = labelEl.cloneNode(true);
-                if (clone.querySelector('div')) clone.querySelector('div').remove();
-                nameText = clone.textContent.trim();
-                labelEl.style.display = 'none';
+            /* ── helpers ── */
+            function surfaceLabel(surf) {
+                var map = {
+                    'floor': 'Floor', 'wall-front': 'Front Wall', 'wall-back': 'Back Wall',
+                    'wall-left': 'Left Wall', 'wall-right': 'Right Wall', 'ceiling': 'Ceiling',
+                    'tableTop': 'Table Top', 'chairs': 'Chairs', 'tread': 'Step (Tread)',
+                    'riser': 'Riser', 'wall': 'Wall', 'staircase': 'Staircase'
+                };
+                return map[surf] || (surf || '').replace(/-/g, ' ');
             }
-            /* Fallback name from data attribute */
-            if (!nameText) nameText = item.dataset.tile || item.dataset.tileId || '';
-            if (!sizeText) sizeText = item.title || '';
 
-            /* Surface text */
-            var surf = item.dataset.surface || item.dataset.rtpSurface || '';
-            var surfText = surfaceLabel(surf);
+            function transformTileItem(item) {
+                if (item.dataset.rtpDone) return;
+                item.dataset.rtpDone = '1';
 
-            /* Build thumb */
-            var thumb = document.createElement('div');
-            thumb.className = 'rtp-ci-thumb';
-            if (bgImg) thumb.style.backgroundImage = bgImg;
+                /* Extract original bg image from inline style */
+                var bgImg = item.style.backgroundImage || '';
+                /* Clear bg from the card itself */
+                item.style.backgroundImage = 'none';
+                item.style.backgroundSize = '';
+                item.style.backgroundPosition = '';
 
-            /* Build info */
-            var info = document.createElement('div');
-            info.className = 'rtp-ci-info';
-            var nameDiv = document.createElement('span');
-            nameDiv.className = 'rtp-ci-name';
-            nameDiv.textContent = nameText;
-            var sizeDiv = document.createElement('span');
-            sizeDiv.className = 'rtp-ci-size';
-            sizeDiv.textContent = sizeText ? '📐 ' + sizeText : '';
-            var surfDiv = document.createElement('span');
-            surfDiv.className = 'rtp-ci-surface';
-            surfDiv.textContent = surfText;
-            info.appendChild(nameDiv);
-            info.appendChild(sizeDiv);
-            info.appendChild(surfDiv);
-
-            /* Build check icon */
-            var check = document.createElement('span');
-            check.className = 'rtp-ci-check';
-            check.textContent = '✅';
-
-            /* Prepend thumb + info + check to tile-item */
-            item.insertBefore(check, item.firstChild);
-            item.insertBefore(info, item.firstChild);
-            item.insertBefore(thumb, item.firstChild);
-        }
-
-        function transformDropdownItem(item, surfaceKey) {
-            if (item.dataset.rtpDone) return;
-            item.dataset.rtpDone = '1';
-
-            var bgImg = item.style.backgroundImage || '';
-            item.style.backgroundImage = 'none';
-
-            var nameText = item.dataset.tileName || item.title || '';
-            var surfText = surfaceLabel(surfaceKey);
-
-            var thumb = document.createElement('div');
-            thumb.className = 'rtp-ci-thumb';
-            if (bgImg) thumb.style.backgroundImage = bgImg;
-
-            var info = document.createElement('div');
-            info.className = 'rtp-ci-info';
-            var nameDiv = document.createElement('span');
-            nameDiv.className = 'rtp-ci-name';
-            nameDiv.textContent = nameText;
-            var surfDiv = document.createElement('span');
-            surfDiv.className = 'rtp-ci-surface';
-            surfDiv.textContent = surfText;
-            info.appendChild(nameDiv);
-            info.appendChild(surfDiv);
-
-            var check = document.createElement('span');
-            check.className = 'rtp-ci-check';
-            check.textContent = '✅';
-
-            /* Clear existing child text */
-            item.innerHTML = '';
-            item.appendChild(thumb);
-            item.appendChild(info);
-            item.appendChild(check);
-        }
-
-        function processNode(node) {
-            if (node.nodeType !== 1) return;
-
-            /* Handle .tile-item */
-            if (node.classList && node.classList.contains('tile-item')) {
-                transformTileItem(node);
-            }
-            node.querySelectorAll && node.querySelectorAll('.tile-item').forEach(function (el) {
-                transformTileItem(el);
-            });
-
-            /* Handle .tile-dropdown-item (design.html) */
-            if (node.classList && node.classList.contains('tile-dropdown-item')) {
-                /* Find parent dropdown to get surface key */
-                var drop = node.closest ? node.closest('.tile-dropdown') : null;
-                var surfKey = drop ? (drop.id || '').replace('tile-dropdown-', '') : '';
-                transformDropdownItem(node, surfKey);
-            }
-            node.querySelectorAll && node.querySelectorAll('.tile-dropdown-item').forEach(function (el) {
-                var drop = el.closest ? el.closest('.tile-dropdown') : null;
-                var surfKey = drop ? (drop.id || '').replace('tile-dropdown-', '') : '';
-                transformDropdownItem(el, surfKey);
-            });
-
-            /* Ensure dropdown panels inside RTP are always open */
-            node.querySelectorAll && node.querySelectorAll('.tile-dropdown').forEach(function (dd) {
-                dd.classList.add('open');
-                var trigger = dd.querySelector('.tile-dropdown-trigger');
-                if (trigger) trigger.setAttribute('aria-expanded', 'true');
-            });
-        }
-
-        /* ── MutationObserver on #rtp-scroll ── */
-        function initObserver() {
-            var rtpScroll = document.getElementById('rtp-scroll');
-            if (!rtpScroll) return;
-
-            /* Transform anything already in there */
-            processNode(rtpScroll);
-
-            var obs = new MutationObserver(function (mutations) {
-                mutations.forEach(function (m) {
-                    m.addedNodes.forEach(function (n) { processNode(n); });
-                    /* Also handle attribute changes (backgroundImage set after element exists) */
-                    if (m.type === 'attributes' && m.attributeName === 'style') {
-                        processNode(m.target);
+                /* Extract label text and size text */
+                var labelEl = item.querySelector('.tile-label');
+                var nameText = '';
+                var sizeText = '';
+                if (labelEl) {
+                    var sizeEl = labelEl.querySelector('div');
+                    if (sizeEl) {
+                        sizeText = sizeEl.textContent.trim();
                     }
+                    /* Get just the text node (not child nodes) */
+                    var clone = labelEl.cloneNode(true);
+                    if (clone.querySelector('div')) clone.querySelector('div').remove();
+                    nameText = clone.textContent.trim();
+                    labelEl.style.display = 'none';
+                }
+                /* Fallback name from data attribute */
+                if (!nameText) nameText = item.dataset.tile || item.dataset.tileId || '';
+                if (!sizeText) sizeText = item.title || '';
+
+                /* Surface text */
+                var surf = item.dataset.surface || item.dataset.rtpSurface || '';
+                var surfText = surfaceLabel(surf);
+
+                /* Build thumb */
+                var thumb = document.createElement('div');
+                thumb.className = 'rtp-ci-thumb';
+                if (bgImg) thumb.style.backgroundImage = bgImg;
+
+                /* Build info */
+                var info = document.createElement('div');
+                info.className = 'rtp-ci-info';
+                var nameDiv = document.createElement('span');
+                nameDiv.className = 'rtp-ci-name';
+                nameDiv.textContent = nameText;
+                var sizeDiv = document.createElement('span');
+                sizeDiv.className = 'rtp-ci-size';
+                sizeDiv.textContent = sizeText ? '📐 ' + sizeText : '';
+                var surfDiv = document.createElement('span');
+                surfDiv.className = 'rtp-ci-surface';
+                surfDiv.textContent = surfText;
+                info.appendChild(nameDiv);
+                info.appendChild(sizeDiv);
+                info.appendChild(surfDiv);
+
+                /* Build check icon */
+                var check = document.createElement('span');
+                check.className = 'rtp-ci-check';
+                check.textContent = '✅';
+
+                /* Prepend thumb + info + check to tile-item */
+                item.insertBefore(check, item.firstChild);
+                item.insertBefore(info, item.firstChild);
+                item.insertBefore(thumb, item.firstChild);
+            }
+
+            function transformDropdownItem(item, surfaceKey) {
+                if (item.dataset.rtpDone) return;
+                item.dataset.rtpDone = '1';
+
+                var bgImg = item.style.backgroundImage || '';
+                item.style.backgroundImage = 'none';
+
+                var nameText = item.dataset.tileName || item.title || '';
+                var surfText = surfaceLabel(surfaceKey);
+
+                var thumb = document.createElement('div');
+                thumb.className = 'rtp-ci-thumb';
+                if (bgImg) thumb.style.backgroundImage = bgImg;
+
+                var info = document.createElement('div');
+                info.className = 'rtp-ci-info';
+                var nameDiv = document.createElement('span');
+                nameDiv.className = 'rtp-ci-name';
+                nameDiv.textContent = nameText;
+                var surfDiv = document.createElement('span');
+                surfDiv.className = 'rtp-ci-surface';
+                surfDiv.textContent = surfText;
+                info.appendChild(nameDiv);
+                info.appendChild(surfDiv);
+
+                var check = document.createElement('span');
+                check.className = 'rtp-ci-check';
+                check.textContent = '✅';
+
+                /* Clear existing child text */
+                item.innerHTML = '';
+                item.appendChild(thumb);
+                item.appendChild(info);
+                item.appendChild(check);
+            }
+
+            function processNode(node) {
+                if (node.nodeType !== 1) return;
+
+                /* Handle .tile-item */
+                if (node.classList && node.classList.contains('tile-item')) {
+                    transformTileItem(node);
+                }
+                node.querySelectorAll && node.querySelectorAll('.tile-item').forEach(function (el) {
+                    transformTileItem(el);
                 });
-            });
-            obs.observe(rtpScroll, { childList: true, subtree: true, attributes: true, attributeFilter: ['style'] });
-        }
 
-        if (document.readyState === 'loading') {
-            document.addEventListener('DOMContentLoaded', initObserver);
-        } else {
-            initObserver();
-        }
+                /* Handle .tile-dropdown-item (design.html) */
+                if (node.classList && node.classList.contains('tile-dropdown-item')) {
+                    /* Find parent dropdown to get surface key */
+                    var drop = node.closest ? node.closest('.tile-dropdown') : null;
+                    var surfKey = drop ? (drop.id || '').replace('tile-dropdown-', '') : '';
+                    transformDropdownItem(node, surfKey);
+                }
+                node.querySelectorAll && node.querySelectorAll('.tile-dropdown-item').forEach(function (el) {
+                    var drop = el.closest ? el.closest('.tile-dropdown') : null;
+                    var surfKey = drop ? (drop.id || '').replace('tile-dropdown-', '') : '';
+                    transformDropdownItem(el, surfKey);
+                });
 
-        /* Also run after window.load to catch late populations */
-        window.addEventListener('load', function () {
-            initObserver();
-            setTimeout(function () {
+                /* Ensure dropdown panels inside RTP are always open */
+                node.querySelectorAll && node.querySelectorAll('.tile-dropdown').forEach(function (dd) {
+                    dd.classList.add('open');
+                    var trigger = dd.querySelector('.tile-dropdown-trigger');
+                    if (trigger) trigger.setAttribute('aria-expanded', 'true');
+                });
+            }
+
+            /* ── MutationObserver on #rtp-scroll ── */
+            function initObserver() {
                 var rtpScroll = document.getElementById('rtp-scroll');
-                if (rtpScroll) processNode(rtpScroll);
-            }, 400);
-        });
+                if (!rtpScroll) return;
 
-    }());
+                /* Transform anything already in there */
+                processNode(rtpScroll);
+
+                var obs = new MutationObserver(function (mutations) {
+                    mutations.forEach(function (m) {
+                        m.addedNodes.forEach(function (n) { processNode(n); });
+                        /* Also handle attribute changes (backgroundImage set after element exists) */
+                        if (m.type === 'attributes' && m.attributeName === 'style') {
+                            processNode(m.target);
+                        }
+                    });
+                });
+                obs.observe(rtpScroll, { childList: true, subtree: true, attributes: true, attributeFilter: ['style'] });
+            }
+
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', initObserver);
+            } else {
+                initObserver();
+            }
+
+            /* Also run after window.load to catch late populations */
+            window.addEventListener('load', function () {
+                initObserver();
+                setTimeout(function () {
+                    var rtpScroll = document.getElementById('rtp-scroll');
+                    if (rtpScroll) processNode(rtpScroll);
+                }, 400);
+            });
+
+        }());
     </script>
     <!-- ═══ end RTP CARD TRANSFORMER ═══ -->
 
     <!-- ═══ CINEMATIC DEFAULT CAMERA ═══ -->
     <script>
-    /* ══════════════════════════════════════════════════════════════
-       CINEMATIC DEFAULT CAMERA — fires once after the room loads.
-       Sets a diagonal elevated "showcase" angle so all four walls
-       and all furniture/elements are visible on first render.
-       Does NOT touch save/load logic or any other system.
-    ══════════════════════════════════════════════════════════════ */
-    (function () {
+        /* ══════════════════════════════════════════════════════════════
+           CINEMATIC DEFAULT CAMERA — fires once after the room loads.
+           Sets a diagonal elevated "showcase" angle so all four walls
+           and all furniture/elements are visible on first render.
+           Does NOT touch save/load logic or any other system.
+        ══════════════════════════════════════════════════════════════ */
+        (function () {
 
-        function applyCinematicCamera() {
-            if (typeof cameraPosition === 'undefined' ||
-                typeof cameraTarget   === 'undefined' ||
-                typeof updateCameraPosition !== 'function') {
-                return false;
+            function applyCinematicCamera() {
+                if (typeof cameraPosition === 'undefined' ||
+                    typeof cameraTarget === 'undefined' ||
+                    typeof updateCameraPosition !== 'function') {
+                    return false;
+                }
+
+                var rl = (typeof roomLength !== 'undefined' ? roomLength : 5);
+                var rw = (typeof roomWidth !== 'undefined' ? roomWidth : 5);
+                var rh = (typeof roomHeight !== 'undefined' ? roomHeight : 3);
+
+                var radius = Math.max(rl, rw) * 2.2;
+
+                cameraPosition.theta = Math.PI / 4;       // 45° diagonal corner view
+                cameraPosition.phi = Math.PI / 2.4;     // ~75° — elevated but not top-down
+                cameraPosition.radius = radius;
+                cameraTarget.set(0, rh * 0.3, 0);          // look at lower-third of room
+
+                // Sync lerp target to prevent drift (if present)
+                if (typeof _camTarget !== 'undefined') {
+                    _camTarget.theta = cameraPosition.theta;
+                    _camTarget.phi = cameraPosition.phi;
+                    _camTarget.radius = cameraPosition.radius;
+                }
+                // Sync OrbitControls target (if present)
+                if (typeof controls !== 'undefined' && controls && controls.target) {
+                    controls.target.copy(cameraTarget);
+                }
+
+                // Switch to outside view so all walls render
+                if (typeof viewMode !== 'undefined') viewMode = 'outside';
+                if (typeof updateWallVisibility === 'function') updateWallVisibility();
+
+                // Sync view-mode toggle buttons
+                document.querySelectorAll('.view-mode-toggle').forEach(function (b) {
+                    b.classList.remove('active');
+                });
+                var outsideBtn = document.getElementById('view-outside');
+                if (outsideBtn) outsideBtn.classList.add('active');
+
+                updateCameraPosition();
+                return true;
             }
 
-            var rl = (typeof roomLength !== 'undefined' ? roomLength : 5);
-            var rw = (typeof roomWidth  !== 'undefined' ? roomWidth  : 5);
-            var rh = (typeof roomHeight !== 'undefined' ? roomHeight : 3);
-
-            var radius = Math.max(rl, rw) * 2.2;
-
-            cameraPosition.theta  = Math.PI / 4;       // 45° diagonal corner view
-            cameraPosition.phi    = Math.PI / 2.4;     // ~75° — elevated but not top-down
-            cameraPosition.radius = radius;
-            cameraTarget.set(0, rh * 0.3, 0);          // look at lower-third of room
-
-            // Sync lerp target to prevent drift (if present)
-            if (typeof _camTarget !== 'undefined') {
-                _camTarget.theta  = cameraPosition.theta;
-                _camTarget.phi    = cameraPosition.phi;
-                _camTarget.radius = cameraPosition.radius;
-            }
-            // Sync OrbitControls target (if present)
-            if (typeof controls !== 'undefined' && controls && controls.target) {
-                controls.target.copy(cameraTarget);
-            }
-
-            // Switch to outside view so all walls render
-            if (typeof viewMode !== 'undefined') viewMode = 'outside';
-            if (typeof updateWallVisibility === 'function') updateWallVisibility();
-
-            // Sync view-mode toggle buttons
-            document.querySelectorAll('.view-mode-toggle').forEach(function(b) {
-                b.classList.remove('active');
+            // Fire after init() has finished and the scene has settled
+            window.addEventListener('load', function () {
+                // Give init() + tile loading enough time to complete
+                setTimeout(function () {
+                    applyCinematicCamera();
+                }, 500);
             });
-            var outsideBtn = document.getElementById('view-outside');
-            if (outsideBtn) outsideBtn.classList.add('active');
 
-            updateCameraPosition();
-            return true;
-        }
-
-        // Fire after init() has finished and the scene has settled
-        window.addEventListener('load', function () {
-            // Give init() + tile loading enough time to complete
-            setTimeout(function () {
-                applyCinematicCamera();
-            }, 500);
-        });
-
-    }());
+        }());
     </script>
     <!-- ═══ END CINEMATIC DEFAULT CAMERA ═══ -->
 

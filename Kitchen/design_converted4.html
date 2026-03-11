@@ -460,127 +460,6 @@
             box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.3);
         }
 
-        /* Viewport surface checkboxes — on 3D view to select which surface's tiles to change */
-        #viewport-surface-panel {
-            position: absolute;
-            left: 16px;
-            top: 50%;
-            transform: translateY(-50%);
-            background: rgba(255, 255, 255, 0.96);
-            padding: 0;
-            border-radius: 10px;
-            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.12);
-            border: 1px solid rgba(102, 126, 234, 0.2);
-            z-index: 150;
-            min-width: 180px;
-            user-select: none;
-        }
-
-        #viewport-surface-panel .viewport-panel-header {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 12px 14px 10px;
-            cursor: move;
-            border-bottom: 1px solid #eee;
-            border-radius: 10px 10px 0 0;
-        }
-
-        #viewport-surface-panel .viewport-panel-header:active {
-            cursor: grabbing;
-        }
-
-        #viewport-surface-panel h4 {
-            font-size: 0.7rem;
-            text-transform: uppercase;
-            letter-spacing: 0.06em;
-            color: #616161;
-            margin: 0;
-            padding: 0;
-            border: none;
-            pointer-events: none;
-        }
-
-        #viewport-surface-panel .viewport-panel-close {
-            width: 26px;
-            height: 26px;
-            border: none;
-            background: #f0f0f0;
-            color: #616161;
-            font-size: 1.1rem;
-            line-height: 1;
-            cursor: pointer;
-            border-radius: 6px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 0;
-            flex-shrink: 0;
-            margin-left: 8px;
-        }
-
-        #viewport-surface-panel .viewport-panel-close:hover {
-            background: #e53935;
-            color: white;
-        }
-
-        #viewport-surface-panel .viewport-panel-body {
-            padding: 8px 14px 14px;
-        }
-
-        .viewport-surface-row {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            margin: 6px 0;
-        }
-
-        .viewport-surface-row input[type="checkbox"] {
-            width: 16px;
-            height: 16px;
-            accent-color: #667eea;
-            cursor: pointer;
-        }
-
-        .viewport-surface-row label {
-            font-size: 0.8rem;
-            color: #333;
-            cursor: pointer;
-            margin: 0;
-        }
-
-        #viewport-surface-panel.hidden {
-            display: none !important;
-        }
-
-        #viewport-surface-toggle-btn {
-            position: absolute;
-            left: 16px;
-            top: 50%;
-            transform: translateY(-50%);
-            z-index: 149;
-            width: 40px;
-            height: 40px;
-            border-radius: 8px;
-            border: 1px solid rgba(102, 126, 234, 0.3);
-            background: rgba(255, 255, 255, 0.95);
-            color: #667eea;
-            font-size: 1.2rem;
-            cursor: pointer;
-            display: none;
-            align-items: center;
-            justify-content: center;
-            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
-        }
-
-        #viewport-surface-toggle-btn:hover {
-            background: #667eea;
-            color: white;
-        }
-
-        #viewport-surface-toggle-btn.visible {
-            display: flex;
-        }
 
         /* Controls */
         .control-group {
@@ -1998,57 +1877,7 @@
         <div id="viewport">
             <canvas id="three-canvas"></canvas>
 
-            <!-- Surface checkboxes on view: draggable, close button to hide -->
-            <div id="viewport-surface-panel">
-                <div class="viewport-panel-header" id="viewport-surface-drag-handle">
-                    <h4>Select surface to change tiles</h4>
-                    <button type="button" class="viewport-panel-close" id="viewport-surface-close"
-                        title="Close">×</button>
-                </div>
-                <div class="viewport-panel-body">
-                    <div class="viewport-surface-row">
-                        <input type="checkbox" id="view-surface-floor" class="view-surface-cb" data-surface="floor">
-                        <label for="view-surface-floor">Floor</label>
-                    </div>
-                    <div class="viewport-surface-row">
-                        <input type="checkbox" id="view-surface-wall-front" class="view-surface-cb"
-                            data-surface="wall-front">
-                        <label for="view-surface-wall-front">Front Wall</label>
-                    </div>
-                    <div class="viewport-surface-row">
-                        <input type="checkbox" id="view-surface-wall-back" class="view-surface-cb"
-                            data-surface="wall-back">
-                        <label for="view-surface-wall-back">Back Wall</label>
-                    </div>
-                    <div class="viewport-surface-row">
-                        <input type="checkbox" id="view-surface-wall-left" class="view-surface-cb"
-                            data-surface="wall-left">
-                        <label for="view-surface-wall-left">Left Wall</label>
-                    </div>
-                    <div class="viewport-surface-row">
-                        <input type="checkbox" id="view-surface-wall-right" class="view-surface-cb"
-                            data-surface="wall-right">
-                        <label for="view-surface-wall-right">Right Wall</label>
-                    </div>
-                    <div class="viewport-surface-row">
-                        <input type="checkbox" id="view-surface-ceiling" class="view-surface-cb" data-surface="ceiling">
-                        <label for="view-surface-ceiling">Ceiling</label>
-                    </div>
-                    <div class="viewport-surface-row">
-                        <input type="checkbox" id="view-surface-counterTop" class="view-surface-cb" data-surface="counterTop">
-                        <label for="view-surface-counterTop">Counter Top</label>
-                    </div>
-                    <div class="viewport-surface-row">
-                        <input type="checkbox" id="view-surface-tableUparSurface" class="view-surface-cb" data-surface="tableUparSurface">
-                        <label for="view-surface-tableUparSurface">Table Surface</label>
-                    </div>
-                    <div class="viewport-surface-row">
-                        <input type="checkbox" id="view-surface-chair" class="view-surface-cb" data-surface="chair">
-                        <label for="view-surface-chair">Chair</label>
-                    </div>
-                </div>
-            </div>
-            <button type="button" id="viewport-surface-toggle-btn" title="Show surface panel">▣</button>
+
 
             <!-- Toggle Buttons -->
             <button class="panel-toggle" id="toggle-left-panels" data-tooltip="Hide Info Panels (Press I)">
@@ -4521,56 +4350,7 @@
                 });
             });
 
-            // Viewport surface panel: draggable + close button
-            (function () {
-                const panel = document.getElementById('viewport-surface-panel');
-                const handle = document.getElementById('viewport-surface-drag-handle');
-                const closeBtn = document.getElementById('viewport-surface-close');
-                const toggleBtn = document.getElementById('viewport-surface-toggle-btn');
-                const viewport = document.getElementById('viewport');
-                if (!panel || !handle || !viewport) return;
 
-                closeBtn.addEventListener('click', function () {
-                    panel.classList.add('hidden');
-                    if (toggleBtn) toggleBtn.classList.add('visible');
-
-                    // Unselect all surfaces
-                    document.querySelectorAll('.view-surface-cb').forEach(cb => {
-                        if (cb.checked) {
-                            cb.checked = false;
-                            // Trigger the change event to sync everywhere
-                            cb.dispatchEvent(new Event('change'));
-                        }
-                    });
-                });
-                if (toggleBtn) {
-                    toggleBtn.addEventListener('click', function () {
-                        panel.classList.remove('hidden');
-                        toggleBtn.classList.remove('visible');
-                    });
-                }
-
-                let drag = { active: false, startX: 0, startY: 0, startLeft: 0, startTop: 0 };
-                handle.addEventListener('mousedown', function (e) {
-                    if (e.button !== 0) return;
-                    const rect = panel.getBoundingClientRect();
-                    const vp = viewport.getBoundingClientRect();
-                    drag = { active: true, startX: e.clientX, startY: e.clientY, startLeft: rect.left - vp.left, startTop: rect.top - vp.top };
-                    e.preventDefault();
-                });
-                document.addEventListener('mousemove', function (e) {
-                    if (!drag.active) return;
-                    const vp = viewport.getBoundingClientRect();
-                    let left = drag.startLeft + (e.clientX - drag.startX);
-                    let top = drag.startTop + (e.clientY - drag.startY);
-                    left = Math.max(0, Math.min(vp.width - panel.offsetWidth, left));
-                    top = Math.max(0, Math.min(vp.height - panel.offsetHeight, top));
-                    panel.style.left = left + 'px';
-                    panel.style.top = top + 'px';
-                    panel.style.transform = 'none';
-                });
-                document.addEventListener('mouseup', function () { drag.active = false; });
-            })();
 
             // Viewport surface checkboxes ↔ sidebar "Apply Tiles To" AND right Kitchen Tile Studio surface buttons — two-way sync
             document.querySelectorAll('.view-surface-cb').forEach(cb => {
@@ -5047,6 +4827,8 @@
             window.addEventListener('load', function () {
                 setTimeout(function () {
                     switchFeaturePanel('tiles');
+                    // Close right tile panel by default — user opens it manually
+                    closeRightTilePanel();
 
                     // Sync initial active surfaces to the Right Panel
                     if (typeof activeSurfaces !== 'undefined' && typeof window.rtpSelectSurface === 'function') {
